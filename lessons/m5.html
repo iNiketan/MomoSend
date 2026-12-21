@@ -25,6 +25,12 @@
   --accent-soft: #e2f1ee;
   --code-bg: #f3f0e8;
   --code-border: #e2dccd;
+  --warn: #a8550a;
+  --warn-bg: #fdf2e1;
+  --try: #3556c9;
+  --try-bg: #ecf0fe;
+  --answer: #6b46a3;
+  --answer-bg: #f3eefb;
   --topbar-bg: rgba(251, 250, 247, 0.86);
   --shadow: 0 1px 2px rgba(24, 30, 36, 0.04), 0 10px 28px rgba(24, 30, 36, 0.06);
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
@@ -47,6 +53,12 @@
   --accent-soft: #13312c;
   --code-bg: #1a2125;
   --code-border: #2a3238;
+  --warn: #f0b35e;
+  --warn-bg: #2a2014;
+  --try: #93aaff;
+  --try-bg: #17213a;
+  --answer: #c4a7f0;
+  --answer-bg: #241b33;
   --topbar-bg: rgba(16, 20, 22, 0.86);
   --shadow: none;
 }
@@ -631,6 +643,340 @@ input:focus-visible {
   opacity: 0.82;
 }
 
+/* Visual blocks: callouts, flows, cards, diagrams */
+
+.prose .callout {
+  margin: 1.6rem 0;
+  padding: 0.95rem 1.1rem 0.95rem 1.05rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 0.97em;
+}
+
+.prose .callout > :first-child {
+  margin-top: 0;
+}
+
+.prose .callout > :last-child {
+  margin-bottom: 0;
+}
+
+.prose .callout-label {
+  margin: 0 0 0.4rem;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.callout.key {
+  background: var(--accent-soft);
+  border-color: transparent;
+  border-left-color: var(--accent);
+}
+
+.callout.warn {
+  background: var(--warn-bg);
+  border-color: transparent;
+  border-left-color: var(--warn);
+}
+
+.prose .callout.warn .callout-label {
+  color: var(--warn);
+}
+
+.callout.try {
+  background: var(--try-bg);
+  border-color: transparent;
+  border-left-color: var(--try);
+}
+
+.prose .callout.try .callout-label {
+  color: var(--try);
+}
+
+.callout.answer {
+  background: var(--answer-bg);
+  border-color: transparent;
+  border-left-color: var(--answer);
+}
+
+.prose .callout.answer .callout-label {
+  color: var(--answer);
+}
+
+.callout.lab {
+  background: var(--surface-2);
+  border-left-color: var(--border-strong);
+}
+
+.prose .callout.lab .callout-label {
+  color: var(--muted);
+}
+
+.prose .callout p,
+.prose .callout ul,
+.prose .callout ol {
+  margin-bottom: 0.55em;
+}
+
+.prose .callout ul,
+.prose .callout ol {
+  padding-left: 1.25em;
+}
+
+.prose ol.flow {
+  display: flex;
+  align-items: stretch;
+  gap: 1.5rem;
+  list-style: none;
+  margin: 1.5rem 0;
+  padding: 0.15rem 0.15rem 0.8rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  counter-reset: flow;
+}
+
+.prose ol.flow > li {
+  counter-increment: flow;
+  flex: 1 1 0;
+  min-width: 128px;
+  max-width: 240px;
+  position: relative;
+  margin: 0;
+  padding: 0.7rem 0.8rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.prose ol.flow > li::before {
+  content: counter(flow);
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-bottom: 0.45rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .prose ol.flow > li::before {
+  color: #0c1413;
+}
+
+.prose ol.flow > li:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  right: -1.16rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.flow-title {
+  display: block;
+  margin-bottom: 0.18rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.flow-desc {
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.flow-title code,
+.flow-desc code {
+  font-size: 0.92em;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.85rem;
+  margin: 1.5rem 0;
+}
+
+.card {
+  padding: 0.85rem 0.95rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.prose .card-title {
+  margin: 0 0 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--accent);
+}
+
+.prose .card-text {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.card-text code {
+  font-size: 0.9em;
+}
+
+.prose .diagram {
+  margin: 1.7rem 0;
+  padding: 1rem 0.95rem 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.diagram-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.2rem;
+}
+
+.diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: var(--dg-min, 620px);
+  margin: 0 auto;
+}
+
+.prose .diagram figcaption {
+  margin-top: 0.65rem;
+  padding: 0 0.25rem;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Shared classes for inline SVG diagrams. Text and fills follow the theme. */
+.diagram svg text {
+  font-family: var(--sans);
+}
+
+.dg-box {
+  fill: var(--surface-2);
+  stroke: var(--border-strong);
+  stroke-width: 1.25;
+}
+
+.dg-plain {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 1.25;
+}
+
+.dg-box-accent {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.dg-box-warn {
+  fill: var(--warn-bg);
+  stroke: var(--warn);
+  stroke-width: 1.25;
+}
+
+.dg-box-try {
+  fill: var(--try-bg);
+  stroke: var(--try);
+  stroke-width: 1.25;
+}
+
+.dg-title {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+.dg-text {
+  font-size: 12px;
+  fill: var(--muted);
+}
+
+.dg-small {
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.dg-mono,
+.diagram svg text.dg-mono {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--text-soft);
+}
+
+.dg-accent-text {
+  fill: var(--accent);
+}
+
+.dg-warn-text {
+  fill: var(--warn);
+}
+
+.dg-line {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.dg-line-accent {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.75;
+}
+
+.dg-line-dashed {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.dg-arrow {
+  fill: var(--border-strong);
+}
+
+.dg-arrow-accent {
+  fill: var(--accent);
+}
+
+.dg-arrow-warn {
+  fill: var(--warn);
+}
+
+.dg-dot {
+  fill: var(--accent);
+}
+
 /* Mobile contents */
 
 .mobile-bar {
@@ -869,7 +1215,7 @@ input:focus-visible {
   <div class="layout">
     <aside class="sidebar" aria-label="On this page">
       <p class="sidebar-label">On this page</p>
-      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#durable-facts-and-ephemeral-hints">Durable facts and ephemeral hints</a></li><li><a class="toc-link toc-h2" href="#how-presence-works">How presence works</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#choosing-heartbeat-and-timeout-values">Choosing heartbeat and timeout values</a></li><li><a class="toc-link toc-h3" href="#presence-privacy">Presence privacy</a></li></ul></li><li><a class="toc-link toc-h2" href="#typing-indicators-and-other-ephemeral-signals">Typing indicators and other ephemeral signals</a></li><li><a class="toc-link toc-h2" href="#reconnect-logic-that-does-not-stampede">Reconnect logic that does not stampede</a></li><li><a class="toc-link toc-h2" href="#event-ordering-for-hints">Event ordering for hints</a></li><li><a class="toc-link toc-h2" href="#unread-counts-and-notifications">Unread counts and notifications</a></li><li><a class="toc-link toc-h2" href="#how-m5-changes-the-pieces-you-already-have">How M5 changes the pieces you already have</a></li><li><a class="toc-link toc-h2" href="#testing-live-behavior">Testing live behavior</a></li><li><a class="toc-link toc-h2" href="#design-lab-guide">Design lab guide</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul>
+      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-two-lanes-of-data">1. Two lanes of data</a></li><li><a class="toc-link toc-h2" href="#2-presence-lifecycle">2. Presence lifecycle</a></li><li><a class="toc-link toc-h2" href="#3-typing-indicators-and-other-hints">3. Typing indicators and other hints</a></li><li><a class="toc-link toc-h2" href="#4-reconnect-without-a-stampede">4. Reconnect without a stampede</a></li><li><a class="toc-link toc-h2" href="#5-unread-counts-and-notifications">5. Unread counts and notifications</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a></li></ul>
       <div class="tracker" data-unit="checks">
         <p class="tracker-title">Lesson check</p>
         <p class="tracker-count">0 of 0 checks done</p>
@@ -882,7 +1228,7 @@ input:focus-visible {
       <div class="mobile-bar">
         <details class="mobile-toc">
           <summary>Contents &amp; progress</summary>
-          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#durable-facts-and-ephemeral-hints">Durable facts and ephemeral hints</a></li><li><a class="toc-link toc-h2" href="#how-presence-works">How presence works</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#choosing-heartbeat-and-timeout-values">Choosing heartbeat and timeout values</a></li><li><a class="toc-link toc-h3" href="#presence-privacy">Presence privacy</a></li></ul></li><li><a class="toc-link toc-h2" href="#typing-indicators-and-other-ephemeral-signals">Typing indicators and other ephemeral signals</a></li><li><a class="toc-link toc-h2" href="#reconnect-logic-that-does-not-stampede">Reconnect logic that does not stampede</a></li><li><a class="toc-link toc-h2" href="#event-ordering-for-hints">Event ordering for hints</a></li><li><a class="toc-link toc-h2" href="#unread-counts-and-notifications">Unread counts and notifications</a></li><li><a class="toc-link toc-h2" href="#how-m5-changes-the-pieces-you-already-have">How M5 changes the pieces you already have</a></li><li><a class="toc-link toc-h2" href="#testing-live-behavior">Testing live behavior</a></li><li><a class="toc-link toc-h2" href="#design-lab-guide">Design lab guide</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul></div>
+          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-two-lanes-of-data">1. Two lanes of data</a></li><li><a class="toc-link toc-h2" href="#2-presence-lifecycle">2. Presence lifecycle</a></li><li><a class="toc-link toc-h2" href="#3-typing-indicators-and-other-hints">3. Typing indicators and other hints</a></li><li><a class="toc-link toc-h2" href="#4-reconnect-without-a-stampede">4. Reconnect without a stampede</a></li><li><a class="toc-link toc-h2" href="#5-unread-counts-and-notifications">5. Unread counts and notifications</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a></li></ul></div>
           <div class="tracker" data-unit="checks">
         <p class="tracker-title">Lesson check</p>
         <p class="tracker-count">0 of 0 checks done</p>
@@ -895,104 +1241,130 @@ input:focus-visible {
       <article class="prose">
 <p class="kicker">MomoSend · Lesson M5</p>
 <h1 id="m5-lesson-presence-and-live-signals">M5 lesson: Presence and live signals</h1>
-<p>Presence is the feature that makes a chat feel alive: a green dot, "typing...", "last seen 10 minutes ago", an unread badge, a notification. All of it is optional information about the present moment. None of it should ever put a message at risk.</p>
-<p>Read primer sections 2, 4, and 7 alongside this lesson.</p>
-<h2 id="durable-facts-and-ephemeral-hints">Durable facts and ephemeral hints</h2>
-<p>MomoSend now has two kinds of data.</p>
-<p>Durable facts are messages, delivery acks, and receipts. They are stored in the mailbox, retried until acknowledged, deduplicated by id, and survive restarts. If a durable fact is lost, the user is harmed.</p>
-<p>Ephemeral hints are presence, typing indicators, and unread badges derived from local state. They describe right now. If a hint is lost, the worst outcome is a stale dot or a missing typing animation. They should never be queued in the mailbox, should never be retried for minutes, and should never be allowed to change a message state.</p>
-<p>This split gives a simple rule for every live signal:</p>
-<ul>
-<li>If losing it would confuse the user about what messages exist, it is durable and goes through the outbox.</li>
-<li>If losing it only makes the UI briefly wrong, it is a hint, sent best effort and expired by a timer.</li>
-</ul>
-<p>Typing "..." that stays forever because a durable queue retried it is a classic bug. So is marking a message failed because a presence update timed out.</p>
-<h2 id="how-presence-works">How presence works</h2>
-<p>Presence answers a simple question: does this device currently have a live connection to the service?</p>
-<p>On a single server, the answer can live in memory. The signaling WebSocket from M2 is already a persistent connection per online device. Keep a map:</p>
-<pre><code>online: Map&lt;deviceId, { socket, lastHeartbeatAt }&gt;</code></pre>
-<p>A device is online when its socket is open and its most recent heartbeat is within the timeout window. The basic lifecycle:</p>
-<ol type="1">
-<li>Device connects over WebSocket and authenticates.</li>
-<li>Register: server adds the device to the map and notifies devices that care, or lets them query.</li>
-<li>Heartbeat: client sends a small ping every interval, for example 25 seconds. Server replies with pong and updates <code>lastHeartbeatAt</code>. A server-side sweep marks entries stale after, say, 60 seconds without a heartbeat.</li>
-<li>Disconnect: socket closes, server removes the entry and broadcasts offline with a last-seen timestamp.</li>
-<li>Timeout without close: sometimes the TCP connection never closes. A phone goes through a tunnel, a laptop sleeps, a NAT expires the mapping silently. The heartbeat sweep catches these and marks the device offline.</li>
-</ol>
-<p>Online means the server has a live socket. It does not mean the user is looking at the app, is not in a meeting, or has the chat open. Those are different signals and you should not fake them. "Typing" comes from the app, and "read" comes from the chat view.</p>
-<p>Last seen is the time of the last heartbeat or disconnect. It is a hint and can be slightly wrong. Do not treat it as a timestamp with legal precision.</p>
-<h3 id="choosing-heartbeat-and-timeout-values">Choosing heartbeat and timeout values</h3>
-<p>Two intervals matter: how often the client pings, and how long the server waits before declaring the device gone. They trade detection speed against traffic and battery.</p>
-<p>If the heartbeat is 30 seconds and the timeout is 90 seconds, a silent disconnect is noticed in 90 seconds. That is fine for chat presence. Typing indicators expire faster in the UI, around 5 seconds, because they come as events and the UI clears them on a timer.</p>
-<p>The key rule from the scale lab: heartbeats must never become database writes. One million online devices heartbeating every 30 seconds produce about 33,000 heartbeats per second. Writing each to Postgres would dwarf actual message traffic. Presence lives in memory on a single node, or in Redis with a time to live when there are several nodes. M6 makes that move.</p>
-<h3 id="presence-privacy">Presence privacy</h3>
-<p>Presence leaks activity patterns. Some users turn off last seen or online status. For v1, keep presence simple and local to your own devices. Note in the architecture doc that presence is metadata, just like message timing. If you later add privacy toggles, the server must not send what a user disabled.</p>
-<h2 id="typing-indicators-and-other-ephemeral-signals">Typing indicators and other ephemeral signals</h2>
-<p>A typing indicator is one small ephemeral message:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;typing&quot;</span><span class="fu">,</span> <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;alice&quot;</span><span class="fu">,</span> <span class="dt">&quot;to&quot;</span><span class="fu">:</span> <span class="st">&quot;bob&quot;</span><span class="fu">,</span> <span class="dt">&quot;state&quot;</span><span class="fu">:</span> <span class="st">&quot;started&quot;</span><span class="fu">,</span> <span class="dt">&quot;at&quot;</span><span class="fu">:</span> <span class="dv">1766000010000</span> <span class="fu">}</span></span></code></pre></div>
-<p>Rules that keep it harmless:</p>
-<ul>
-<li>Send it over the direct channel when one is open, otherwise over the WebSocket to the server. The server forwards it if the recipient has a live socket and drops it otherwise.</li>
-<li>Never store it in the mailbox. Never retry it. If it is lost, nobody cares.</li>
-<li>Throttle. Send "started" at most once every two or three seconds while the user keeps typing, and send "stopped" when the input is cleared or after a few seconds of inactivity.</li>
-<li>Expire on the receiver. The UI shows "typing" for at most five seconds after the last event, then clears it. Do not rely on a "stopped" event arriving.</li>
-<li>Ignore typing from a device whose message channel is not authenticated. It is cosmetic, so a dropped or forged typing event is not a security incident, but do not let it carry data.</li>
-<li>On reconnect, do not replay old typing events.</li>
-</ul>
-<p>The same pattern fits other live hints later: recording audio, dragging a file, or "Alice is on this chat". Treat them all as expiring, best-effort events. Your test for whether something is ephemeral: if the server restarts, is it fine to forget it? If yes, it is a hint.</p>
-<h2 id="reconnect-logic-that-does-not-stampede">Reconnect logic that does not stampede</h2>
-<p>Networks drop. Tabs sleep. Servers deploy. The client needs a reconnect loop for both the WebSocket and the direct channels.</p>
-<p>A good loop has these parts:</p>
-<ul>
-<li>Detect the drop. A WebSocket <code>close</code> or <code>error</code> event, a missed heartbeat pong, or a failed fetch. For direct channels, ICE connection state changes to <code>disconnected</code> or <code>failed</code>, or the data channel closes.</li>
-<li>Back off. Retry immediately once, then wait with exponential backoff and jitter, just like M3. For example 1 second, 2, 4, 8, up to 30 seconds, with random jitter. Reset the delay after a successful connection.</li>
-<li>React to real network changes. Browsers fire <code>online</code> and <code>offline</code> events, and some expose connection type changes. On <code>online</code>, try once right away instead of waiting out a long backoff.</li>
-<li>Re-establish state in the right order after connecting: authenticate and register presence, re-subscribe to notifications, fetch pending messages from the saved cursor, send delivery acks for anything newly saved, and then resume sending the outbox.</li>
-<li>Never assume the server remembers you across a reconnect. Your device id and token identify you; the new socket is a new session.</li>
-</ul>
-<p>Why jitter matters becomes obvious after a server restart. Suppose 10,000 clients were connected and the server comes back after five seconds. Without jitter and with a fixed one-second retry, all of them reconnect at the same instant, twice. With exponential backoff and jitter, reconnects spread over several seconds, and the server and database can keep up. You will see this directly in M6 Experiment E, but build the habit now.</p>
-<p>Presence must also recover. If the client reconnects to a different server process later, that process has never heard of this device until it registers again. Registering on every connect, not just on app start, is what keeps presence honest.</p>
-<h2 id="event-ordering-for-hints">Event ordering for hints</h2>
-<p>Hints can arrive out of order because they travel on different paths or are delayed. A "typing stopped" event sent after "typing started" can arrive before it. A presence offline event can arrive after the message that was sent before the disconnect.</p>
-<p>A few habits keep the UI sane:</p>
-<ul>
-<li>Timestamp every hint with the sender's clock and treat it as a hint that expires. For typing, the receiver shows it only if the timestamp is recent.</li>
-<li>Attach a short-lived sequence or version to presence transitions if the UI needs to ignore older ones. For v1, a simple rule such as "offline wins over a stale online event" is enough.</li>
-<li>Never derive message state from presence. A message sent just before Bob went offline is still sent and pending, not failed.</li>
-<li>When in doubt, recompute from durable state. On reconnect, the mailbox and local inbox are the truth. Hints are rebuilt from the new connection.</li>
-</ul>
-<h2 id="unread-counts-and-notifications">Unread counts and notifications</h2>
-<p>Unread counts are local state. Store a read cursor per conversation on the device: the highest peer sequence number the user has seen in that chat. Unread count is the number of saved messages above that cursor. When the chat is open and visible, advance the cursor and send a read receipt. When it is closed, the count stays. This keeps unread badges correct without any server-side counter.</p>
-<p>Browser notifications are an ephemeral UI feature with a permission prompt. Good rules:</p>
-<ul>
-<li>Ask for permission only after the user has engaged, not on first page load.</li>
-<li>Notify only for messages from other people when the chat is not focused or the tab is hidden. Never notify for your own messages or for messages already visible.</li>
-<li>Include the sender name and a generic "New message" if you want to avoid showing content on a lock screen. After M4, the notification is generated on the client after decryption anyway.</li>
-<li>Clicking a notification focuses the tab and opens that chat, which is the natural moment to send the read receipt.</li>
-<li>Deduplicate notifications by message id so a redelivered message does not notify twice.</li>
-</ul>
-<p>Unread counts and notifications should be derived from the inbox and read cursor. If they ever disagree with the message list, recompute them from durable data instead of adding another counter to keep in sync.</p>
-<h2 id="how-m5-changes-the-pieces-you-already-have">How M5 changes the pieces you already have</h2>
-<p>The signaling WebSocket from M2 now carries three kinds of traffic: signaling messages, presence updates with heartbeats, and ephemeral hints like typing. Keep them distinguishable by a <code>kind</code> field and a small router on both ends. Durable messages still go through the outbox and the mailbox. Typing and presence never enter the outbox.</p>
-<p>The client gains a connection supervisor. It owns the WebSocket reconnect loop, presence registration, heartbeat timer, online/offline indicators, and a visible "connecting" state. A user who sees "connecting" understands why a message is still queued. A stuck spinner with no state is worse than an honest "offline, message will send when connected".</p>
-<p>The server gains a heartbeat sweep and a presence map. On a single node these are small. Write them so they can move to Redis later. The shape of the Redis version is the same: a key per device with a time to live, refreshed on heartbeat, and a publish when state changes.</p>
-<h2 id="testing-live-behavior">Testing live behavior</h2>
-<p>Test failures, not just the happy path:</p>
-<ul>
-<li>Open two profiles, confirm online and typing appear and clear.</li>
-<li>Stop the server process for ten seconds. Both clients should show offline, keep outbox messages queued, and reconnect with spread out attempts when it returns.</li>
-<li>Disconnect only the signaling WebSocket and keep the direct channel. Existing direct messages should still flow, and presence should show reconnecting or offline until the socket returns.</li>
-<li>Put a device to sleep or disable its network without closing the tab. Presence should expire after the timeout, not stay online forever. On wake, it should re-register and recover.</li>
-<li>Open two tabs for the same device and confirm unread counts do not double count.</li>
-<li>Throttle the network and confirm typing indicators time out instead of sticking.</li>
-</ul>
-<h2 id="design-lab-guide">Design lab guide</h2>
-<p>The M5 lab asks you to reason about presence at a million connections before building for it.</p>
-<p>First, estimate heartbeat load: one million sockets pinging every 30 seconds is 33,333 pings per second. Thirty thousand small messages per second is cheap for a WebSocket server tier, but writing each to a relational database is not. So presence should be kept in process memory or Redis, with a time to live, and only state transitions published to interested devices.</p>
-<p>Second, think about what happens when an instance dies. If presence lives in one process's memory, its million keys vanish with it, and clients reconnect elsewhere and re-register. That is acceptable for hints. If presence lives in Redis with a 60-second time to live, dead entries expire naturally, with up to 60 seconds of ghost presence. On graceful shutdown, delete the keys belonging to the instance. Compare those two failure modes in a short paragraph.</p>
-<p>Third, design the five-minute outage. Fifty thousand clients are waiting to reconnect. What is the backoff curve? How is jitter added? What is the maximum reconnect rate the server pool can accept? Should presence registration be batched? You do not need exact numbers, but show that you understand the burst shape. M6 will let you test it with a load generator.</p>
+<p>Presence makes a chat feel alive: online dots, "typing...", unread badges, last seen. All of it is optional information about the present moment. None of it may ever put a message at risk.</p>
+<div class="callout key" role="note">
+
+<p class="callout-label">Key idea</p>
+
+<p><strong>Split durable facts from ephemeral hints.</strong> Messages, acks, and receipts are facts: persisted, retried, deduplicated. Presence and typing are hints: best effort, expiring, never allowed to change message state.</p>
+</div>
+
+<h2 id="1-two-lanes-of-data">1. Two lanes of data</h2>
+<div class="card-grid"><div class="card"><h4 class="card-title">Durable facts</h4><p class="card-text">Messages, delivery acks, read receipts → outbox, retries, Postgres</p></div><div class="card"><h4 class="card-title">Ephemeral hints</h4><p class="card-text">Presence, typing, &quot;recording&quot; → direct or WebSocket only, expire, never stored</p></div><div class="card"><h4 class="card-title">Rule of thumb</h4><p class="card-text">If losing it only makes the UI briefly wrong, it is a hint</p></div><div class="card"><h4 class="card-title">Never</h4><p class="card-text">Queue a typing indicator for minutes, or fail a message because presence timed out</p></div></div>
+
+<h2 id="2-presence-lifecycle">2. Presence lifecycle</h2>
+<p>Presence answers one question: does this device have a live connection right now? On one server that is a map in memory; later it becomes a Redis key with a time to live.</p>
+<figure class="diagram" style="--dg-min:720px"><div class="diagram-scroll"><svg role="img" aria-label="Presence timeline: connect, heartbeats keep online, timeout sweep marks offline, reconnect registers again" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 238">
+  <defs>
+    <marker id="dg-m5-presence-lifecycle-1-arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+    <marker id="dg-m5-presence-lifecycle-1-arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-warn"/>
+    </marker>
+  </defs>
+
+  <rect x="40" y="34" width="196" height="42" rx="10" class="dg-box"/>
+  <text x="138" y="60" text-anchor="middle" class="dg-title">Socket connects</text>
+  <line x1="138" y1="76" x2="138" y2="92" class="dg-line" marker-end="url(#dg-m5-presence-lifecycle-1-arrow)"/>
+
+  <rect x="40" y="96" width="452" height="72" rx="14" class="dg-box-accent"/>
+  <text x="58" y="120" class="dg-title">ONLINE</text>
+  <text x="58" y="139" class="dg-small">socket open + heartbeat every 30s · expires after 90s</text>
+  <circle cx="140" cy="155" r="4" class="dg-dot"/>
+  <circle cx="210" cy="155" r="4" class="dg-dot"/>
+  <circle cx="280" cy="155" r="4" class="dg-dot"/>
+  <circle cx="350" cy="155" r="4" class="dg-dot"/>
+  <circle cx="420" cy="155" r="4" class="dg-dot"/>
+
+  <rect x="520" y="34" width="184" height="42" rx="10" class="dg-box-warn"/>
+  <text x="612" y="60" text-anchor="middle" class="dg-title">Sweep after timeout</text>
+  <line x1="612" y1="76" x2="612" y2="92" class="dg-line" marker-end="url(#dg-m5-presence-lifecycle-1-arrow-warn)"/>
+
+  <rect x="512" y="96" width="196" height="72" rx="14" class="dg-box-warn"/>
+  <text x="528" y="122" class="dg-title">NO HEARTBEAT</text>
+  <text x="528" y="142" class="dg-small">phone asleep or half-open socket</text>
+  <text x="528" y="158" class="dg-small">TCP close may never arrive</text>
+
+  <rect x="728" y="96" width="112" height="72" rx="14" class="dg-box"/>
+  <text x="784" y="126" text-anchor="middle" class="dg-title">OFFLINE</text>
+  <text x="784" y="148" text-anchor="middle" class="dg-small">last seen set</text>
+
+  <path d="M 784 172 L 784 214 L 138 214 L 138 178" class="dg-line-dashed" stroke="var(--accent)" marker-end="url(#dg-m5-presence-lifecycle-1-arrow-acc)"/>
+  <rect x="262" y="200" width="420" height="28" rx="14" class="dg-plain"/>
+  <text x="472" y="219" text-anchor="middle" class="dg-small dg-accent-text">reconnect: register again · subscribe · fetch pending</text>
+</svg></div><figcaption>Presence timeline: connect, heartbeats keep online, timeout sweep marks offline, reconnect registers again</figcaption></figure>
+<div class="card-grid"><div class="card"><h4 class="card-title">Heartbeat</h4><p class="card-text">Client pings every ~30s; server refreshes last-seen; a sweep expires stale entries</p></div><div class="card"><h4 class="card-title">Why timeout needed</h4><p class="card-text">Phone asleep or a half-open socket never sends a TCP close</p></div><div class="card"><h4 class="card-title">Scale rule</h4><p class="card-text">1M connections × one ping per 30s ≈ 33,000 pings/s → never write heartbeats to Postgres</p></div><div class="card"><h4 class="card-title">Values</h4><p class="card-text">Heartbeat interval shorter than TTL, e.g. 30s ping with a 90s expiry; UI typing expires in ~5s</p></div><div class="card"><h4 class="card-title">Last seen and privacy</h4><p class="card-text">Presence is metadata; if the user disables it, the server must not send it</p></div></div>
+
+<h2 id="3-typing-indicators-and-other-hints">3. Typing indicators and other hints</h2>
+<div class="card-grid"><div class="card"><h4 class="card-title">Route</h4><p class="card-text">Direct channel when open, otherwise forwarded over the server WebSocket</p></div><div class="card"><h4 class="card-title">Storage</h4><p class="card-text">Never in the mailbox; never in the outbox; never retried</p></div><div class="card"><h4 class="card-title">Throttle</h4><p class="card-text">Send &quot;started&quot; at most every 2 to 3 seconds while typing; &quot;stopped&quot; when cleared</p></div><div class="card"><h4 class="card-title">Expire on receiver</h4><p class="card-text">Show &quot;typing&quot; for at most ~5 seconds after the last event</p></div><div class="card"><h4 class="card-title">Reconnect</h4><p class="card-text">Do not replay old typing events</p></div></div>
+
+<h2 id="4-reconnect-without-a-stampede">4. Reconnect without a stampede</h2>
+<figure class="diagram" style="--dg-min:720px"><div class="diagram-scroll"><svg role="img" aria-label="Two charts: without jitter clients retry at the same instants, with backoff and jitter attempts spread over time" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 300">
+  <rect x="18" y="18" width="400" height="224" rx="14" class="dg-plain"/>
+  <text x="218" y="46" text-anchor="middle" class="dg-title">Without jitter: synchronized spikes</text>
+
+  <line x1="52" y1="208" x2="386" y2="208" class="dg-line"/>
+  <line x1="52" y1="64" x2="52" y2="208" class="dg-line"/>
+  <text x="66" y="78" class="dg-small">reconnect attempts</text>
+
+  <rect x="112" y="88" width="34" height="120" rx="5" class="dg-box-warn"/>
+  <rect x="212" y="118" width="34" height="90" rx="5" class="dg-box-warn"/>
+  <rect x="312" y="146" width="34" height="62" rx="5" class="dg-box-warn"/>
+  <text x="129" y="226" text-anchor="middle" class="dg-small">1s</text>
+  <text x="229" y="226" text-anchor="middle" class="dg-small">2s</text>
+  <text x="329" y="226" text-anchor="middle" class="dg-small">4s</text>
+  <text x="218" y="278" text-anchor="middle" class="dg-small">Every client retries at the same instants.</text>
+  <text x="218" y="293" text-anchor="middle" class="dg-small">The recovering server gets hit by the whole crowd at once.</text>
+
+  <rect x="442" y="18" width="400" height="224" rx="14" class="dg-plain"/>
+  <text x="642" y="46" text-anchor="middle" class="dg-title">With backoff + jitter: spread out</text>
+
+  <line x1="476" y1="208" x2="810" y2="208" class="dg-line"/>
+  <line x1="476" y1="64" x2="476" y2="208" class="dg-line"/>
+
+  <rect x="492" y="194" width="16" height="14" rx="3" class="dg-box-accent"/>
+  <rect x="512" y="184" width="16" height="24" rx="3" class="dg-box-accent"/>
+  <rect x="532" y="170" width="16" height="38" rx="3" class="dg-box-accent"/>
+  <rect x="552" y="152" width="16" height="56" rx="3" class="dg-box-accent"/>
+  <rect x="572" y="132" width="16" height="76" rx="3" class="dg-box-accent"/>
+  <rect x="592" y="112" width="16" height="96" rx="3" class="dg-box-accent"/>
+  <rect x="612" y="96" width="16" height="112" rx="3" class="dg-box-accent"/>
+  <rect x="632" y="88" width="16" height="120" rx="3" class="dg-box-accent"/>
+  <rect x="652" y="92" width="16" height="116" rx="3" class="dg-box-accent"/>
+  <rect x="672" y="104" width="16" height="104" rx="3" class="dg-box-accent"/>
+  <rect x="692" y="122" width="16" height="86" rx="3" class="dg-box-accent"/>
+  <rect x="712" y="142" width="16" height="66" rx="3" class="dg-box-accent"/>
+  <rect x="732" y="160" width="16" height="48" rx="3" class="dg-box-accent"/>
+  <rect x="752" y="176" width="16" height="32" rx="3" class="dg-box-accent"/>
+  <rect x="772" y="188" width="16" height="20" rx="3" class="dg-box-accent"/>
+  <rect x="792" y="196" width="12" height="12" rx="3" class="dg-box-accent"/>
+
+  <text x="642" y="278" text-anchor="middle" class="dg-small">The same clients retry over a random window.</text>
+  <text x="642" y="293" text-anchor="middle" class="dg-small">Peak load is lower and the server stays responsive.</text>
+</svg></div><figcaption>Two charts: without jitter clients retry at the same instants, with backoff and jitter attempts spread over time</figcaption></figure>
+<ol class="flow"><li><span class="flow-title">Detect the drop</span><span class="flow-desc">Socket close, missed pong, failed fetch, ICE failed</span></li><li><span class="flow-title">Back off with jitter</span><span class="flow-desc">1s, 2s, 4s, 8s up to ~30s with randomness; retry now on browser <code>online</code></span></li><li><span class="flow-title">Re-register</span><span class="flow-desc">New socket means a new session: register presence and subscribe again</span></li><li><span class="flow-title">Recover in order</span><span class="flow-desc">Fetch pending from the saved cursor → save → ack → resume the outbox</span></li><li><span class="flow-title">Reset backoff</span><span class="flow-desc">Only after a successful connection</span></li></ol>
+
+<div class="card-grid"><div class="card"><h4 class="card-title">Why jitter</h4><p class="card-text">After an outage, thousands of clients retry in lockstep without it</p></div><div class="card"><h4 class="card-title">Wrong assumption</h4><p class="card-text">&quot;The server remembers my socket across reconnect.&quot; It does not</p></div><div class="card"><h4 class="card-title">Hints out of order</h4><p class="card-text">Typing-stopped can arrive before typing-started; timestamp and expire hints</p></div><div class="card"><h4 class="card-title">Never derive message state</h4><p class="card-text">A message sent just before Bob went offline stays sent and pending</p></div></div>
+
+<h2 id="5-unread-counts-and-notifications">5. Unread counts and notifications</h2>
+<div class="card-grid"><div class="card"><h4 class="card-title">Unread count</h4><p class="card-text">Messages in the local inbox above the conversation's read cursor</p></div><div class="card"><h4 class="card-title">Read cursor</h4><p class="card-text">Advances when the chat is open and visible; that also triggers the read receipt</p></div><div class="card"><h4 class="card-title">Notifications</h4><p class="card-text">Ask permission after engagement; only for others when chat is not focused; dedupe by message id</p></div><div class="card"><h4 class="card-title">Honest UI</h4><p class="card-text">Show connecting, online, offline, queued; a stuck spinner with no state is worse</p></div></div>
+
+<div class="callout lab" role="note">
+
+<p class="callout-label">Design lab</p>
+
+<p><strong>Design lab.</strong> With 1M connections and a 30s heartbeat, heartbeats are ~33k/s. Decide where presence lives and what happens to those keys when an instance dies: TTL expiry versus deleting on graceful shutdown. Then design the five-minute outage: 50,000 clients reconnecting with backoff and jitter. What is the peak reconnect rate?</p>
+</div>
+
+<div class="callout warn" role="note">
+
+<p class="callout-label">Watch out</p>
+
+<p><strong>Common mistakes.</strong> Writing heartbeats to the database. Expiring presence on one missed beat. Replaying typing events on reconnect. Relying on "stopped typing" arriving. Using a fixed reconnect delay after an outage. Keeping unread counts in a second counter that drifts from the inbox.</p>
+</div>
+
 <h2 id="check-yourself">Check yourself</h2>
-<p>Tick each item when you can explain it without notes.</p>
 <ul class="task-list">
 <li class="task"><label><input type="checkbox" data-task="e7119127ba" /><span class="task-text">I can explain the difference between durable facts and ephemeral hints and give two examples of each.</span></label></li>
 <li class="task"><label><input type="checkbox" data-task="a28fcc1f95" /><span class="task-text">I can describe the full lifecycle of presence from connect through heartbeat, timeout, and disconnect.</span></label></li>
@@ -1001,16 +1373,19 @@ input:focus-visible {
 <li class="task"><label><input type="checkbox" data-task="91f60c2aaa" /><span class="task-text">I can write a reconnect loop with exponential backoff and jitter and explain why jitter matters after an outage.</span></label></li>
 <li class="task"><label><input type="checkbox" data-task="653887b601" /><span class="task-text">I can say where unread counts should come from and why.</span></label></li>
 </ul>
-<h3 id="answer-guide">Answer guide</h3>
+<div class="callout answer" role="note">
+
+<p class="callout-label">Answer guide</p>
+
 <ol type="1">
-<li>Durable facts are messages, delivery acks, and read receipts. They are persisted, retried, and deduplicated. Ephemeral hints are presence, typing indicators, and live connection state. Losing a hint only makes the UI briefly wrong, so hints are best effort, expire on the receiver, and never change message state.</li>
-<li>A device opens its socket, authenticates, and registers in the presence map. Heartbeats refresh its last-seen time. A sweep removes entries that miss their timeout, catching half-open connections. A close removes the entry immediately. Offline state records the last-seen time. Recovery means registering again on every reconnect.</li>
-<li>At one million connections and a 30-second interval, heartbeats are about 33,000 per second. Writing that to Postgres would compete with real message writes and disk. Presence belongs in memory or a key-value store with expiry.</li>
-<li>Typing goes direct when possible or over the server WebSocket for forwarding only. It is never stored in the mailbox, never retried, throttled on send, and expired on the receiver after a few seconds. On reconnect it is not replayed.</li>
-<li>On a drop, retry with exponential backoff and random jitter, reset on success, and attempt immediately when the browser reports the network is back. Jitter spreads many simultaneous reconnects over time so a recovering server is not hit by every client at once.</li>
-<li>Unread counts derive from messages in the local inbox above the conversation's read cursor. The read cursor advances when the chat is open and visible, which also triggers a read receipt. Recompute from the inbox if the badge ever disagrees.</li>
+<li>Durable facts: messages, delivery acks, read receipts. They are persisted, retried, and deduped. Hints: presence, typing, live connection state. They are best effort, expire, and never change message state.</li>
+<li>Socket opens and registers. Heartbeats refresh last-seen. A sweep removes entries past the timeout, catching half-open sockets. Close removes immediately and records last seen. Reconnect means registering again.</li>
+<li>1M connections at 30s intervals is ~33k heartbeats/s, competing with real writes and disk. Presence belongs in memory or a TTL key-value store.</li>
+<li>Forward or send direct, never store in the mailbox, never retry, throttle sends, expire on the receiver, do not replay after reconnect.</li>
+<li>On drop, retry with growing randomized delays, reset on success, try immediately when the browser reports online. Jitter spreads many clients over time so a recovering server is not hit by all of them at once.</li>
+<li>From the local inbox above the conversation's read cursor. The cursor advances when the chat is visible, which also sends the read receipt. Recompute if the badge disagrees.</li>
 </ol>
-<p>When these feel solid, return to the course and start the M5 build tasks.</p>
+</div>
 
       </article>
 

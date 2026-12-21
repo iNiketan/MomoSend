@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 240">
+  <defs>
+    <marker id="arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+  </defs>
+
+  <text x="430" y="20" text-anchor="middle" class="dg-small">Each step proves more. None of them proves that Bob read or understood the message.</text>
+  <line x1="30" y1="40" x2="826" y2="40" class="dg-line-accent" marker-end="url(#arrow-acc)"/>
+
+  <rect x="18" y="56" width="194" height="168" rx="12" class="dg-box"/>
+  <text x="115" y="84" text-anchor="middle" class="dg-title">Transport ack</text>
+  <text x="115" y="102" text-anchor="middle" class="dg-small">TCP · WebRTC · WebSocket</text>
+  <text x="34" y="132" class="dg-small">Proves: bytes reached</text>
+  <text x="34" y="148" class="dg-small">the other process buffer</text>
+  <text x="34" y="174" class="dg-small">Does not prove: saved</text>
+  <text x="115" y="206" text-anchor="middle" class="dg-small dg-accent-text">no new message state</text>
+
+  <rect x="230" y="56" width="194" height="168" rx="12" class="dg-box"/>
+  <text x="327" y="84" text-anchor="middle" class="dg-title">Server storage ack</text>
+  <text x="327" y="102" text-anchor="middle" class="dg-small">sent by the server</text>
+  <text x="246" y="132" class="dg-small">Proves: the mailbox</text>
+  <text x="246" y="148" class="dg-small">row is committed</text>
+  <text x="246" y="174" class="dg-small">Does not prove: Bob has it</text>
+  <text x="327" y="206" text-anchor="middle" class="dg-small dg-accent-text">UI state: sent</text>
+
+  <rect x="442" y="56" width="194" height="168" rx="12" class="dg-box-accent"/>
+  <text x="539" y="84" text-anchor="middle" class="dg-title">Delivery ack</text>
+  <text x="539" y="102" text-anchor="middle" class="dg-small">Bob's client, after local save</text>
+  <text x="458" y="132" class="dg-small">Proves: Bob's device</text>
+  <text x="458" y="148" class="dg-small">durably has the message</text>
+  <text x="458" y="174" class="dg-small">Does not prove: seen</text>
+  <text x="539" y="206" text-anchor="middle" class="dg-small dg-accent-text">UI state: delivered</text>
+
+  <rect x="654" y="56" width="188" height="168" rx="12" class="dg-box"/>
+  <text x="748" y="84" text-anchor="middle" class="dg-title">Read receipt</text>
+  <text x="748" y="102" text-anchor="middle" class="dg-small">Bob's client, chat open</text>
+  <text x="670" y="132" class="dg-small">Proves: the chat was</text>
+  <text x="670" y="148" class="dg-small">visible on screen</text>
+  <text x="670" y="174" class="dg-small">Does not prove: understood</text>
+  <text x="748" y="206" text-anchor="middle" class="dg-small dg-accent-text">UI state: read</text>
+</svg>

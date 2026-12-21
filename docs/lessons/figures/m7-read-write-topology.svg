@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 344">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow"/>
+    </marker>
+    <marker id="arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+  </defs>
+
+  <rect x="20" y="118" width="152" height="92" rx="14" class="dg-box"/>
+  <text x="96" y="148" text-anchor="middle" class="dg-title">App servers</text>
+  <text x="96" y="168" text-anchor="middle" class="dg-small">reads + writes</text>
+  <text x="96" y="186" text-anchor="middle" class="dg-small">behind the LB</text>
+
+  <line x1="178" y1="148" x2="262" y2="106" class="dg-line-accent" marker-end="url(#arrow-acc)"/>
+  <text x="220" y="88" text-anchor="middle" class="dg-small">writes +</text>
+  <text x="220" y="102" text-anchor="middle" class="dg-small">fresh reads</text>
+
+  <path d="M 102 212 C 102 252, 180 270, 262 268" class="dg-line-dashed" stroke="var(--accent)" marker-end="url(#arrow-acc)"/>
+  <text x="148" y="318" text-anchor="middle" class="dg-small">history reads that can lag</text>
+
+  <rect x="272" y="44" width="230" height="116" rx="14" class="dg-box-accent"/>
+  <text x="387" y="72" text-anchor="middle" class="dg-title">Primary Postgres</text>
+  <text x="387" y="92" text-anchor="middle" class="dg-small">accepts every write</text>
+  <text x="387" y="116" text-anchor="middle" class="dg-small">send · ack · read receipt</text>
+  <text x="387" y="136" text-anchor="middle" class="dg-small">read-your-own-writes stay here</text>
+
+  <line x1="387" y1="164" x2="387" y2="218" class="dg-line-dashed" stroke="var(--accent)" marker-end="url(#arrow-acc)"/>
+  <text x="400" y="188" class="dg-small">replication</text>
+  <text x="400" y="202" class="dg-small">lag: ms to seconds</text>
+
+  <rect x="272" y="228" width="230" height="90" rx="14" class="dg-box"/>
+  <text x="387" y="256" text-anchor="middle" class="dg-title">Read replica</text>
+  <text x="387" y="278" text-anchor="middle" class="dg-small">replays the write log</text>
+  <text x="387" y="296" text-anchor="middle" class="dg-small">serves history reads</text>
+
+  <rect x="590" y="44" width="248" height="90" rx="14" class="dg-box-warn"/>
+  <text x="714" y="72" text-anchor="middle" class="dg-title">Never from a replica</text>
+  <text x="714" y="94" text-anchor="middle" class="dg-small">pending fetch · receipts</text>
+  <text x="714" y="112" text-anchor="middle" class="dg-small">anything the user just wrote</text>
+
+  <line x1="508" y1="270" x2="584" y2="270" class="dg-line-accent" marker-end="url(#arrow-acc)"/>
+
+  <rect x="590" y="228" width="248" height="90" rx="14" class="dg-box-try"/>
+  <text x="714" y="256" text-anchor="middle" class="dg-title">Fine on a replica</text>
+  <text x="714" y="278" text-anchor="middle" class="dg-small">old conversation history</text>
+  <text x="714" y="296" text-anchor="middle" class="dg-small">profiles · analytics</text>
+</svg>

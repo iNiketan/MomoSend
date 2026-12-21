@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 420">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow"/>
+    </marker>
+    <marker id="arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+  </defs>
+
+  <rect x="28" y="18" width="164" height="44" rx="12" class="dg-box-accent"/>
+  <text x="110" y="45" text-anchor="middle" class="dg-title">Alice</text>
+
+  <rect x="348" y="18" width="164" height="44" rx="12" class="dg-box-try"/>
+  <text x="430" y="45" text-anchor="middle" class="dg-title">Signaling server</text>
+
+  <rect x="668" y="18" width="164" height="44" rx="12" class="dg-box"/>
+  <text x="750" y="45" text-anchor="middle" class="dg-title">Bob</text>
+
+  <line x1="110" y1="62" x2="110" y2="398" class="dg-line-dashed"/>
+  <line x1="430" y1="62" x2="430" y2="398" class="dg-line-dashed"/>
+  <line x1="750" y1="62" x2="750" y2="398" class="dg-line-dashed"/>
+
+  <text x="270" y="88" text-anchor="middle" class="dg-mono">1. register (online)</text>
+  <line x1="110" y1="96" x2="420" y2="96" class="dg-line" marker-end="url(#arrow)"/>
+
+  <text x="590" y="126" text-anchor="middle" class="dg-mono">2. register (online)</text>
+  <line x1="750" y1="134" x2="440" y2="134" class="dg-line" marker-end="url(#arrow)"/>
+
+  <text x="270" y="170" text-anchor="middle" class="dg-mono">3. offer (SDP) for Bob</text>
+  <line x1="110" y1="178" x2="420" y2="178" class="dg-line" marker-end="url(#arrow)"/>
+
+  <text x="590" y="204" text-anchor="middle" class="dg-mono">4. forward offer</text>
+  <line x1="430" y1="212" x2="740" y2="212" class="dg-line" marker-end="url(#arrow)"/>
+
+  <text x="590" y="240" text-anchor="middle" class="dg-mono">5. answer + ICE candidates</text>
+  <line x1="750" y1="248" x2="440" y2="248" class="dg-line" marker-end="url(#arrow)"/>
+
+  <text x="270" y="274" text-anchor="middle" class="dg-mono">6. forward answer + candidates</text>
+  <line x1="430" y1="282" x2="120" y2="282" class="dg-line" marker-end="url(#arrow)"/>
+
+  <rect x="62" y="322" width="736" height="62" rx="14" class="dg-box-accent"/>
+  <text x="430" y="348" text-anchor="middle" class="dg-title">Direct WebRTC data channel opens</text>
+  <text x="430" y="369" text-anchor="middle" class="dg-small">encrypted peer-to-peer messages now bypass the server</text>
+</svg>

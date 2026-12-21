@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 288">
+  <defs>
+    <marker id="arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+  </defs>
+
+  <text x="430" y="26" text-anchor="middle" class="dg-title">Redis pub/sub is a doorbell. Postgres is the parcel locker.</text>
+
+  <rect x="28" y="48" width="236" height="188" rx="14" class="dg-box-accent"/>
+  <text x="146" y="76" text-anchor="middle" class="dg-title">Postgres</text>
+  <text x="146" y="94" text-anchor="middle" class="dg-small">parcel locker · source of truth</text>
+  <rect x="48" y="108" width="196" height="34" rx="8" class="dg-plain"/>
+  <text x="146" y="130" text-anchor="middle" class="dg-mono">msg-001 · for Bob</text>
+  <rect x="48" y="150" width="196" height="34" rx="8" class="dg-plain"/>
+  <text x="146" y="172" text-anchor="middle" class="dg-mono">msg-002 · for Bob</text>
+  <text x="146" y="210" text-anchor="middle" class="dg-small">kept until Bob fetches and acks</text>
+
+  <rect x="312" y="54" width="226" height="176" rx="14" class="dg-box-try"/>
+  <text x="425" y="82" text-anchor="middle" class="dg-title">Redis pub/sub</text>
+  <text x="425" y="100" text-anchor="middle" class="dg-small">doorbell · best effort</text>
+  <path d="M 404 150 C 404 128, 419 122, 425 108 C 431 122, 446 128, 446 150 L 453 158 L 397 158 Z" fill="none" stroke="var(--try)" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="425" cy="164" r="4" fill="var(--try)"/>
+  <text x="425" y="190" text-anchor="middle" class="dg-small">"something arrived for Bob"</text>
+  <text x="425" y="210" text-anchor="middle" class="dg-small">not stored · missed ring is lost</text>
+
+  <rect x="600" y="78" width="232" height="84" rx="14" class="dg-box-accent"/>
+  <text x="716" y="106" text-anchor="middle" class="dg-title">app-2 holds Bob's socket</text>
+  <text x="716" y="128" text-anchor="middle" class="dg-small">subscribed to notify:bob</text>
+  <text x="716" y="146" text-anchor="middle" class="dg-small">pushes the message to Bob</text>
+
+  <line x1="542" y1="116" x2="592" y2="116" class="dg-line-accent" marker-end="url(#arrow-acc)"/>
+  <text x="567" y="102" text-anchor="middle" class="dg-small">ring</text>
+
+  <path d="M 146 236 L 146 258 L 716 258 L 716 242" class="dg-line-dashed" stroke="var(--accent)"/>
+  <text x="430" y="276" text-anchor="middle" class="dg-small">Missed the ring? The parcel still waits in the locker. Bob fetches pending on reconnect or a slow periodic poll.</text>
+</svg>

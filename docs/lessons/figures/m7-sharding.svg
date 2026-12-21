@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 344">
+  <rect x="14" y="16" width="400" height="314" rx="14" class="dg-plain"/>
+  <rect x="446" y="16" width="400" height="314" rx="14" class="dg-plain"/>
+
+  <text x="214" y="44" text-anchor="middle" class="dg-title">Option A · shard by recipient</text>
+  <text x="646" y="44" text-anchor="middle" class="dg-title">Option B · shard by conversation</text>
+
+  <rect x="34" y="66" width="104" height="148" rx="12" class="dg-box"/>
+  <text x="86" y="90" text-anchor="middle" class="dg-title">Shard A</text>
+  <text x="86" y="106" text-anchor="middle" class="dg-small">mail to Alice</text>
+  <rect x="40" y="124" width="92" height="30" rx="8" class="dg-plain"/>
+  <text x="86" y="143" text-anchor="middle" class="dg-small">Bob → Alice</text>
+
+  <rect x="158" y="66" width="104" height="148" rx="12" class="dg-box-accent"/>
+  <text x="210" y="90" text-anchor="middle" class="dg-title">Shard B</text>
+  <text x="210" y="106" text-anchor="middle" class="dg-small">mail to Bob</text>
+  <rect x="164" y="124" width="92" height="30" rx="8" class="dg-plain"/>
+  <text x="210" y="143" text-anchor="middle" class="dg-small">Alice → Bob</text>
+  <rect x="164" y="162" width="92" height="30" rx="8" class="dg-plain"/>
+  <text x="210" y="181" text-anchor="middle" class="dg-small">Carol → Bob</text>
+
+  <rect x="282" y="66" width="104" height="148" rx="12" class="dg-box"/>
+  <text x="334" y="90" text-anchor="middle" class="dg-title">Shard C</text>
+  <text x="334" y="106" text-anchor="middle" class="dg-small">mail to Carol</text>
+  <rect x="288" y="124" width="92" height="30" rx="8" class="dg-plain"/>
+  <text x="334" y="143" text-anchor="middle" class="dg-small">Bob → Carol</text>
+
+  <text x="34" y="248" class="dg-small dg-accent-text">+ Bob's fetch and acks hit one shard</text>
+  <text x="34" y="270" class="dg-small">+ 1:1 chat Alice ⇄ Bob spans two shards</text>
+  <text x="34" y="290" class="dg-small">− a very busy single inbox is one hot key</text>
+  <text x="34" y="312" class="dg-small">Natural for a per-recipient mailbox.</text>
+
+  <rect x="470" y="66" width="104" height="148" rx="12" class="dg-box-accent"/>
+  <text x="522" y="90" text-anchor="middle" class="dg-title">Shard 1</text>
+  <text x="522" y="106" text-anchor="middle" class="dg-small">chat Alice ⇄ Bob</text>
+  <rect x="476" y="124" width="92" height="30" rx="8" class="dg-plain"/>
+  <text x="522" y="143" text-anchor="middle" class="dg-small">Alice → Bob</text>
+  <rect x="476" y="162" width="92" height="30" rx="8" class="dg-plain"/>
+  <text x="522" y="181" text-anchor="middle" class="dg-small">Bob → Alice</text>
+
+  <rect x="594" y="66" width="104" height="148" rx="12" class="dg-box"/>
+  <text x="646" y="90" text-anchor="middle" class="dg-title">Shard 2</text>
+  <text x="646" y="106" text-anchor="middle" class="dg-small">chat Alice ⇄ Carol</text>
+  <rect x="600" y="124" width="92" height="30" rx="8" class="dg-plain"/>
+  <text x="646" y="143" text-anchor="middle" class="dg-small">Alice → Carol</text>
+  <rect x="600" y="162" width="92" height="30" rx="8" class="dg-plain"/>
+  <text x="646" y="181" text-anchor="middle" class="dg-small">Carol → Alice</text>
+
+  <rect x="718" y="66" width="104" height="148" rx="12" class="dg-box"/>
+  <text x="770" y="90" text-anchor="middle" class="dg-title">Shard 3</text>
+  <text x="770" y="106" text-anchor="middle" class="dg-small">chat Bob ⇄ Carol</text>
+  <rect x="724" y="124" width="92" height="30" rx="8" class="dg-plain"/>
+  <text x="770" y="143" text-anchor="middle" class="dg-small">Bob → Carol</text>
+  <rect x="724" y="162" width="92" height="30" rx="8" class="dg-plain"/>
+  <text x="770" y="181" text-anchor="middle" class="dg-small">Carol → Bob</text>
+
+  <text x="470" y="248" class="dg-small dg-accent-text">+ one conversation history lives on one shard</text>
+  <text x="470" y="270" class="dg-small">+ one write per message</text>
+  <text x="470" y="290" class="dg-small">− Alice's inbox spans many shards</text>
+  <text x="470" y="312" class="dg-small">Attractive later for groups and hot chats.</text>
+</svg>

@@ -25,6 +25,12 @@
   --accent-soft: #e2f1ee;
   --code-bg: #f3f0e8;
   --code-border: #e2dccd;
+  --warn: #a8550a;
+  --warn-bg: #fdf2e1;
+  --try: #3556c9;
+  --try-bg: #ecf0fe;
+  --answer: #6b46a3;
+  --answer-bg: #f3eefb;
   --topbar-bg: rgba(251, 250, 247, 0.86);
   --shadow: 0 1px 2px rgba(24, 30, 36, 0.04), 0 10px 28px rgba(24, 30, 36, 0.06);
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
@@ -47,6 +53,12 @@
   --accent-soft: #13312c;
   --code-bg: #1a2125;
   --code-border: #2a3238;
+  --warn: #f0b35e;
+  --warn-bg: #2a2014;
+  --try: #93aaff;
+  --try-bg: #17213a;
+  --answer: #c4a7f0;
+  --answer-bg: #241b33;
   --topbar-bg: rgba(16, 20, 22, 0.86);
   --shadow: none;
 }
@@ -631,6 +643,340 @@ input:focus-visible {
   opacity: 0.82;
 }
 
+/* Visual blocks: callouts, flows, cards, diagrams */
+
+.prose .callout {
+  margin: 1.6rem 0;
+  padding: 0.95rem 1.1rem 0.95rem 1.05rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 0.97em;
+}
+
+.prose .callout > :first-child {
+  margin-top: 0;
+}
+
+.prose .callout > :last-child {
+  margin-bottom: 0;
+}
+
+.prose .callout-label {
+  margin: 0 0 0.4rem;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.callout.key {
+  background: var(--accent-soft);
+  border-color: transparent;
+  border-left-color: var(--accent);
+}
+
+.callout.warn {
+  background: var(--warn-bg);
+  border-color: transparent;
+  border-left-color: var(--warn);
+}
+
+.prose .callout.warn .callout-label {
+  color: var(--warn);
+}
+
+.callout.try {
+  background: var(--try-bg);
+  border-color: transparent;
+  border-left-color: var(--try);
+}
+
+.prose .callout.try .callout-label {
+  color: var(--try);
+}
+
+.callout.answer {
+  background: var(--answer-bg);
+  border-color: transparent;
+  border-left-color: var(--answer);
+}
+
+.prose .callout.answer .callout-label {
+  color: var(--answer);
+}
+
+.callout.lab {
+  background: var(--surface-2);
+  border-left-color: var(--border-strong);
+}
+
+.prose .callout.lab .callout-label {
+  color: var(--muted);
+}
+
+.prose .callout p,
+.prose .callout ul,
+.prose .callout ol {
+  margin-bottom: 0.55em;
+}
+
+.prose .callout ul,
+.prose .callout ol {
+  padding-left: 1.25em;
+}
+
+.prose ol.flow {
+  display: flex;
+  align-items: stretch;
+  gap: 1.5rem;
+  list-style: none;
+  margin: 1.5rem 0;
+  padding: 0.15rem 0.15rem 0.8rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  counter-reset: flow;
+}
+
+.prose ol.flow > li {
+  counter-increment: flow;
+  flex: 1 1 0;
+  min-width: 128px;
+  max-width: 240px;
+  position: relative;
+  margin: 0;
+  padding: 0.7rem 0.8rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.prose ol.flow > li::before {
+  content: counter(flow);
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-bottom: 0.45rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .prose ol.flow > li::before {
+  color: #0c1413;
+}
+
+.prose ol.flow > li:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  right: -1.16rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.flow-title {
+  display: block;
+  margin-bottom: 0.18rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.flow-desc {
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.flow-title code,
+.flow-desc code {
+  font-size: 0.92em;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.85rem;
+  margin: 1.5rem 0;
+}
+
+.card {
+  padding: 0.85rem 0.95rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.prose .card-title {
+  margin: 0 0 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--accent);
+}
+
+.prose .card-text {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.card-text code {
+  font-size: 0.9em;
+}
+
+.prose .diagram {
+  margin: 1.7rem 0;
+  padding: 1rem 0.95rem 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.diagram-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.2rem;
+}
+
+.diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: var(--dg-min, 620px);
+  margin: 0 auto;
+}
+
+.prose .diagram figcaption {
+  margin-top: 0.65rem;
+  padding: 0 0.25rem;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Shared classes for inline SVG diagrams. Text and fills follow the theme. */
+.diagram svg text {
+  font-family: var(--sans);
+}
+
+.dg-box {
+  fill: var(--surface-2);
+  stroke: var(--border-strong);
+  stroke-width: 1.25;
+}
+
+.dg-plain {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 1.25;
+}
+
+.dg-box-accent {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.dg-box-warn {
+  fill: var(--warn-bg);
+  stroke: var(--warn);
+  stroke-width: 1.25;
+}
+
+.dg-box-try {
+  fill: var(--try-bg);
+  stroke: var(--try);
+  stroke-width: 1.25;
+}
+
+.dg-title {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+.dg-text {
+  font-size: 12px;
+  fill: var(--muted);
+}
+
+.dg-small {
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.dg-mono,
+.diagram svg text.dg-mono {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--text-soft);
+}
+
+.dg-accent-text {
+  fill: var(--accent);
+}
+
+.dg-warn-text {
+  fill: var(--warn);
+}
+
+.dg-line {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.dg-line-accent {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.75;
+}
+
+.dg-line-dashed {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.dg-arrow {
+  fill: var(--border-strong);
+}
+
+.dg-arrow-accent {
+  fill: var(--accent);
+}
+
+.dg-arrow-warn {
+  fill: var(--warn);
+}
+
+.dg-dot {
+  fill: var(--accent);
+}
+
 /* Mobile contents */
 
 .mobile-bar {
@@ -869,7 +1215,7 @@ input:focus-visible {
   <div class="layout">
     <aside class="sidebar" aria-label="On this page">
       <p class="sidebar-label">On this page</p>
-      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#what-reliable-means-here">What reliable means here</a></li><li><a class="toc-link toc-h2" href="#the-senders-state-machine">The sender's state machine</a></li><li><a class="toc-link toc-h2" href="#acknowledgement-layers">Acknowledgement layers</a></li><li><a class="toc-link toc-h2" href="#dedupe-on-both-sides">Dedupe on both sides</a></li><li><a class="toc-link toc-h2" href="#ordering-without-a-world-clock">Ordering without a world clock</a></li><li><a class="toc-link toc-h2" href="#timeouts-retries-and-jitter">Timeouts, retries, and jitter</a></li><li><a class="toc-link toc-h2" href="#read-receipts">Read receipts</a></li><li><a class="toc-link toc-h2" href="#the-failure-matrix-you-must-be-able-to-explain">The failure matrix you must be able to explain</a></li><li><a class="toc-link toc-h2" href="#testing-the-matrix">Testing the matrix</a></li><li><a class="toc-link toc-h2" href="#common-mistakes">Common mistakes</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul>
+      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-every-state-needs-evidence">1. Every state needs evidence</a></li><li><a class="toc-link toc-h2" href="#2-acks-mean-different-things">2. Acks mean different things</a></li><li><a class="toc-link toc-h2" href="#3-dedupe-on-both-sides">3. Dedupe on both sides</a></li><li><a class="toc-link toc-h2" href="#4-ordering-without-a-world-clock">4. Ordering without a world clock</a></li><li><a class="toc-link toc-h2" href="#5-timeouts-retries-and-jitter">5. Timeouts, retries, and jitter</a></li><li><a class="toc-link toc-h2" href="#6-the-test-matrix">6. The test matrix</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a></li></ul>
       <div class="tracker" data-unit="checks">
         <p class="tracker-title">Lesson check</p>
         <p class="tracker-count">0 of 0 checks done</p>
@@ -882,7 +1228,7 @@ input:focus-visible {
       <div class="mobile-bar">
         <details class="mobile-toc">
           <summary>Contents &amp; progress</summary>
-          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#what-reliable-means-here">What reliable means here</a></li><li><a class="toc-link toc-h2" href="#the-senders-state-machine">The sender's state machine</a></li><li><a class="toc-link toc-h2" href="#acknowledgement-layers">Acknowledgement layers</a></li><li><a class="toc-link toc-h2" href="#dedupe-on-both-sides">Dedupe on both sides</a></li><li><a class="toc-link toc-h2" href="#ordering-without-a-world-clock">Ordering without a world clock</a></li><li><a class="toc-link toc-h2" href="#timeouts-retries-and-jitter">Timeouts, retries, and jitter</a></li><li><a class="toc-link toc-h2" href="#read-receipts">Read receipts</a></li><li><a class="toc-link toc-h2" href="#the-failure-matrix-you-must-be-able-to-explain">The failure matrix you must be able to explain</a></li><li><a class="toc-link toc-h2" href="#testing-the-matrix">Testing the matrix</a></li><li><a class="toc-link toc-h2" href="#common-mistakes">Common mistakes</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul></div>
+          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-every-state-needs-evidence">1. Every state needs evidence</a></li><li><a class="toc-link toc-h2" href="#2-acks-mean-different-things">2. Acks mean different things</a></li><li><a class="toc-link toc-h2" href="#3-dedupe-on-both-sides">3. Dedupe on both sides</a></li><li><a class="toc-link toc-h2" href="#4-ordering-without-a-world-clock">4. Ordering without a world clock</a></li><li><a class="toc-link toc-h2" href="#5-timeouts-retries-and-jitter">5. Timeouts, retries, and jitter</a></li><li><a class="toc-link toc-h2" href="#6-the-test-matrix">6. The test matrix</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a></li></ul></div>
           <div class="tracker" data-unit="checks">
         <p class="tracker-title">Lesson check</p>
         <p class="tracker-count">0 of 0 checks done</p>
@@ -895,275 +1241,241 @@ input:focus-visible {
       <article class="prose">
 <p class="kicker">MomoSend · Lesson M3</p>
 <h1 id="m3-lesson-reliable-messaging">M3 lesson: Reliable messaging</h1>
-<p>By the end of M1 a message gets from Alice to Bob through the server. By the end of M2 it can also go directly. M3 makes the whole thing trustworthy under bad conditions: lost acknowledgements, duplicate deliveries, out-of-order arrivals, bursts, retries, and restarts. It also gives the user an honest answer to "did Bob get it?"</p>
-<p>Read primer sections 2, 5, and 7 alongside this lesson.</p>
-<h2 id="what-reliable-means-here">What reliable means here</h2>
-<p>Reliability is a bundle of separate promises:</p>
-<ul>
-<li>Nothing is silently lost. A message Alice chose to send stays in her outbox until Bob's device confirms it saved it.</li>
-<li>No duplicate effects. Bob may receive the same bytes twice, but the chat shows one message.</li>
-<li>Per-sender order holds per conversation. Bob never displays Alice's message 7 above her message 6.</li>
-<li>States are honest. Queued, sent, delivered, read, and failed each mean something specific, and none claims more than the system knows.</li>
-<li>Failures are visible and recoverable. Retries continue in the background; terminal errors show up.</li>
-</ul>
-<p>Exactly-once delivery over a network is impossible. At-least-once plus dedupe gives exactly-once effect, and every design choice below follows from that.</p>
-<h2 id="the-senders-state-machine">The sender's state machine</h2>
-<p>Each message in Alice's outbox moves through states. Draw it on paper; here is the shape:</p>
-<pre><code>             transport/server accepted
-   queued ------------------------------&gt; sent
-     |                                      |
-     |  Bob acks local save                 |  Bob acks local save
-     +-------------------------------------&gt; delivered
-     |                                      |
-     |                                      |  Bob opens the chat
-     |                                      +-----&gt; read
-     |
-     |  terminal error (invalid recipient, size too large, rejected)
-     +-------------------------------------&gt; failed</code></pre>
-<p>Queued means the message is saved locally and no external part of the system has confirmed it. The sender outbox holds it, attempt counters start at zero, and a timer decides when to try next.</p>
-<p>Sent means the server confirmed it stored the message. On the mailbox path, that is the server's 201 response. On the direct path there is no durable middleman, so a direct message can move straight from queued to delivered when Bob's ack arrives. It is fine for a transition to be skipped.</p>
-<p>Delivered means Bob's client saved the message to its local inbox and sent a delivery ack. The ack carries the message id, and the sender sets <code>delivered_at</code> for that message. This is the strongest promise the sender can actually verify.</p>
-<p>Read means Bob's client reported that the user opened the conversation and saw the message. Read receipts are a separate, optional message. A device that never shows the chat never sends one.</p>
-<p>Failed is for permanent errors only: unknown recipient, body over the limit, a blocked or removed device. Running out of retry attempts is not failed. It means queued with a longer wait or a "waiting to send" hint in the UI. Never mark a message failed just because the network is down.</p>
-<p>Some products show a clock for queued, one tick for sent, two ticks for delivered, and colored ticks for read. Whatever icons you use, map each one to a state, and map each state to evidence.</p>
-<h2 id="acknowledgement-layers">Acknowledgement layers</h2>
-<p>There are several different acks in a messaging system. They look similar and mean different things.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Ack</th>
-<th>Sent by</th>
-<th>Means</th>
-<th>Does not mean</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Transport</td>
-<td>TCP, WebRTC, WebSocket</td>
-<td>Bytes reached the other process's buffer</td>
-<td>The message was saved or shown</td>
-</tr>
-<tr>
-<td>Server storage ack</td>
-<td>Server</td>
-<td>The row is committed in the mailbox</td>
-<td>Bob has it</td>
-</tr>
-<tr>
-<td>Recipient delivery ack</td>
-<td>Bob's client, after local save</td>
-<td>Bob's device durably has it</td>
-<td>Bob has seen it</td>
-</tr>
-<tr>
-<td>Read receipt</td>
-<td>Bob's client, after opening the chat</td>
-<td>The chat was on screen</td>
-<td>Bob read or understood it</td>
-</tr>
-</tbody>
-</table></div>
-<p>Attaching each receipt to the right state avoids false promises. A message can sit at sent for hours while Bob is offline, and the sender UI should show exactly that, not "delivered".</p>
-<p>On the direct path, the delivery ack travels over the data channel if it is open, otherwise over the server connection. Bob's client acks after saving, not after receiving the bytes. If the ack is lost, Alice's outbox retries. Bob may get the same message over the direct channel again, or later through the server. He dedupes by id and re-acks every copy. Re-acking duplicates is not wasteful; it is how the sender eventually learns the message arrived.</p>
-<p>Delivery acks for many messages can be batched. If Bob saves ten messages, one ack listing all ten ids saves overhead. Start with one ack per message for clarity, then batch if your capacity estimate says it matters.</p>
-<h2 id="dedupe-on-both-sides">Dedupe on both sides</h2>
-<p>Duplicates are normal in this system. They can come from a lost ack and retry, from a message going over both direct and server paths, or from a bug you have not found yet. Dedupe is the wall that keeps them out of the UI.</p>
-<p>On the server, the message id is the primary key. A repeated insert with the same id changes nothing and returns the stored row. On the receiver, store messages keyed by id and ignore a second write of the same id. On the sender, the same id stays on every retry. Never regenerate the id when retrying. If the UI's send button is clicked twice, create two ids, because the user sent two messages.</p>
-<p>A dedupe table or keyed store grows forever if messages do too, but that is the same as your message history. If you use a separate "seen ids" cache, give it a time to live longer than any retry window. Keying the inbox by id avoids a second structure.</p>
-<p>Acks are idempotent too. Setting <code>delivered_at</code> on a message that is already delivered leaves the first timestamp. Repeating a read receipt leaves the first read time. Use <code>COALESCE(delivered_at, ?)</code> so the first truth wins.</p>
-<h2 id="ordering-without-a-world-clock">Ordering without a world clock</h2>
-<p>Alice's device says message A was sent at 10:00:00.100. Bob's device says his reply was sent at 10:00:00.050, because Bob's clock is slow. If you sort by <code>sent_at</code>, Bob's reply appears before Alice's question. Both users see a confusing history, and each device might show a different order.</p>
-<p>Wall clocks are not ordering. They are display hints. What you can use instead:</p>
-<ul>
-<li>Per-sender sequence numbers. Alice keeps one counter per conversation. Message 1, 2, 3, and so on. Bob keeps one counter for his own messages. Each sender's messages form a totally ordered stream.</li>
-<li>The server's mailbox sequence, <code>server_seq</code>. This gives one total order for messages that pass through the server mailbox. Direct messages have no <code>server_seq</code> until or unless they also reach the mailbox.</li>
-</ul>
-<p>So each side gives each message a <code>seq</code> for its conversation and sender:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;msg-7&quot;</span><span class="fu">,</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;alice&quot;</span><span class="fu">,</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;to&quot;</span><span class="fu">:</span> <span class="st">&quot;bob&quot;</span><span class="fu">,</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;seq&quot;</span><span class="fu">:</span> <span class="dv">7</span><span class="fu">,</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;sent_at&quot;</span><span class="fu">:</span> <span class="dv">1766000000100</span><span class="fu">,</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;message&quot;</span><span class="fu">,</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;body&quot;</span><span class="fu">:</span> <span class="st">&quot;see you at 6&quot;</span><span class="fu">,</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;prev_seen&quot;</span><span class="fu">:</span> <span class="dv">12</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
-<p><code>seq</code> orders Alice's messages to Bob. Bob tracks <code>highestContiguousSeqFromAlice</code>. When message 9 arrives before message 8, he stores it locally but holds it out of the visible sequence as a buffered message, briefly. When 8 arrives, he displays 8 and then 9. When 8 does not arrive within a short window, Bob asks Alice's side or the server for the missing range instead of waiting forever.</p>
-<p>Sequence rules on the receiver:</p>
-<ul>
-<li>A <code>seq</code> at or below the highest contiguous value is a duplicate. Ignore it for display, but still ack it.</li>
-<li>A <code>seq</code> exactly one above is the next message. Accept it, advance the contiguous value, then drain any buffered messages that fit.</li>
-<li>A <code>seq</code> more than one above is out of order. Buffer it and start a gap timer.</li>
-<li>A gap that does not fill after the timer means loss somewhere. The outbox should retry unacked messages, so the missing message will come again. If it does not, fetch pending from the server.</li>
-</ul>
-<p>What about two senders talking at once? Alice's message 7 and Bob's message 3 have no protocol-defined order between them. Each sender's stream is ordered, and each device interleaves the streams by arrival or display time. The two devices may disagree slightly about whether Bob's reply came before or after Alice's last message. For a chat that is acceptable. If you need a single total order across both senders, you need a single sequencer: the server assigns a conversation sequence, or the devices run a consensus protocol. Both are much heavier than 1:1 chat needs, which is why we keep per-sender sequences and the mailbox's <code>server_seq</code> separate.</p>
-<p>In M1's test, both sender and receiver lived in the same script. In M3, test out-of-order arrival deliberately: deliver message 9 before 8 and assert 9 stays hidden until 8 arrives, or the gap timer fires.</p>
-<h2 id="timeouts-retries-and-jitter">Timeouts, retries, and jitter</h2>
-<p>A timeout is how long you wait before deciding a response is not coming. Without one, a broken connection holds a message in limbo forever.</p>
-<p>A retry is another attempt after a timeout or failure. Retrying is safe for messages because the id makes duplicates harmless. Not every error deserves a retry:</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Error type</th>
-<th>Retry?</th>
-<th>Example</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Transient network error</td>
-<td>Yes, with backoff</td>
-<td>Connection reset, timeout, 503</td>
-</tr>
-<tr>
-<td>Server overload</td>
-<td>Yes, with backoff</td>
-<td>429, 503 during a spike</td>
-</tr>
-<tr>
-<td>Permanent client error</td>
-<td>No, mark failed</td>
-<td>400 invalid recipient, 413 body too large</td>
-</tr>
-<tr>
-<td>Auth failure</td>
-<td>No, until credentials are fixed</td>
-<td>401, 403</td>
-</tr>
-<tr>
-<td>Unknown outcome</td>
-<td>Yes, same id</td>
-<td>The request may or may not have been processed</td>
-</tr>
-</tbody>
-</table></div>
-<p>For retries, use exponential backoff with jitter. Without backoff, a server that is down gets hammered. With backoff but no jitter, every client that lost the same server retries at the same instants, producing a thundering herd. Jitter spreads them out.</p>
-<p>A standard formula:</p>
-<pre><code>delay_ms = min(cap_ms, base_ms * 2^attempt) + random(0, jitter_ms)</code></pre>
-<p>For example, with <code>base_ms = 1000</code>, <code>cap_ms = 60000</code>, and <code>jitter_ms = 1000</code>:</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Attempt</th>
-<th>Before jitter</th>
-<th>After jitter</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>0</td>
-<td>1 s</td>
-<td>1 to 2 s</td>
-</tr>
-<tr>
-<td>1</td>
-<td>2 s</td>
-<td>2 to 3 s</td>
-</tr>
-<tr>
-<td>2</td>
-<td>4 s</td>
-<td>4 to 5 s</td>
-</tr>
-<tr>
-<td>3</td>
-<td>8 s</td>
-<td>8 to 9 s</td>
-</tr>
-<tr>
-<td>6</td>
-<td>60 s cap</td>
-<td>60 to 61 s</td>
-</tr>
-</tbody>
-</table></div>
-<p>Add "full jitter" if you want a wider spread: pick a random number between zero and the backoff value. Cap the delay so messages still get through after an outage, and reset the attempt count on success.</p>
-<p>Timeouts should come from measured round-trip times, not guesses. A local server answers in milliseconds, so a server timeout of a few seconds is generous. A direct data channel ack should also arrive in a second or less on a healthy network. Use a separate, longer timer before going to the mailbox, so a slow network gets a chance while a dead connection does not stall for a minute.</p>
-<p>Remember the sender outbox is what makes retries possible across a page reload. Store <code>attempts</code> and <code>next_attempt_at</code> with each message so timers can resume after reopening the app.</p>
-<h2 id="read-receipts">Read receipts</h2>
-<p>A read receipt is a statement from Bob's client: this conversation was open and visible, and these message ids were on screen. It is not proof of comprehension and it is not a delivery ack.</p>
-<p>Good rules for v1:</p>
-<ul>
-<li>Send a read receipt when the chat is the active view and the tab is visible. Do not mark messages read from a notification preview or a background tab.</li>
-<li>Batch receipts. When Bob opens a chat with fourteen unread messages, one receipt listing them or one covering "up to Alice's seq 12" is better than fourteen messages.</li>
-<li>The sender only moves messages to read when the receipt arrives. Delivery can happen while Bob's phone is in his pocket; read waits.</li>
-<li>Read receipts are privacy-sensitive. Many products let users turn them off. If you add that option, the sender's UI must not show read when receipts are off. Do not fake it.</li>
-<li>A read receipt is idempotent; keep the first read time.</li>
-</ul>
-<p>When a receipt arrives for a message that is still queued or sent on the sender's side, something is wrong. Apply the delivery ack implied by a read receipt (read implies delivered) so states never go backward.</p>
-<h2 id="the-failure-matrix-you-must-be-able-to-explain">The failure matrix you must be able to explain</h2>
+<p>M1 gets a message through. M2 adds a second path. M3 makes both paths trustworthy under lost acks, duplicates, early arrivals, retries, and restarts. It also makes the ticks honest.</p>
+<div class="callout key" role="note">
+
+<p class="callout-label">Key idea</p>
+
+<p><strong>At-least-once delivery plus dedupe gives exactly-once effect.</strong> The network may deliver twice; your system must act once and show one message.</p>
+</div>
+
+<h2 id="1-every-state-needs-evidence">1. Every state needs evidence</h2>
+<figure class="diagram" style="--dg-min:720px"><div class="diagram-scroll"><svg role="img" aria-label="Message states: queued, sent, delivered, read, and failed, with the evidence that moves between them" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 312">
+  <defs>
+    <marker id="dg-m3-state-machine-1-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow"/>
+    </marker>
+    <marker id="dg-m3-state-machine-1-arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+    <marker id="dg-m3-state-machine-1-arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-warn"/>
+    </marker>
+  </defs>
+
+  <rect x="24" y="130" width="136" height="66" rx="12" class="dg-box"/>
+  <text x="92" y="156" text-anchor="middle" class="dg-title">queued</text>
+  <text x="92" y="176" text-anchor="middle" class="dg-small">saved in outbox</text>
+
+  <line x1="164" y1="163" x2="236" y2="163" class="dg-line" marker-end="url(#dg-m3-state-machine-1-arrow)"/>
+  <text x="202" y="104" text-anchor="middle" class="dg-small dg-accent-text">server storage</text>
+  <text x="202" y="118" text-anchor="middle" class="dg-small dg-accent-text">ack</text>
+
+  <rect x="242" y="130" width="136" height="66" rx="12" class="dg-box"/>
+  <text x="310" y="156" text-anchor="middle" class="dg-title">sent</text>
+  <text x="310" y="176" text-anchor="middle" class="dg-small">server has it</text>
+
+  <line x1="382" y1="163" x2="454" y2="163" class="dg-line" marker-end="url(#dg-m3-state-machine-1-arrow)"/>
+  <text x="420" y="104" text-anchor="middle" class="dg-small dg-accent-text">recipient</text>
+  <text x="420" y="118" text-anchor="middle" class="dg-small dg-accent-text">delivery ack</text>
+
+  <rect x="460" y="130" width="136" height="66" rx="12" class="dg-box"/>
+  <text x="528" y="156" text-anchor="middle" class="dg-title">delivered</text>
+  <text x="528" y="176" text-anchor="middle" class="dg-small">Bob saved it</text>
+
+  <line x1="600" y1="163" x2="672" y2="163" class="dg-line" marker-end="url(#dg-m3-state-machine-1-arrow)"/>
+  <text x="638" y="104" text-anchor="middle" class="dg-small dg-accent-text">read</text>
+  <text x="638" y="118" text-anchor="middle" class="dg-small dg-accent-text">receipt</text>
+
+  <rect x="678" y="130" width="136" height="66" rx="12" class="dg-box-accent"/>
+  <text x="746" y="156" text-anchor="middle" class="dg-title">read</text>
+  <text x="746" y="176" text-anchor="middle" class="dg-small">Bob opened chat</text>
+
+  <path d="M 92 126 C 150 44, 470 44, 526 124" class="dg-line-dashed" stroke="var(--accent)" marker-end="url(#dg-m3-state-machine-1-arrow-acc)"/>
+  <rect x="212" y="36" width="386" height="28" rx="14" class="dg-plain"/>
+  <text x="405" y="55" text-anchor="middle" class="dg-small dg-accent-text">direct path: Bob's delivery ack jumps straight to delivered</text>
+
+  <path d="M 92 198 L 92 260 L 306 260" class="dg-line-dashed" stroke="var(--warn)" marker-end="url(#dg-m3-state-machine-1-arrow-warn)"/>
+  <text x="196" y="250" text-anchor="middle" class="dg-small dg-warn-text">permanent error only</text>
+
+  <rect x="312" y="232" width="232" height="60" rx="12" class="dg-box-warn"/>
+  <text x="428" y="256" text-anchor="middle" class="dg-title">failed</text>
+  <text x="428" y="275" text-anchor="middle" class="dg-small">bad recipient, too large, blocked</text>
+
+  <text x="682" y="248" text-anchor="middle" class="dg-small">Running out of retries is still queued,</text>
+  <text x="682" y="264" text-anchor="middle" class="dg-small">not failed. Retry with backoff.</text>
+</svg></div><figcaption>Message states: queued, sent, delivered, read, and failed, with the evidence that moves between them</figcaption></figure>
+<div class="card-grid"><div class="card"><h4 class="card-title">queued</h4><p class="card-text">Saved in the outbox; nothing outside has confirmed it</p></div><div class="card"><h4 class="card-title">sent</h4><p class="card-text">The server confirmed the row is committed</p></div><div class="card"><h4 class="card-title">delivered</h4><p class="card-text">Bob saved it locally and sent a delivery ack</p></div><div class="card"><h4 class="card-title">read</h4><p class="card-text">Bob's client reported the chat was visible</p></div><div class="card"><h4 class="card-title">failed</h4><p class="card-text">A permanent error only: bad recipient, too large, blocked</p></div></div>
+
+<div class="callout warn" role="note">
+
+<p class="callout-label">Watch out</p>
+
+<p><strong>Running out of retries is not failure.</strong> The message stays queued and retries with backoff. Only a permanent error becomes failed. Direct-path messages can jump straight from queued to delivered when Bob's ack arrives.</p>
+</div>
+
+<h2 id="2-acks-mean-different-things">2. Acks mean different things</h2>
+<figure class="diagram" style="--dg-min:720px"><div class="diagram-scroll"><svg role="img" aria-label="Four ack layers: transport, server storage, delivery, and read receipt, from weakest to strongest" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 240">
+  <defs>
+    <marker id="dg-m3-ack-layers-2-arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+  </defs>
+
+  <text x="430" y="20" text-anchor="middle" class="dg-small">Each step proves more. None of them proves that Bob read or understood the message.</text>
+  <line x1="30" y1="40" x2="826" y2="40" class="dg-line-accent" marker-end="url(#dg-m3-ack-layers-2-arrow-acc)"/>
+
+  <rect x="18" y="56" width="194" height="168" rx="12" class="dg-box"/>
+  <text x="115" y="84" text-anchor="middle" class="dg-title">Transport ack</text>
+  <text x="115" y="102" text-anchor="middle" class="dg-small">TCP · WebRTC · WebSocket</text>
+  <text x="34" y="132" class="dg-small">Proves: bytes reached</text>
+  <text x="34" y="148" class="dg-small">the other process buffer</text>
+  <text x="34" y="174" class="dg-small">Does not prove: saved</text>
+  <text x="115" y="206" text-anchor="middle" class="dg-small dg-accent-text">no new message state</text>
+
+  <rect x="230" y="56" width="194" height="168" rx="12" class="dg-box"/>
+  <text x="327" y="84" text-anchor="middle" class="dg-title">Server storage ack</text>
+  <text x="327" y="102" text-anchor="middle" class="dg-small">sent by the server</text>
+  <text x="246" y="132" class="dg-small">Proves: the mailbox</text>
+  <text x="246" y="148" class="dg-small">row is committed</text>
+  <text x="246" y="174" class="dg-small">Does not prove: Bob has it</text>
+  <text x="327" y="206" text-anchor="middle" class="dg-small dg-accent-text">UI state: sent</text>
+
+  <rect x="442" y="56" width="194" height="168" rx="12" class="dg-box-accent"/>
+  <text x="539" y="84" text-anchor="middle" class="dg-title">Delivery ack</text>
+  <text x="539" y="102" text-anchor="middle" class="dg-small">Bob's client, after local save</text>
+  <text x="458" y="132" class="dg-small">Proves: Bob's device</text>
+  <text x="458" y="148" class="dg-small">durably has the message</text>
+  <text x="458" y="174" class="dg-small">Does not prove: seen</text>
+  <text x="539" y="206" text-anchor="middle" class="dg-small dg-accent-text">UI state: delivered</text>
+
+  <rect x="654" y="56" width="188" height="168" rx="12" class="dg-box"/>
+  <text x="748" y="84" text-anchor="middle" class="dg-title">Read receipt</text>
+  <text x="748" y="102" text-anchor="middle" class="dg-small">Bob's client, chat open</text>
+  <text x="670" y="132" class="dg-small">Proves: the chat was</text>
+  <text x="670" y="148" class="dg-small">visible on screen</text>
+  <text x="670" y="174" class="dg-small">Does not prove: understood</text>
+  <text x="748" y="206" text-anchor="middle" class="dg-small dg-accent-text">UI state: read</text>
+</svg></div><figcaption>Four ack layers: transport, server storage, delivery, and read receipt, from weakest to strongest</figcaption></figure>
+<div class="callout key" role="note">
+
+<p class="callout-label">Key idea</p>
+
+<p><strong>A server storage ack says "I have it", not "Bob has it".</strong> A read receipt says the chat was on screen, not that Bob understood it. Map each UI tick to the evidence behind it.</p>
+</div>
+
+<h2 id="3-dedupe-on-both-sides">3. Dedupe on both sides</h2>
+<p>Duplicates are normal. They come from lost acks, retries, and a message taking both the direct and server paths.</p>
+<ol class="flow"><li><span class="flow-title">Same id everywhere</span><span class="flow-desc">Retries and both routes reuse the message id; never regenerate it</span></li><li><span class="flow-title">Server dedupes</span><span class="flow-desc">Primary key on id; repeat insert changes nothing and returns the stored row</span></li><li><span class="flow-title">Receiver dedupes</span><span class="flow-desc">Inbox keyed by id; second copy is ignored for display</span></li><li><span class="flow-title">Still ack duplicates</span><span class="flow-desc">Re-acking every copy is how the sender clears its outbox</span></li></ol>
+
+<h2 id="4-ordering-without-a-world-clock">4. Ordering without a world clock</h2>
+<p>Device clocks drift, so <code>sent_at</code> cannot define order. Each sender numbers their own messages per conversation. Bob tracks the highest contiguous sequence from Alice.</p>
+<figure class="diagram" style="--dg-min:720px"><div class="diagram-scroll"><svg role="img" aria-label="Alice sends seq 6,7,8,9; Bob receives 9 early, holds it, then releases it when 8 arrives" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 250">
+  <defs>
+    <marker id="dg-m3-ordering-3-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow"/>
+    </marker>
+    <marker id="dg-m3-ordering-3-arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+  </defs>
+
+  <text x="24" y="30" class="dg-title">Alice sends, numbered per sender</text>
+
+  <rect x="60" y="46" width="96" height="48" rx="10" class="dg-box"/>
+  <text x="108" y="76" text-anchor="middle" class="dg-title dg-mono">seq 6</text>
+  <rect x="196" y="46" width="96" height="48" rx="10" class="dg-box"/>
+  <text x="244" y="76" text-anchor="middle" class="dg-title dg-mono">seq 7</text>
+  <rect x="332" y="46" width="96" height="48" rx="10" class="dg-box-accent"/>
+  <text x="380" y="76" text-anchor="middle" class="dg-title dg-mono">seq 8</text>
+  <rect x="468" y="46" width="96" height="48" rx="10" class="dg-box"/>
+  <text x="516" y="76" text-anchor="middle" class="dg-title dg-mono">seq 9</text>
+
+  <line x1="160" y1="70" x2="190" y2="70" class="dg-line" marker-end="url(#dg-m3-ordering-3-arrow)"/>
+  <line x1="296" y1="70" x2="326" y2="70" class="dg-line" marker-end="url(#dg-m3-ordering-3-arrow)"/>
+  <line x1="432" y1="70" x2="462" y2="70" class="dg-line" marker-end="url(#dg-m3-ordering-3-arrow)"/>
+
+  <text x="24" y="144" class="dg-title">Bob receives them in this order</text>
+
+  <rect x="60" y="164" width="96" height="48" rx="10" class="dg-box-accent"/>
+  <text x="108" y="194" text-anchor="middle" class="dg-title dg-mono">6</text>
+  <rect x="162" y="164" width="96" height="48" rx="10" class="dg-box-accent"/>
+  <text x="210" y="194" text-anchor="middle" class="dg-title dg-mono">7</text>
+  <rect x="264" y="164" width="150" height="48" rx="10" class="dg-box-warn"/>
+  <text x="339" y="184" text-anchor="middle" class="dg-title dg-mono">9 arrives early</text>
+  <text x="339" y="200" text-anchor="middle" class="dg-small">held in buffer, not shown yet</text>
+  <rect x="420" y="164" width="150" height="48" rx="10" class="dg-box-accent"/>
+  <text x="495" y="184" text-anchor="middle" class="dg-title dg-mono">8 arrives</text>
+  <text x="495" y="200" text-anchor="middle" class="dg-small">shows 8, then releases 9</text>
+
+  <text x="600" y="178" class="dg-title">Displayed: 6 → 7 → 8 → 9</text>
+  <text x="600" y="198" class="dg-small">A duplicate at or below the last</text>
+  <text x="600" y="214" class="dg-small">contiguous seq is ignored and acked.</text>
+  <text x="600" y="230" class="dg-small">A gap that stays open triggers retry or fetch.</text>
+</svg></div><figcaption>Alice sends seq 6,7,8,9; Bob receives 9 early, holds it, then releases it when 8 arrives</figcaption></figure>
+<div class="card-grid"><div class="card"><h4 class="card-title">Next expected seq</h4><p class="card-text">Accept, advance the contiguous value, drain any buffered messages that now fit</p></div><div class="card"><h4 class="card-title">Early arrival</h4><p class="card-text">Buffer it briefly; do not display a gap</p></div><div class="card"><h4 class="card-title">Duplicate</h4><p class="card-text">At or below the highest contiguous value: ignore for display, still ack</p></div><div class="card"><h4 class="card-title">Stuck gap</h4><p class="card-text">After a short timer, retry unacked messages or fetch pending from the server</p></div></div>
+
+<p>Two senders have no protocol order between their streams. Each stream stays ordered and devices interleave by arrival. A single total order would need a server sequencer; 1:1 chat does not need one.</p>
+<h2 id="5-timeouts-retries-and-jitter">5. Timeouts, retries, and jitter</h2>
+<ol class="flow"><li><span class="flow-title">Timeout</span><span class="flow-desc">Wait for an ack using a measured round trip, not a guess</span></li><li><span class="flow-title">Backoff</span><span class="flow-desc">delay = min(cap, base × 2^attempt) + jitter</span></li><li><span class="flow-title">Retry safely</span><span class="flow-desc">Same id; retry timeouts, 5xx, 429; never retry 400 or 401</span></li><li><span class="flow-title">Give up only on terminal errors</span><span class="flow-desc">Otherwise keep queued and slow down</span></li></ol>
+
+<p>With <code>base = 1s</code>, <code>cap = 60s</code>, <code>jitter = 1s</code>: waits are 1 to 2s, 2 to 3s, 4 to 5s, 8 to 9s, then up to about 60s. Backoff protects a recovering server; jitter stops every client retrying at the same instant.</p>
+<div class="card-grid"><div class="card"><h4 class="card-title">Read receipt rule</h4><p class="card-text">Send only when the chat is open and the tab is visible, not from a notification preview</p></div><div class="card"><h4 class="card-title">Batch receipts</h4><p class="card-text">One receipt covering many ids or a sequence beats fourteen messages</p></div><div class="card"><h4 class="card-title">Privacy</h4><p class="card-text">Read receipts are optional in many products; if off, never fake read state</p></div><div class="card"><h4 class="card-title">Idempotent</h4><p class="card-text">Keep the first timestamp; a read receipt also implies delivered</p></div></div>
+
+<h2 id="6-the-test-matrix">6. The test matrix</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Scenario</th>
-<th>What happens</th>
-<th>Why nothing is lost or duplicated in the UI</th>
+<th>What the test must assert</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Server stores row, response lost</td>
-<td>Alice times out, retries same id</td>
-<td>Server returns existing row, one message</td>
+<td>Both offline, then reconnect</td>
+<td>Every message arrives once, in order</td>
 </tr>
 <tr>
-<td>Direct message arrives, direct ack lost</td>
-<td>Alice times out, sends same id via server</td>
-<td>Bob dedupes and re-acks, Alice clears outbox</td>
+<td>Server response lost after commit</td>
+<td>Retry returns the same <code>server_seq</code>; one row</td>
 </tr>
 <tr>
-<td>Bob receives, saves, ack lost</td>
-<td>Server keeps message undelivered, returns it on next poll or reconnect</td>
-<td>Bob sees id again, ignores duplicate, acks again</td>
+<td>Delivery ack lost</td>
+<td>Message is redelivered; receiver ignores duplicate and acks again</td>
 </tr>
 <tr>
-<td>Messages 9 and 8 arrive in that order</td>
-<td>9 is buffered, 8 accepted, then 9 displayed</td>
-<td>Per-sender sequence numbers</td>
+<td>Direct copy plus server copy</td>
+<td>One bubble in the inbox; sender outbox clears</td>
 </tr>
 <tr>
-<td>Burst of 50 messages</td>
-<td>Client sends or fetches in batches, sequence numbers preserve order</td>
-<td>Cursor fetch ordered by <code>server_seq</code> or <code>seq</code></td>
+<td>Seq 9 arrives before seq 8</td>
+<td>9 is hidden until 8 arrives or the gap timer fires</td>
 </tr>
 <tr>
-<td>Server restarts mid-send</td>
-<td>Uncommitted request fails, client retries with same id</td>
-<td>Transaction and idempotent insert</td>
+<td>Burst of 50 and server restart mid-send</td>
+<td>All 50 exist once; retries converge</td>
 </tr>
 <tr>
-<td>Bob reinstalls and loses local data</td>
-<td>Server messages still pending if unacked, or already delivered and gone from mailbox</td>
-<td>At-least-once only promises until a durable ack. Backups and history sync are later topics</td>
+<td>Read receipt arrives before a late delivery ack</td>
+<td>State never moves backward</td>
 </tr>
 </tbody>
 </table></div>
-<p>That last row is worth thinking about. Once Bob acks, the server may delete the row according to retention policy. If Bob then loses his device, the message is gone unless he backed it up or another device has a copy. That is a product tradeoff, not a bug. Write it down in M8.</p>
-<h2 id="testing-the-matrix">Testing the matrix</h2>
-<p>Each row in the matrix belongs in an automated test or a scripted manual check:</p>
-<ul>
-<li>Simulate a lost server response by making the test client ignore the first response and retry.</li>
-<li>Simulate a duplicate by sending the same POST twice and by delivering the same WebRTC envelope twice.</li>
-<li>Simulate out-of-order delivery by inserting or delivering seq 9 before seq 8 and asserting display order after the gap fills.</li>
-<li>Simulate a lost ack by having the test receiver process a message without returning the ack, then letting redelivery occur.</li>
-<li>Send 50 messages in a loop and assert all 50 exist once, in order.</li>
-<li>Restart the server process between commit and response where your test harness allows it, and assert the retry converges.</li>
-</ul>
-<p>In the browser, add a hidden debug panel or use devtools to inspect the outbox and inbox. Seeing states change when you kill the server or close a tab is the fastest way to build intuition.</p>
-<h2 id="common-mistakes">Common mistakes</h2>
-<ul>
-<li>Marking messages failed after a few retries while the server is just down.</li>
-<li>Using a fixed retry interval with no jitter, then watching every client hit the server together.</li>
-<li>Putting read receipts in the same message type as delivery acks and confusing the UI.</li>
-<li>Treating <code>delivered_at</code> as the time the message was displayed rather than the time it was durably saved.</li>
-<li>Displaying out-of-order messages immediately and later jumping them around, instead of buffering briefly.</li>
-<li>Letting the read state move backward when a late delivery ack arrives after a read receipt.</li>
-<li>Forgetting that a duplicate delivery still needs an ack.</li>
-</ul>
+<div class="callout warn" role="note">
+
+<p class="callout-label">Watch out</p>
+
+<p><strong>Common mistakes.</strong> Marking messages failed while the server is merely down. Fixed retry intervals with no jitter. Showing out-of-order messages and jumping them later. Treating delivery acks as read receipts. Letting late acks undo read state.</p>
+</div>
+
+<div class="callout lab" role="note">
+
+<p class="callout-label">Design lab</p>
+
+<p><strong>Design lab.</strong> Count control messages per user message on the direct path and on the server path. Update the M0 capacity estimate with the real multiplier. Then draw the full failure matrix from memory.</p>
+</div>
+
 <h2 id="check-yourself">Check yourself</h2>
-<p>Tick each item when you can explain it without notes.</p>
 <ul class="task-list">
 <li class="task"><label><input type="checkbox" data-task="709276a075" /><span class="task-text">I can describe what queued, sent, delivered, read, and failed each mean and which piece of evidence moves a message between them.</span></label></li>
 <li class="task"><label><input type="checkbox" data-task="95fa0a7572" /><span class="task-text">I can name four kinds of acknowledgements and say what each one proves.</span></label></li>
@@ -1172,16 +1484,19 @@ input:focus-visible {
 <li class="task"><label><input type="checkbox" data-task="8bdee9e33c" /><span class="task-text">I can write the backoff formula and explain what jitter prevents.</span></label></li>
 <li class="task"><label><input type="checkbox" data-task="288a9c00e8" /><span class="task-text">I can list the failure matrix from memory for at least four rows.</span></label></li>
 </ul>
-<h3 id="answer-guide">Answer guide</h3>
+<div class="callout answer" role="note">
+
+<p class="callout-label">Answer guide</p>
+
 <ol type="1">
-<li>Queued: saved in the outbox, no confirmation. Sent: the server stored it. Delivered: the recipient acked after saving locally. Read: the recipient reported the chat was visible. Failed: a permanent error. Direct messages may skip sent. Each transition is caused by an ack, receipt, or error, never by a timer alone.</li>
-<li>Transport ack means bytes arrived. Server storage ack means the row is committed. Recipient delivery ack means Bob's device saved it durably. Read receipt means the chat was on screen. Only the third proves delivery and only the fourth is evidence of reading.</li>
-<li>Both copies carry the same id. The recipient's inbox is keyed by id, so the second copy does not create a second message, and the recipient re-acks every copy. The server also refuses a second row with the same id.</li>
-<li>Device clocks differ and can be changed, so timestamps cannot order messages. Each sender numbers their own messages within the conversation. The receiver accepts the next expected sequence, buffers early arrivals, and uses a gap timer plus retries or mailbox fetch to recover a missing message. Cross-sender order is not defined by the protocol.</li>
-<li><code>min(cap, base * 2^attempt) + random jitter</code>. Backoff avoids hammering a recovering server. Jitter prevents all clients from retrying at the same moments, which would otherwise produce a synchronized storm.</li>
-<li>Examples: lost response leads to a retry and the server returns the existing row. Lost direct ack leads to the server fallback and receiver dedupe. Lost delivery ack leads to redelivery and a repeated ack. Early arrival is buffered until the gap fills.</li>
+<li>Queued: saved in the outbox, no confirmation. Sent: the server stored it. Delivered: Bob acked after local save. Read: Bob's chat was visible and he sent a receipt. Failed: permanent error. Each transition comes from an ack, receipt, or error, never a timer alone.</li>
+<li>Transport ack: bytes arrived. Server storage ack: row committed. Delivery ack: Bob's device saved it. Read receipt: chat was on screen. Only the last two speak to Bob.</li>
+<li>Both copies share the id. The server's primary key refuses a second row, the receiver's inbox is keyed by id, and the receiver re-acks each copy so the sender can clear its outbox.</li>
+<li>Clocks drift and can be changed. Each sender numbers their own messages; the receiver accepts the next expected sequence, buffers early ones, and uses a gap timer plus retry or fetch to recover. Cross-sender order is not defined.</li>
+<li><code>min(cap, base * 2^attempt) + random jitter</code>. Backoff avoids hammering a recovering server; jitter spreads simultaneous retries over time.</li>
+<li>Lost response → retry gets same row. Lost direct ack → server fallback, receiver dedupes. Lost delivery ack → redelivery and a repeated ack. Early arrival → buffered until the gap fills.</li>
 </ol>
-<p>When the matrix makes sense, return to the course and start the M3 build tasks.</p>
+</div>
 
       </article>
 

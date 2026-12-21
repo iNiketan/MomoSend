@@ -25,6 +25,12 @@
   --accent-soft: #e2f1ee;
   --code-bg: #f3f0e8;
   --code-border: #e2dccd;
+  --warn: #a8550a;
+  --warn-bg: #fdf2e1;
+  --try: #3556c9;
+  --try-bg: #ecf0fe;
+  --answer: #6b46a3;
+  --answer-bg: #f3eefb;
   --topbar-bg: rgba(251, 250, 247, 0.86);
   --shadow: 0 1px 2px rgba(24, 30, 36, 0.04), 0 10px 28px rgba(24, 30, 36, 0.06);
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
@@ -47,6 +53,12 @@
   --accent-soft: #13312c;
   --code-bg: #1a2125;
   --code-border: #2a3238;
+  --warn: #f0b35e;
+  --warn-bg: #2a2014;
+  --try: #93aaff;
+  --try-bg: #17213a;
+  --answer: #c4a7f0;
+  --answer-bg: #241b33;
   --topbar-bg: rgba(16, 20, 22, 0.86);
   --shadow: none;
 }
@@ -631,6 +643,340 @@ input:focus-visible {
   opacity: 0.82;
 }
 
+/* Visual blocks: callouts, flows, cards, diagrams */
+
+.prose .callout {
+  margin: 1.6rem 0;
+  padding: 0.95rem 1.1rem 0.95rem 1.05rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 0.97em;
+}
+
+.prose .callout > :first-child {
+  margin-top: 0;
+}
+
+.prose .callout > :last-child {
+  margin-bottom: 0;
+}
+
+.prose .callout-label {
+  margin: 0 0 0.4rem;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.callout.key {
+  background: var(--accent-soft);
+  border-color: transparent;
+  border-left-color: var(--accent);
+}
+
+.callout.warn {
+  background: var(--warn-bg);
+  border-color: transparent;
+  border-left-color: var(--warn);
+}
+
+.prose .callout.warn .callout-label {
+  color: var(--warn);
+}
+
+.callout.try {
+  background: var(--try-bg);
+  border-color: transparent;
+  border-left-color: var(--try);
+}
+
+.prose .callout.try .callout-label {
+  color: var(--try);
+}
+
+.callout.answer {
+  background: var(--answer-bg);
+  border-color: transparent;
+  border-left-color: var(--answer);
+}
+
+.prose .callout.answer .callout-label {
+  color: var(--answer);
+}
+
+.callout.lab {
+  background: var(--surface-2);
+  border-left-color: var(--border-strong);
+}
+
+.prose .callout.lab .callout-label {
+  color: var(--muted);
+}
+
+.prose .callout p,
+.prose .callout ul,
+.prose .callout ol {
+  margin-bottom: 0.55em;
+}
+
+.prose .callout ul,
+.prose .callout ol {
+  padding-left: 1.25em;
+}
+
+.prose ol.flow {
+  display: flex;
+  align-items: stretch;
+  gap: 1.5rem;
+  list-style: none;
+  margin: 1.5rem 0;
+  padding: 0.15rem 0.15rem 0.8rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  counter-reset: flow;
+}
+
+.prose ol.flow > li {
+  counter-increment: flow;
+  flex: 1 1 0;
+  min-width: 128px;
+  max-width: 240px;
+  position: relative;
+  margin: 0;
+  padding: 0.7rem 0.8rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.prose ol.flow > li::before {
+  content: counter(flow);
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-bottom: 0.45rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .prose ol.flow > li::before {
+  color: #0c1413;
+}
+
+.prose ol.flow > li:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  right: -1.16rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.flow-title {
+  display: block;
+  margin-bottom: 0.18rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.flow-desc {
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.flow-title code,
+.flow-desc code {
+  font-size: 0.92em;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.85rem;
+  margin: 1.5rem 0;
+}
+
+.card {
+  padding: 0.85rem 0.95rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.prose .card-title {
+  margin: 0 0 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--accent);
+}
+
+.prose .card-text {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.card-text code {
+  font-size: 0.9em;
+}
+
+.prose .diagram {
+  margin: 1.7rem 0;
+  padding: 1rem 0.95rem 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.diagram-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.2rem;
+}
+
+.diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: var(--dg-min, 620px);
+  margin: 0 auto;
+}
+
+.prose .diagram figcaption {
+  margin-top: 0.65rem;
+  padding: 0 0.25rem;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Shared classes for inline SVG diagrams. Text and fills follow the theme. */
+.diagram svg text {
+  font-family: var(--sans);
+}
+
+.dg-box {
+  fill: var(--surface-2);
+  stroke: var(--border-strong);
+  stroke-width: 1.25;
+}
+
+.dg-plain {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 1.25;
+}
+
+.dg-box-accent {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.dg-box-warn {
+  fill: var(--warn-bg);
+  stroke: var(--warn);
+  stroke-width: 1.25;
+}
+
+.dg-box-try {
+  fill: var(--try-bg);
+  stroke: var(--try);
+  stroke-width: 1.25;
+}
+
+.dg-title {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+.dg-text {
+  font-size: 12px;
+  fill: var(--muted);
+}
+
+.dg-small {
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.dg-mono,
+.diagram svg text.dg-mono {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--text-soft);
+}
+
+.dg-accent-text {
+  fill: var(--accent);
+}
+
+.dg-warn-text {
+  fill: var(--warn);
+}
+
+.dg-line {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.dg-line-accent {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.75;
+}
+
+.dg-line-dashed {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.dg-arrow {
+  fill: var(--border-strong);
+}
+
+.dg-arrow-accent {
+  fill: var(--accent);
+}
+
+.dg-arrow-warn {
+  fill: var(--warn);
+}
+
+.dg-dot {
+  fill: var(--accent);
+}
+
 /* Mobile contents */
 
 .mobile-bar {
@@ -869,7 +1215,7 @@ input:focus-visible {
   <div class="layout">
     <aside class="sidebar" aria-label="On this page">
       <p class="sidebar-label">On this page</p>
-      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-the-order-of-moves">1. The order of moves</a></li><li><a class="toc-link toc-h2" href="#2-reading-a-query-plan">2. Reading a query plan</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#index-tradeoffs">Index tradeoffs</a></li><li><a class="toc-link toc-h3" href="#connection-pools">Connection pools</a></li></ul></li><li><a class="toc-link toc-h2" href="#3-replication">3. Replication</a></li><li><a class="toc-link toc-h2" href="#4-partitioning-and-sharding">4. Partitioning and sharding</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#partitioning-in-postgres">Partitioning in Postgres</a></li><li><a class="toc-link toc-h3" href="#sharding-across-databases">Sharding across databases</a></li></ul></li><li><a class="toc-link toc-h2" href="#5-caching">5. Caching</a></li><li><a class="toc-link toc-h2" href="#6-queues-and-background-work">6. Queues and background work</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#the-outbox-pattern-for-jobs">The outbox pattern for jobs</a></li></ul></li><li><a class="toc-link toc-h2" href="#7-consistency-choices-item-by-item">7. Consistency choices, item by item</a></li><li><a class="toc-link toc-h2" href="#8-design-lab-guide-momosend-at-10-million-users">8. Design lab guide: MomoSend at 10 million users</a></li><li><a class="toc-link toc-h2" href="#common-mistakes">Common mistakes</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul>
+      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-read-the-query-plan-then-index">1. Read the query plan, then index</a></li><li><a class="toc-link toc-h2" href="#2-connection-pools">2. Connection pools</a></li><li><a class="toc-link toc-h2" href="#3-replication-split-reads-by-need">3. Replication: split reads by need</a></li><li><a class="toc-link toc-h2" href="#4-sharding-the-key-decides-everything">4. Sharding: the key decides everything</a></li><li><a class="toc-link toc-h2" href="#5-caching-and-background-queues">5. Caching and background queues</a></li><li><a class="toc-link toc-h2" href="#6-consistency-choices-and-the-design-lab">6. Consistency choices and the design lab</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a></li></ul>
       <div class="tracker" data-unit="checks">
         <p class="tracker-title">Lesson check</p>
         <p class="tracker-count">0 of 0 checks done</p>
@@ -882,7 +1228,7 @@ input:focus-visible {
       <div class="mobile-bar">
         <details class="mobile-toc">
           <summary>Contents &amp; progress</summary>
-          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-the-order-of-moves">1. The order of moves</a></li><li><a class="toc-link toc-h2" href="#2-reading-a-query-plan">2. Reading a query plan</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#index-tradeoffs">Index tradeoffs</a></li><li><a class="toc-link toc-h3" href="#connection-pools">Connection pools</a></li></ul></li><li><a class="toc-link toc-h2" href="#3-replication">3. Replication</a></li><li><a class="toc-link toc-h2" href="#4-partitioning-and-sharding">4. Partitioning and sharding</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#partitioning-in-postgres">Partitioning in Postgres</a></li><li><a class="toc-link toc-h3" href="#sharding-across-databases">Sharding across databases</a></li></ul></li><li><a class="toc-link toc-h2" href="#5-caching">5. Caching</a></li><li><a class="toc-link toc-h2" href="#6-queues-and-background-work">6. Queues and background work</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#the-outbox-pattern-for-jobs">The outbox pattern for jobs</a></li></ul></li><li><a class="toc-link toc-h2" href="#7-consistency-choices-item-by-item">7. Consistency choices, item by item</a></li><li><a class="toc-link toc-h2" href="#8-design-lab-guide-momosend-at-10-million-users">8. Design lab guide: MomoSend at 10 million users</a></li><li><a class="toc-link toc-h2" href="#common-mistakes">Common mistakes</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul></div>
+          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-read-the-query-plan-then-index">1. Read the query plan, then index</a></li><li><a class="toc-link toc-h2" href="#2-connection-pools">2. Connection pools</a></li><li><a class="toc-link toc-h2" href="#3-replication-split-reads-by-need">3. Replication: split reads by need</a></li><li><a class="toc-link toc-h2" href="#4-sharding-the-key-decides-everything">4. Sharding: the key decides everything</a></li><li><a class="toc-link toc-h2" href="#5-caching-and-background-queues">5. Caching and background queues</a></li><li><a class="toc-link toc-h2" href="#6-consistency-choices-and-the-design-lab">6. Consistency choices and the design lab</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a></li></ul></div>
           <div class="tracker" data-unit="checks">
         <p class="tracker-title">Lesson check</p>
         <p class="tracker-count">0 of 0 checks done</p>
@@ -895,185 +1241,180 @@ input:focus-visible {
       <article class="prose">
 <p class="kicker">MomoSend · Lesson M7</p>
 <h1 id="m7-lesson-the-data-layer-at-scale">M7 lesson: The data layer at scale</h1>
-<p>In M6 you added more app servers. They all share one Postgres and one Redis, so the shared data layer becomes the next limit. M7 is about growing that layer in the right order: measure, index, pool, cache reads, replicate, partition, queue, and only then shard.</p>
-<p>The lesson also covers the consistency tradeoffs that show up as soon as data lives in more than one place. The goal is not to build a ten-million-user database in your spare time. It is to read an <code>EXPLAIN ANALYZE</code> output, know when a replica or a cache helps, and defend a sharding choice in a design review.</p>
-<p>Read primer sections 5, 6, and 8 alongside this lesson.</p>
-<h2 id="1-the-order-of-moves">1. The order of moves</h2>
-<p>When the database feels slow, engineers reach for sharding or a new database. That is usually the wrong first move. Try these in order and measure after each:</p>
-<ol type="1">
-<li>Measure. Find the slow query, the saturated resource, or the lock contention. Look at the query plan.</li>
-<li>Fix the schema and indexes. A missing composite index can turn a millisecond lookup into a full table scan.</li>
-<li>Fix connection usage. Pools, transaction timeouts, avoid holding connections during slow work.</li>
-<li>Cache read-heavy data that can tolerate slight staleness, such as public keys and profiles.</li>
-<li>Add read replicas for read throughput and failover.</li>
-<li>Partition large tables for maintenance and query pruning.</li>
-<li>Move slow or deferred work to background queues.</li>
-<li>Shard across databases only when one primary cannot handle the writes or the storage, and after you have measured that.</li>
-</ol>
-<p>Each step adds operational cost. Sharding adds a routing layer, makes joins and transactions harder, and makes resharding a project of its own. Earn it with numbers.</p>
-<h2 id="2-reading-a-query-plan">2. Reading a query plan</h2>
-<p>Postgres can tell you exactly what it plans to do and what happened when it ran the query. Prefix any query with <code>EXPLAIN ANALYZE</code>:</p>
+<p>In M6 the app tier scales. Now every instance shares one Postgres and one Redis, so the data layer becomes the next limit. M7 is about growing it in the right order and knowing the consistency tradeoffs.</p>
+<div class="callout key" role="note">
+
+<p class="callout-label">Key idea</p>
+
+<p><strong>Scale in order, shard last.</strong> Most "database is slow" problems are a missing index, a bad pool, or a read that should come from a cache or replica.</p>
+</div>
+
+<ol class="flow"><li><span class="flow-title">Measure</span><span class="flow-desc">Find the slow query or saturated resource; read the query plan</span></li><li><span class="flow-title">Schema + pool</span><span class="flow-desc">Fix scans, timeouts, and connection sizing first</span></li><li><span class="flow-title">Cache reads</span><span class="flow-desc">Only data that tolerates staleness, with a TTL and invalidation plan</span></li><li><span class="flow-title">Replicas + partitions</span><span class="flow-desc">Read scaling, trimmed tables, cleanup moved to background queues</span></li><li><span class="flow-title">Shard last</span><span class="flow-desc">Split across databases only after one primary is measured as the limit</span></li></ol>
+
+<h2 id="1-read-the-query-plan-then-index">1. Read the query plan, then index</h2>
 <div class="sourceCode" id="cb1"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">EXPLAIN</span> <span class="kw">ANALYZE</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="kw">id</span>, sender, recipient, <span class="kw">body</span>, client_sent_at, server_seq, stored_at</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> messages</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> recipient <span class="op">=</span> <span class="st">&#39;device-bob-91c2&#39;</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">AND</span> server_seq <span class="op">&gt;</span> <span class="dv">41</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">AND</span> delivered_at <span class="kw">IS</span> <span class="kw">NULL</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> server_seq</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">LIMIT</span> <span class="dv">100</span>;</span></code></pre></div>
-<p>With one thousand rows, it will say <code>Seq Scan on messages</code>, meaning it read every row. With a million rows it still says <code>Seq Scan</code> until you add the right index, and your p99 fetch latency grows with table size.</p>
-<p>The index that matches the query is on <code>(recipient, server_seq)</code>. It finds only Bob's rows and returns them already in sequence order. Add the condition on <code>delivered_at</code> after the index range is found. The output changes to an <code>Index Scan</code> or <code>Index Only Scan</code>, and the actual time drops.</p>
-<p>How to read the important parts of the plan:</p>
-<ul>
-<li><code>Seq Scan</code>, <code>Index Scan</code>, <code>Index Only Scan</code>, <code>Bitmap Heap Scan</code> tell you how rows were found. An index-only scan means the index had everything the query needed, which is why covering indexes matter.</li>
-<li><code>rows</code> next to a plan node is the planner's estimate. <code>actual rows</code> is what really happened. A large mismatch (estimated 10, actual 1,000,000) is a sign statistics are stale or the query is more selective than the planner thinks. Run <code>ANALYZE</code> on the table.</li>
-<li><code>actual time=... rows=... loops=...</code> is measured in milliseconds for the actual run because of <code>ANALYZE</code>. The first number is time to first row, the second is total time.</li>
-<li><code>BUFFERS</code> with <code>EXPLAIN (ANALYZE, BUFFERS)</code> shows shared cache hits and disk reads. It tells you whether the index fits in memory.</li>
-</ul>
-<p>Seed one million messages in a scratch database and measure the fetch query before and after adding the index. Record both plans and timings in <code>docs/notes/</code>. You will never again guess about an index.</p>
-<h3 id="index-tradeoffs">Index tradeoffs</h3>
-<p>Every index speeds up some read pattern and slows down writes. The database has to update every affected index on insert, update, and delete. Indexes also use disk and memory. Good rules:</p>
-<ul>
-<li>Index the columns in your hot queries, starting with the equality filter and then the range or sort column. Column order matters: <code>(recipient, server_seq)</code> serves queries filtering by recipient and sorting by sequence; <code>(server_seq, recipient)</code> does not do that well for one recipient.</li>
-<li>Do not index every column just in case.</li>
-<li>Use a partial index when the query only touches a subset, for example <code>CREATE INDEX ... ON messages (recipient, server_seq) WHERE delivered_at IS NULL</code>. It is smaller and cheaper when most rows are already delivered.</li>
-<li>Use <code>uuid</code>/<code>text</code> primary keys for message ids but keep them random enough; sequential IDs can create insert hot spots on the rightmost index pages at very high write rates, while fully random UUIDs scatter writes. UUIDv7 or ULID gives you time-ordered ids that are sortable and friendlier to index locality. This is a real design tradeoff, worth one paragraph in your notes.</li>
-<li>Check for unused indexes later; they only cost writes.</li>
-</ul>
-<h3 id="connection-pools">Connection pools</h3>
-<p>Each app instance should reuse a small pool of Postgres connections. Opening a new connection per request costs a handshake and a Postgres backend process, and Postgres has a hard <code>max_connections</code> limit, typically around 100 in default Docker images.</p>
-<p>Calculate before you deploy: if you run 4 app instances with a pool of 10 each, that is 40 connections. If you run 20 instances with a pool of 20, that is 400 and connections will be refused. Rules of thumb:</p>
-<ul>
-<li>Keep the pool at each instance modest, sized to handle the request concurrency that instance actually needs.</li>
-<li>Never hold a connection open while doing slow non-database work or waiting on network calls.</li>
-<li>Set statement and transaction timeouts so a stuck query does not hog a connection forever.</li>
-<li>Release connections before sending a response.</li>
-<li>When many app instances or serverless functions need connections, add a pooler such as PgBouncer in transaction mode, which multiplexes many client connections onto fewer Postgres connections. Write down how it affects transactions and prepared statements before adopting it.</li>
-</ul>
-<p>Useful monitoring numbers are active connections, idle connections, wait time to acquire a connection from the pool, and the longest running query.</p>
-<h2 id="3-replication">3. Replication</h2>
-<p>Replication keeps copies of the database. The primary handles writes and streams its write-ahead log to replicas. Replicas replay that log. Depending on the setup, replicas can serve read queries, stand by as failover candidates, or both.</p>
-<p>Streaming replication is usually asynchronous by default: the primary commits before the replica confirms it has the data. That means a replica can be milliseconds to seconds behind. This gap is replication lag.</p>
-<p>Lag creates stale reads. The classic bug:</p>
-<ol type="1">
-<li>Bob's client acks a message on the primary and gets 200.</li>
-<li>The UI immediately reads the receipt or message list from a replica.</li>
-<li>The replica has not replayed the ack yet, so the message still looks pending.</li>
-</ol>
-<p>The fix is to route reads by requirement, not uniformly:</p>
-<ul>
-<li>Reads that must reflect the user's own recent writes go to the primary: receipts, delivery state, newly sent messages.</li>
-<li>Reads that tolerate a little staleness can go to replicas: old conversation history, profiles, device public keys (with cache invalidation on key change), analytics.</li>
-<li>If you need the replica for freshness-sensitive reads, you can wait for the replay position that corresponds to the write, or simply stick to the primary for those paths.</li>
-</ul>
-<p>In the lab, add a replica in Docker Compose and route one read endpoint to it. Create or simulate lag, for example by writing on the primary and immediately reading from the replica, and watch the stale result. Then move the read back to the primary or add the appropriate check. Measuring lag uses the primary's current WAL position and the replica's last replayed position; you can query them from SQL when the replica is caught up or behind.</p>
-<p>Synchronous replication makes the primary wait for a replica before acknowledging a commit. It reduces the chance of losing recent data on failover, at the cost of added write latency and a dependency on the replica being responsive. For learning, asynchronous is the norm and the lag is the lesson.</p>
-<p>Failover means promoting a replica when the primary fails. That is an operational process or a managed service's job. It is not automatic in a plain Docker Compose setup, so write down in the failure table that losing the primary means an outage until restore or manual promotion.</p>
-<h2 id="4-partitioning-and-sharding">4. Partitioning and sharding</h2>
-<p>Two words that sound alike and mean different scopes.</p>
-<p>Partitioning splits one table into pieces inside one database. Postgres supports declarative partitioning: declare a parent table and child partitions by range or hash. Queries that filter by the partition key touch only the relevant partitions, called partition pruning. Old partitions can be dropped in one operation instead of a large delete.</p>
-<p>Sharding splits data across separate databases or servers. Each shard holds a subset of rows, selected by a shard key. The application, or a router, sends each query to the correct shard.</p>
-<h3 id="partitioning-in-postgres">Partitioning in Postgres</h3>
-<p>Two patterns for messages:</p>
-<ul>
-<li>Range by time: one partition per month on <code>created_at</code>. Writes for current month go to the newest partition, so that one partition takes all current writes. Old months become read-only and can be archived or dropped.</li>
-<li>Hash by a key such as <code>conversation_id</code> or <code>recipient_id</code> into a fixed number of partitions. Writes spread across partitions, and queries filtering by that key prune to one partition. Queries that do not filter by the key must scan every partition.</li>
-</ul>
-<p>Partitioning helps with large-table maintenance, vacuum cost, and pruning for queries that use the partition key. It does not create more write capacity by itself; all partitions are still on one Postgres primary.</p>
-<p>For the lab, partition the <code>messages</code> table by conversation hash or by time and compare query time and maintenance with the unpartitioned table. Pay attention to queries that do not include the partition key; they may get slower because the planner has to visit every partition.</p>
-<h3 id="sharding-across-databases">Sharding across databases</h3>
-<p>When one primary's write capacity or storage is not enough, you split data by a shard key. Choosing the key is the hard part, and it comes from the access pattern.</p>
-<p>List the main queries first:</p>
-<ul>
-<li>Send a message: insert a row for the recipient's mailbox.</li>
-<li>Fetch pending messages for a recipient: read by recipient, ordered by sequence.</li>
-<li>Fetch conversation history between two devices: read by conversation, ordered by time.</li>
-<li>Update delivery or read state: update one message by id.</li>
-<li>Look up a device's public key: read by device id.</li>
-</ul>
-<p>Two candidate shard keys for MomoSend's mailbox:</p>
-<p>Shard by recipient device. All of Bob's mailbox rows live on Bob's shard. Fetch pending and acks for Bob hit one shard, which keeps the common path simple and fast. Sending a message writes to the recipient's shard and, if the sender keeps a sent copy in their mailbox, also to the sender's shard. The 1:1 conversation spans two shards, so a conversation history view either asks both shards or is assembled from local copies. Conversation sequence and ordering are per sender anyway, so this fits the privacy and ordering model. The key spreads storage across users, and the main risk is a hot user with enormous traffic, which can be solved by splitting that mailbox further if it ever happens.</p>
-<p>Shard by conversation id. Both sides' messages for a conversation live on one shard. One write per message, history queries hit one shard, ordering is local. But a user's inbox, the list of conversations and unread counts, now spans many shards and needs a separate index or scatter-gather. Huge group conversations become hot shards, which matters more in M9 than for 1:1 chat. If you later add groups and care about conversation locality, this key becomes more attractive.</p>
-<p>Neither is universally correct. For MomoSend's current mailbox-centric design, sharding by recipient device is the natural first choice, and you should say why in the design doc. Also mention what would push you to the other choice.</p>
-<p>Operational costs of sharding:</p>
-<ul>
-<li>Routing. You need a mapping from key to shard, either a hash ring with consistent hashing or a lookup table. When a shard is added, only some keys move with consistent hashing.</li>
-<li>Multi-shard queries. Anything that needs data from several shards becomes parallel queries with merging, or a separate denormalized view. Keep those rare.</li>
-<li>IDs. Auto-increment sequences collide across shards, so use globally unique ids such as UUIDv7 or ULID, or a central id allocator.</li>
-<li>Resharding. Moving data between shards while traffic continues is a project. Plan for a logical replication or dual-write migration, not a maintenance window you cannot afford.</li>
-<li>Hot partitions. Even with good hashing, one very active user or conversation concentrates load. Detect it with per-shard metrics. Splitting a hot key is possible with sub-sharding, and it adds complexity.</li>
-</ul>
-<p>In the design lab for 10 million users, pick one key, describe the write path and the three most common read paths for that key, and name one query that becomes harder. That is the level of rigor expected.</p>
-<h2 id="5-caching">5. Caching</h2>
-<p>A cache is a fast copy of data in front of a slower source of truth. The default pattern is cache-aside:</p>
-<ol type="1">
-<li>Read from the cache.</li>
-<li>On a hit, return it.</li>
-<li>On a miss, read from Postgres, write the value to the cache with a time to live, and return it.</li>
-<li>On a write to the source of truth, delete or update the cached value.</li>
-</ol>
-<p>The public key directory from M4 is the perfect MomoSend candidate. Public keys are read on every new encrypted conversation or offline send, and they change rarely.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">async</span> <span class="kw">function</span> <span class="fu">getDeviceKey</span>(deviceId) {</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> cached <span class="op">=</span> <span class="cf">await</span> redis<span class="op">.</span><span class="fu">get</span>(<span class="vs">`pubkey:</span><span class="sc">${</span>deviceId<span class="sc">}</span><span class="vs">`</span>)<span class="op">;</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (cached) <span class="cf">return</span> <span class="bu">JSON</span><span class="op">.</span><span class="fu">parse</span>(cached)<span class="op">;</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> row <span class="op">=</span> <span class="cf">await</span> db<span class="op">.</span><span class="fu">findPublicKey</span>(deviceId)<span class="op">;</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span>row) <span class="cf">return</span> <span class="kw">null</span><span class="op">;</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">await</span> redis<span class="op">.</span><span class="fu">set</span>(<span class="vs">`pubkey:</span><span class="sc">${</span>deviceId<span class="sc">}</span><span class="vs">`</span><span class="op">,</span> <span class="bu">JSON</span><span class="op">.</span><span class="fu">stringify</span>(row)<span class="op">,</span> { <span class="dt">EX</span><span class="op">:</span> <span class="dv">3600</span> })<span class="op">;</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> row<span class="op">;</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
-<p>When a device rotates its key, the server updates Postgres and deletes <code>pubkey:&lt;deviceId&gt;</code>, or stores a new version under a versioned key. Without invalidation, other devices could encrypt to an old key for up to the time to live and produce messages the device cannot decrypt. This is why caching key material pairs with a clear invalidation path and with key-change warnings on clients.</p>
-<p>Cache failure modes to know:</p>
-<ul>
-<li>Time to live bounds staleness. Presence keys get short TTLs. Key material can tolerate a modest TTL if invalidation works. Message bodies should not be cached as a read-through layer over the mailbox at all.</li>
-<li>Cache stampede. One hot key expires, a thousand concurrent requests miss, and all thousand hit Postgres at once. Mitigate with a per-key refresh lock, serving stale while one request refreshes, or randomized TTLs. Hot presence keys for a popular user are a real example.</li>
-<li>Hot keys. One key so popular it overloads a single Redis node. At school-project scale this is theoretical; name it anyway.</li>
-<li>Consistency. A cache is eventually consistent by nature. If the caller needs the latest value, skip the cache or invalidate synchronously before returning success.</li>
-</ul>
-<p>Never cache writes as a durability strategy. Redis is memory with optional persistence, and a cache-aside write that is only in Redis is one crash away from being lost. The message log in Postgres stays the source of truth.</p>
-<p>Measure cache hit rate and latency before and after. A cache with a low hit rate is just extra complexity and another failure mode.</p>
-<h2 id="6-queues-and-background-work">6. Queues and background work</h2>
-<p>Some work does not need to happen inside a user's request. Examples in MomoSend:</p>
-<ul>
-<li>Pruning expired undelivered messages past their TTL.</li>
-<li>Rolling up delivery statistics or cleaning old read receipts.</li>
-<li>Sending push notifications in a later version.</li>
-<li>Rebuilding search indexes on the client's behalf, if you ever add server-assisted features.</li>
-</ul>
-<p>Putting such work in a queue decouples it from the request. The producer adds a job and returns quickly. A worker consumes the job at its own pace. A queue also gives you a place to see backlog: queue depth tells you how far behind processing is.</p>
-<p>Types of messaging infrastructure, previously in primer section 6:</p>
-<ul>
-<li>A queue delivers each job to one worker and holds it until acknowledged. Suitable for cleanup tasks.</li>
-<li>Pub/sub, like Redis pub/sub, broadcasts to current subscribers and does not store anything. It is a notifier, as in M6.</li>
-<li>A durable log, like Redis Streams or Kafka, stores ordered events for a retention period and lets consumers read at their own position. It supports replay and multiple independent consumers. Use it only when you need replay or several consumers with different speeds.</li>
-</ul>
-<h3 id="the-outbox-pattern-for-jobs">The outbox pattern for jobs</h3>
-<p>If a request writes a row and then enqueues a job, a crash between the two loses the job or creates one for a row that rolled back. The outbox pattern fixes it by writing a job row in the same database transaction as the business change. A worker polls pending outbox rows and processes them. If the worker crashes, the job is processed again, so the handler must be idempotent.</p>
-<p>For MomoSend's cleanup task, the simplest version is a scheduled worker that runs a bounded delete query:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">DELETE</span> <span class="kw">FROM</span> messages</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> <span class="kw">id</span> <span class="kw">IN</span> (</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> <span class="kw">id</span> <span class="kw">FROM</span> messages</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">WHERE</span> delivered_at <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">AND</span> stored_at <span class="op">&lt;</span> $<span class="dv">1</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">ORDER</span> <span class="kw">BY</span> server_seq</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">LIMIT</span> <span class="dv">1000</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">AND</span> server_seq <span class="op">&gt;</span> <span class="dv">41</span> <span class="kw">AND</span> delivered_at <span class="kw">IS</span> <span class="kw">NULL</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> server_seq</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">LIMIT</span> <span class="dv">100</span>;</span></code></pre></div>
+<div class="card-grid"><div class="card"><h4 class="card-title">Seq Scan</h4><p class="card-text">Reads every row; fetch latency grows with table size</p></div><div class="card"><h4 class="card-title">Index Scan</h4><p class="card-text">Jumps to one recipient's rows, already ordered by <code>server_seq</code></p></div><div class="card"><h4 class="card-title">Estimate vs actual</h4><p class="card-text">A huge gap in rows means stale statistics; run <code>ANALYZE</code></p></div><div class="card"><h4 class="card-title">Composite order</h4><p class="card-text">Index <code>(recipient, server_seq)</code> serves this query; reverse order does not</p></div><div class="card"><h4 class="card-title">Index cost</h4><p class="card-text">Every insert and update of indexed columns is slower; indexes use disk</p></div></div>
+
+<div class="sourceCode" id="cb2"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">INDEX</span> idx_messages_recipient_seq <span class="kw">ON</span> messages (recipient, server_seq);</span></code></pre></div>
+<p>Seed one million rows and record the plan and timing before and after. Do the same for a partial index on undelivered rows and compare size.</p>
+<h2 id="2-connection-pools">2. Connection pools</h2>
+<div class="card-grid"><div class="card"><h4 class="card-title">Why a pool</h4><p class="card-text">Opening a Postgres connection per request costs a handshake and a backend process</p></div><div class="card"><h4 class="card-title">Hard limit</h4><p class="card-text"><code>max_connections</code> is typically around 100 by default</p></div><div class="card"><h4 class="card-title">Pool math</h4><p class="card-text">4 instances × pool 10 = 40, fine. 20 instances × pool 20 = 400, refused</p></div><div class="card"><h4 class="card-title">Rules</h4><p class="card-text">Release connections before network calls; set statement and transaction timeouts</p></div><div class="card"><h4 class="card-title">PgBouncer later</h4><p class="card-text">Multiplexes many app connections onto fewer Postgres ones when instance count grows</p></div><div class="card"><h4 class="card-title">Watch</h4><p class="card-text">Active vs idle connections, pool wait time, longest running query</p></div></div>
+
+<h2 id="3-replication-split-reads-by-need">3. Replication: split reads by need</h2>
+<figure class="diagram" style="--dg-min:720px"><div class="diagram-scroll"><svg role="img" aria-label="Primary Postgres takes writes and fresh reads; a replica replays the write log with lag and serves history reads" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 344">
+  <defs>
+    <marker id="dg-m7-read-write-topology-1-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow"/>
+    </marker>
+    <marker id="dg-m7-read-write-topology-1-arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+  </defs>
+
+  <rect x="20" y="118" width="152" height="92" rx="14" class="dg-box"/>
+  <text x="96" y="148" text-anchor="middle" class="dg-title">App servers</text>
+  <text x="96" y="168" text-anchor="middle" class="dg-small">reads + writes</text>
+  <text x="96" y="186" text-anchor="middle" class="dg-small">behind the LB</text>
+
+  <line x1="178" y1="148" x2="262" y2="106" class="dg-line-accent" marker-end="url(#dg-m7-read-write-topology-1-arrow-acc)"/>
+  <text x="220" y="88" text-anchor="middle" class="dg-small">writes +</text>
+  <text x="220" y="102" text-anchor="middle" class="dg-small">fresh reads</text>
+
+  <path d="M 102 212 C 102 252, 180 270, 262 268" class="dg-line-dashed" stroke="var(--accent)" marker-end="url(#dg-m7-read-write-topology-1-arrow-acc)"/>
+  <text x="148" y="318" text-anchor="middle" class="dg-small">history reads that can lag</text>
+
+  <rect x="272" y="44" width="230" height="116" rx="14" class="dg-box-accent"/>
+  <text x="387" y="72" text-anchor="middle" class="dg-title">Primary Postgres</text>
+  <text x="387" y="92" text-anchor="middle" class="dg-small">accepts every write</text>
+  <text x="387" y="116" text-anchor="middle" class="dg-small">send · ack · read receipt</text>
+  <text x="387" y="136" text-anchor="middle" class="dg-small">read-your-own-writes stay here</text>
+
+  <line x1="387" y1="164" x2="387" y2="218" class="dg-line-dashed" stroke="var(--accent)" marker-end="url(#dg-m7-read-write-topology-1-arrow-acc)"/>
+  <text x="400" y="188" class="dg-small">replication</text>
+  <text x="400" y="202" class="dg-small">lag: ms to seconds</text>
+
+  <rect x="272" y="228" width="230" height="90" rx="14" class="dg-box"/>
+  <text x="387" y="256" text-anchor="middle" class="dg-title">Read replica</text>
+  <text x="387" y="278" text-anchor="middle" class="dg-small">replays the write log</text>
+  <text x="387" y="296" text-anchor="middle" class="dg-small">serves history reads</text>
+
+  <rect x="590" y="44" width="248" height="90" rx="14" class="dg-box-warn"/>
+  <text x="714" y="72" text-anchor="middle" class="dg-title">Never from a replica</text>
+  <text x="714" y="94" text-anchor="middle" class="dg-small">pending fetch · receipts</text>
+  <text x="714" y="112" text-anchor="middle" class="dg-small">anything the user just wrote</text>
+
+  <line x1="508" y1="270" x2="584" y2="270" class="dg-line-accent" marker-end="url(#dg-m7-read-write-topology-1-arrow-acc)"/>
+
+  <rect x="590" y="228" width="248" height="90" rx="14" class="dg-box-try"/>
+  <text x="714" y="256" text-anchor="middle" class="dg-title">Fine on a replica</text>
+  <text x="714" y="278" text-anchor="middle" class="dg-small">old conversation history</text>
+  <text x="714" y="296" text-anchor="middle" class="dg-small">profiles · analytics</text>
+</svg></div><figcaption>Primary Postgres takes writes and fresh reads; a replica replays the write log with lag and serves history reads</figcaption></figure>
+<div class="callout key" role="note">
+
+<p class="callout-label">Key idea</p>
+
+<p><strong>Replication lag means stale reads.</strong> A replica can be milliseconds to seconds behind, so anything that must reflect what the user just wrote stays on the primary.</p>
+</div>
+
+<div class="card-grid"><div class="card"><h4 class="card-title">Read-your-own-writes</h4><p class="card-text">Pending fetch, delivery acks, receipts, newly sent messages → primary</p></div><div class="card"><h4 class="card-title">Lag tolerant</h4><p class="card-text">Old conversation history, profiles, analytics → replica</p></div><div class="card"><h4 class="card-title">Async default</h4><p class="card-text">Primary commits before the replica confirms; that is why lag exists</p></div><div class="card"><h4 class="card-title">Synchronous tradeoff</h4><p class="card-text">Primary waits for a replica: safer failover, slower writes</p></div><div class="card"><h4 class="card-title">Failover</h4><p class="card-text">Promoting a replica is an operational step or a managed feature, not free in Docker Compose</p></div></div>
+
+<div class="callout lab" role="note">
+
+<p class="callout-label">Design lab</p>
+
+<p>Add a read replica in Docker Compose and route one history endpoint to it. Write on the primary and immediately read on the replica to see lag. Then move receipt reads back to the primary and explain why.</p>
+</div>
+
+<h2 id="4-sharding-the-key-decides-everything">4. Sharding: the key decides everything</h2>
+<figure class="diagram" style="--dg-min:720px"><div class="diagram-scroll"><svg role="img" aria-label="Two sharding options: by recipient keeps each mailbox on one shard, by conversation keeps each chat on one shard" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 344">
+  <rect x="14" y="16" width="400" height="314" rx="14" class="dg-plain"/>
+  <rect x="446" y="16" width="400" height="314" rx="14" class="dg-plain"/>
+
+  <text x="214" y="44" text-anchor="middle" class="dg-title">Option A · shard by recipient</text>
+  <text x="646" y="44" text-anchor="middle" class="dg-title">Option B · shard by conversation</text>
+
+  <rect x="34" y="66" width="104" height="148" rx="12" class="dg-box"/>
+  <text x="86" y="90" text-anchor="middle" class="dg-title">Shard A</text>
+  <text x="86" y="106" text-anchor="middle" class="dg-small">mail to Alice</text>
+  <rect x="40" y="124" width="92" height="30" rx="8" class="dg-plain"/>
+  <text x="86" y="143" text-anchor="middle" class="dg-small">Bob → Alice</text>
+
+  <rect x="158" y="66" width="104" height="148" rx="12" class="dg-box-accent"/>
+  <text x="210" y="90" text-anchor="middle" class="dg-title">Shard B</text>
+  <text x="210" y="106" text-anchor="middle" class="dg-small">mail to Bob</text>
+  <rect x="164" y="124" width="92" height="30" rx="8" class="dg-plain"/>
+  <text x="210" y="143" text-anchor="middle" class="dg-small">Alice → Bob</text>
+  <rect x="164" y="162" width="92" height="30" rx="8" class="dg-plain"/>
+  <text x="210" y="181" text-anchor="middle" class="dg-small">Carol → Bob</text>
+
+  <rect x="282" y="66" width="104" height="148" rx="12" class="dg-box"/>
+  <text x="334" y="90" text-anchor="middle" class="dg-title">Shard C</text>
+  <text x="334" y="106" text-anchor="middle" class="dg-small">mail to Carol</text>
+  <rect x="288" y="124" width="92" height="30" rx="8" class="dg-plain"/>
+  <text x="334" y="143" text-anchor="middle" class="dg-small">Bob → Carol</text>
+
+  <text x="34" y="248" class="dg-small dg-accent-text">+ Bob's fetch and acks hit one shard</text>
+  <text x="34" y="270" class="dg-small">+ 1:1 chat Alice ⇄ Bob spans two shards</text>
+  <text x="34" y="290" class="dg-small">− a very busy single inbox is one hot key</text>
+  <text x="34" y="312" class="dg-small">Natural for a per-recipient mailbox.</text>
+
+  <rect x="470" y="66" width="104" height="148" rx="12" class="dg-box-accent"/>
+  <text x="522" y="90" text-anchor="middle" class="dg-title">Shard 1</text>
+  <text x="522" y="106" text-anchor="middle" class="dg-small">chat Alice ⇄ Bob</text>
+  <rect x="476" y="124" width="92" height="30" rx="8" class="dg-plain"/>
+  <text x="522" y="143" text-anchor="middle" class="dg-small">Alice → Bob</text>
+  <rect x="476" y="162" width="92" height="30" rx="8" class="dg-plain"/>
+  <text x="522" y="181" text-anchor="middle" class="dg-small">Bob → Alice</text>
+
+  <rect x="594" y="66" width="104" height="148" rx="12" class="dg-box"/>
+  <text x="646" y="90" text-anchor="middle" class="dg-title">Shard 2</text>
+  <text x="646" y="106" text-anchor="middle" class="dg-small">chat Alice ⇄ Carol</text>
+  <rect x="600" y="124" width="92" height="30" rx="8" class="dg-plain"/>
+  <text x="646" y="143" text-anchor="middle" class="dg-small">Alice → Carol</text>
+  <rect x="600" y="162" width="92" height="30" rx="8" class="dg-plain"/>
+  <text x="646" y="181" text-anchor="middle" class="dg-small">Carol → Alice</text>
+
+  <rect x="718" y="66" width="104" height="148" rx="12" class="dg-box"/>
+  <text x="770" y="90" text-anchor="middle" class="dg-title">Shard 3</text>
+  <text x="770" y="106" text-anchor="middle" class="dg-small">chat Bob ⇄ Carol</text>
+  <rect x="724" y="124" width="92" height="30" rx="8" class="dg-plain"/>
+  <text x="770" y="143" text-anchor="middle" class="dg-small">Bob → Carol</text>
+  <rect x="724" y="162" width="92" height="30" rx="8" class="dg-plain"/>
+  <text x="770" y="181" text-anchor="middle" class="dg-small">Carol → Bob</text>
+
+  <text x="470" y="248" class="dg-small dg-accent-text">+ one conversation history lives on one shard</text>
+  <text x="470" y="270" class="dg-small">+ one write per message</text>
+  <text x="470" y="290" class="dg-small">− Alice's inbox spans many shards</text>
+  <text x="470" y="312" class="dg-small">Attractive later for groups and hot chats.</text>
+</svg></div><figcaption>Two sharding options: by recipient keeps each mailbox on one shard, by conversation keeps each chat on one shard</figcaption></figure>
+<div class="card-grid"><div class="card"><h4 class="card-title">Option A · recipient</h4><p class="card-text">Bob's inbox on one shard; fetch and ack hit one shard; a 1:1 chat spans two shards; hot single inbox possible</p></div><div class="card"><h4 class="card-title">Option B · conversation</h4><p class="card-text">One write per message; chat history on one shard; a user's inbox spans many shards; hot big groups</p></div><div class="card"><h4 class="card-title">Shard key rule</h4><p class="card-text">Choose it from the top read and write paths, then name the query that gets harder</p></div><div class="card"><h4 class="card-title">Hot partitions</h4><p class="card-text">One very active user or huge conversation concentrates load even with good hashing</p></div><div class="card"><h4 class="card-title">IDs</h4><p class="card-text">Auto-increment sequences collide across shards; use UUIDv7 or ULID</p></div><div class="card"><h4 class="card-title">Resharding</h4><p class="card-text">Moving data while traffic continues is a project of its own; plan it before you need it</p></div></div>
+
+<p>For MomoSend's per-recipient mailbox, sharding by recipient is the natural first choice. Groups and huge conversations make the conversation key more attractive later. Defend whichever you pick in the design doc.</p>
+<h2 id="5-caching-and-background-queues">5. Caching and background queues</h2>
+<ol class="flow"><li><span class="flow-title">Read cache</span><span class="flow-desc">Check Redis key <code>pubkey:&lt;device&gt;</code></span></li><li><span class="flow-title">Hit</span><span class="flow-desc">Return the cached public key</span></li><li><span class="flow-title">Miss</span><span class="flow-desc">Read Postgres, store with a TTL, return</span></li><li><span class="flow-title">Key rotation</span><span class="flow-desc">Update Postgres, delete the cache key; otherwise peers encrypt to a retired key</span></li></ol>
+
+<div class="card-grid"><div class="card"><h4 class="card-title">Cache candidates</h4><p class="card-text">Public keys, profiles: read-heavy and tolerant of small staleness</p></div><div class="card"><h4 class="card-title">Never cache writes</h4><p class="card-text">The message log stays in Postgres; Redis is not durable storage</p></div><div class="card"><h4 class="card-title">Stampede</h4><p class="card-text">One hot key expires and thousands of misses hit Postgres; lock one refill or randomize TTL</p></div><div class="card"><h4 class="card-title">Hot keys</h4><p class="card-text">One key so popular it overloads a Redis node; name it even at small scale</p></div><div class="card"><h4 class="card-title">Queues</h4><p class="card-text">Use for work that can wait: TTL cleanup, receipt rollups, notifications</p></div><div class="card"><h4 class="card-title">Outbox pattern</h4><p class="card-text">Write the job row in the same transaction as the data change, so a crash cannot separate them</p></div><div class="card"><h4 class="card-title">Idempotent consumer</h4><p class="card-text">Jobs run at least once; keyed deletes or upserts make repeats safe</p></div><div class="card"><h4 class="card-title">Backpressure</h4><p class="card-text">Bound the queue; growing depth is an early warning, unbounded memory is an outage</p></div></div>
+
+<div class="sourceCode" id="cb3"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Idempotent, bounded cleanup run by a scheduled worker</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">DELETE</span> <span class="kw">FROM</span> messages</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> <span class="kw">id</span> <span class="kw">IN</span> (</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> <span class="kw">id</span> <span class="kw">FROM</span> messages</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">WHERE</span> delivered_at <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">AND</span> stored_at <span class="op">&lt;</span> $<span class="dv">1</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">ORDER</span> <span class="kw">BY</span> server_seq <span class="kw">LIMIT</span> <span class="dv">1000</span></span>
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
-<p>Running it twice deletes nothing the second time, so it is idempotent. At larger scale, a job queue with rate limits and dead-letter handling keeps cleanup from starving user traffic.</p>
-<p>If you use a queue library such as BullMQ on Redis, remember:</p>
-<ul>
-<li>Consumers are at-least-once. Make each job idempotent, for example by keyed deletes or upserts.</li>
-<li>Retry transient failures with backoff, and cap attempts. Move poison jobs to a dead-letter queue for inspection.</li>
-<li>Bound the queue. If producers outpace consumers, either slow producers or drop low-priority work with a clear policy. An unbounded queue grows until memory or disk is exhausted.</li>
-<li>Monitor queue depth and job failure rate. A growing queue is an early warning that something is stuck.</li>
-</ul>
-<p>For the lab, move cleanup work or another deferred task into a background worker and show what happens when the consumer runs twice and when it fails once.</p>
-<h2 id="7-consistency-choices-item-by-item">7. Consistency choices, item by item</h2>
-<p>Distributed data forces choices. The same system can have different consistency for different facts:</p>
+<h2 id="6-consistency-choices-and-the-design-lab">6. Consistency choices and the design lab</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Data or operation</th>
-<th>Consistency needed</th>
+<th>Consistency</th>
 <th>Why</th>
 </tr>
 </thead>
@@ -1081,22 +1422,22 @@ input:focus-visible {
 <tr>
 <td>Accepting a sent message</td>
 <td>Strong</td>
-<td>The sender must not be told yes unless the message is durable</td>
+<td>Never tell the sender yes unless the row is durable</td>
 </tr>
 <tr>
 <td>Delivery and read state</td>
-<td>Strong on the write path, convergent in the UI</td>
-<td>The first ack must win, late events must not move state backward</td>
+<td>Strong write, convergent UI</td>
+<td>First ack wins; late events never move state backward</td>
 </tr>
 <tr>
-<td>Fetching pending messages</td>
-<td>Strong for the mailbox owner</td>
-<td>Read-your-own-writes and ack redelivery</td>
+<td>Pending fetch for the owner</td>
+<td>Strong</td>
+<td>Read-your-own-writes and redelivery until acked</td>
 </tr>
 <tr>
-<td>Conversation history reads</td>
-<td>Eventual is acceptable if lag is small</td>
-<td>A message appearing a second late in an old history view is fine</td>
+<td>Old history reads</td>
+<td>Eventual is fine</td>
+<td>Slight lag on old messages is invisible</td>
 </tr>
 <tr>
 <td>Presence, typing</td>
@@ -1105,49 +1446,27 @@ input:focus-visible {
 </tr>
 <tr>
 <td>Public key lookup</td>
-<td>Eventual with explicit invalidation</td>
+<td>Cached with invalidation</td>
 <td>Must not serve a rotated-away key indefinitely</td>
-</tr>
-<tr>
-<td>Metrics, analytics</td>
-<td>Eventual</td>
-<td>Not user-facing correctness</td>
 </tr>
 </tbody>
 </table></div>
-<p>CAP in plain terms: if the network splits a distributed system, each part must choose between answering requests with possibly stale data (available) or refusing some requests until it can confirm it is current (consistent). During normal operation, PACELC adds that even without a partition, replicas must trade latency against freshness. Caching, async replication, and cross-region copies are all latency-versus-consistency trades. Say which side you chose for each data item and why. "Strong consistency everywhere" is expensive; "eventual everywhere" breaks delivery promises.</p>
-<p>Two habits carry most of the weight:</p>
-<ul>
-<li>Idempotency by message id keeps redelivery harmless over any consistency level.</li>
-<li>Read-your-own-writes on the primary for the user's own recent changes prevents the most visible stale-read bugs.</li>
-</ul>
-<h2 id="8-design-lab-guide-momosend-at-10-million-users">8. Design lab guide: MomoSend at 10 million users</h2>
-<p>Write <code>docs/design/001-data-at-scale.md</code> with these sections:</p>
-<ol type="1">
-<li>Assumptions from M0 and the measured numbers from M3 and M6, including control message multiplier and real bytes per message.</li>
-<li>Access patterns with rough rates: sends, pending fetches, acks, history reads, key lookups.</li>
-<li>Shard key choice and why. Show the write path and the top three read paths for your key. Name one query that gets harder.</li>
-<li>Storage and retention: bytes per row, rows per year, retention policy, and what that costs across replicas.</li>
-<li>Replication plan: which reads go to replicas, which must stay on the primary, and what lag is acceptable.</li>
-<li>Caching: what is cached, TTL, invalidation, and the hit rate you would expect.</li>
-<li>Queues: which work is deferred, how retries and idempotency work, and what happens when the queue backs up.</li>
-<li>Consistency table per data item, like the one above.</li>
-<li>One thing you deliberately leave unscaled and why, including the signal that would make you revisit it.</li>
-</ol>
-<p>The doc should be short enough to read in one sitting and specific enough that another engineer could challenge each number.</p>
-<h2 id="common-mistakes">Common mistakes</h2>
-<ul>
-<li>Sharding first, measuring never.</li>
-<li>Adding a cache in front of the mailbox writes and thinking Redis made it faster and safe.</li>
-<li>Serving receipt reads from a lagging replica and showing delivered ticks that later disappear.</li>
-<li>Treating a queue as exactly-once and writing non-idempotent consumers.</li>
-<li>Sharding by time range for live messages, which puts all current writes on one shard.</li>
-<li>Caching public keys without invalidating on key rotation, causing undecryptable messages.</li>
-<li>Ignoring hot partitions because hashing is "even on average".</li>
-<li>Keeping a transaction open while calling another service or waiting for a lock.</li>
-</ul>
+<p>CAP in one line: during a network partition, choose availability with possibly stale data or consistency with some refused requests. During normal operation (PACELC), replicas still trade latency for freshness.</p>
+<div class="callout lab" role="note">
+
+<p class="callout-label">Design lab</p>
+
+<p><strong>Design lab for 10 million users.</strong> Write <code>docs/design/001-data-at-scale.md</code> with: assumptions and measured rates; access patterns; shard key and the query it makes harder; storage and retention cost; replica reads vs primary reads; cache with TTL and invalidation; deferred work, retries, idempotency; a consistency row per data item; one thing you deliberately leave unscaled and the signal that would change your mind.</p>
+</div>
+
+<div class="callout warn" role="note">
+
+<p class="callout-label">Watch out</p>
+
+<p><strong>Common mistakes.</strong> Sharding before measuring. Caching mailbox writes. Serving receipts from a lagging replica so ticks appear and disappear. Non-idempotent queue consumers. Sharding live messages by time. Caching public keys with no invalidation on rotation. Ignoring hot partitions. Holding a transaction open across network calls.</p>
+</div>
+
 <h2 id="check-yourself">Check yourself</h2>
-<p>Tick each item when you can explain it without notes.</p>
 <ul class="task-list">
 <li class="task"><label><input type="checkbox" data-task="bae086e97a" /><span class="task-text">I can read the key parts of an <code>EXPLAIN ANALYZE</code> output and explain why an index changed the plan.</span></label></li>
 <li class="task"><label><input type="checkbox" data-task="50304e58f6" /><span class="task-text">I can explain replication lag and name one MomoSend read that must go to the primary and one that can go to a replica.</span></label></li>
@@ -1156,16 +1475,19 @@ input:focus-visible {
 <li class="task"><label><input type="checkbox" data-task="bfbf9dee7e" /><span class="task-text">I can explain when to use a queue, how the outbox pattern keeps jobs and data consistent, and why consumers must be idempotent.</span></label></li>
 <li class="task"><label><input type="checkbox" data-task="d9fb513019" /><span class="task-text">I can give a consistency requirement for at least four MomoSend data items and justify each.</span></label></li>
 </ul>
-<h3 id="answer-guide">Answer guide</h3>
+<div class="callout answer" role="note">
+
+<p class="callout-label">Answer guide</p>
+
 <ol type="1">
-<li>Look at scan type, estimated versus actual rows, actual time, and buffers. A sequential scan on a growing table means the query reads every row. A composite index on recipient and sequence lets Postgres jump to the right rows in order, so time grows slowly with table size. Too large a gap between estimated and actual rows points at stale statistics.</li>
-<li>Asynchronous replication means a replica can be behind the primary. Delivery and read state for a user's own recent actions, and pending-message fetches, must go to the primary to keep read-your-own-writes. Old conversation history or profile display can come from a replica.</li>
-<li>Sharding by recipient keeps a user's mailbox on one shard, so fetch and ack are single-shard and consistent. A conversation history spanning two recipients touches two shards. Sharding by conversation keeps a conversation together and makes one write per message, but spreads a user's inbox across shards. Defend whichever fits the access patterns and name the harder query.</li>
-<li>Read cache; on miss query Postgres and write with a TTL; on a key change delete the cache entry or switch to a new versioned key. If invalidation is missed, senders keep encrypting to a retired key until the TTL expires, producing messages the device cannot decrypt.</li>
-<li>Use a queue for work that can happen after the response, such as cleanup or notifications. Write the job to an outbox row in the same transaction as the data change so a crash cannot separate them. Workers may see the same job twice, so handlers must be idempotent.</li>
-<li>Message acceptance and delivery acks need strong consistency. Pending fetch for the owner needs strong consistency. Presence and typing are eventual. History reads tolerate small lag. Public key lookups can be cached with explicit invalidation. Metrics are eventual.</li>
+<li>Look at scan type, estimated vs actual rows, actual time, and buffers. A sequential scan on a growing table reads every row. <code>(recipient, server_seq)</code> lets Postgres touch only one recipient's rows in order; mismatched estimates suggest stale stats.</li>
+<li>Replicas lag behind the primary. Receipts, acks, and pending fetches for the user need the primary. Old history and profile reads can go to a replica.</li>
+<li>By recipient: one shard per mailbox, single-shard fetch and ack, but a chat spans two shards. By conversation: one write and one shard per chat, but a user's inbox spans shards. Defend one and name the harder query.</li>
+<li>Check cache; on miss load from Postgres and set with TTL; on key change delete or version the key. Missed invalidation means peers keep encrypting to an old key until TTL expiry and those messages cannot be decrypted.</li>
+<li>Queues fit deferred work like cleanup. Write the job in an outbox row in the same transaction as the data change. Consumers can see the job twice, so make handlers idempotent.</li>
+<li>Message acceptance, delivery state, and pending fetch need strong consistency. Presence and typing are eventual. History reads tolerate a little lag. Public key lookups are cached with invalidation. Metrics are eventual.</li>
 </ol>
-<p>When this feels solid, return to the course and start the M7 build tasks and labs.</p>
+</div>
 
       </article>
 

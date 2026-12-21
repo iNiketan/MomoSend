@@ -109,7 +109,7 @@ Alternatives that also fit: Go with libp2p, Rust with iroh, Flutter with a Rust 
 
 ## Lessons
 
-Each module has a full lesson with explanations, worked examples, common mistakes, and check-yourself questions. You can read ahead; the build tasks tell you when a concept is needed. Each lesson is linked from its module below.
+Each module has a visual lesson built around diagrams, step flows, cards, short explanations, common mistakes, and check-yourself questions. You can read ahead; the build tasks tell you when a concept is needed. Each lesson is linked from its module below.
 
 | Module | Lesson | What it covers |
 | --- | --- | --- |

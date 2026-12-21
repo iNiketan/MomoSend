@@ -25,6 +25,12 @@
   --accent-soft: #e2f1ee;
   --code-bg: #f3f0e8;
   --code-border: #e2dccd;
+  --warn: #a8550a;
+  --warn-bg: #fdf2e1;
+  --try: #3556c9;
+  --try-bg: #ecf0fe;
+  --answer: #6b46a3;
+  --answer-bg: #f3eefb;
   --topbar-bg: rgba(251, 250, 247, 0.86);
   --shadow: 0 1px 2px rgba(24, 30, 36, 0.04), 0 10px 28px rgba(24, 30, 36, 0.06);
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
@@ -47,6 +53,12 @@
   --accent-soft: #13312c;
   --code-bg: #1a2125;
   --code-border: #2a3238;
+  --warn: #f0b35e;
+  --warn-bg: #2a2014;
+  --try: #93aaff;
+  --try-bg: #17213a;
+  --answer: #c4a7f0;
+  --answer-bg: #241b33;
   --topbar-bg: rgba(16, 20, 22, 0.86);
   --shadow: none;
 }
@@ -631,6 +643,340 @@ input:focus-visible {
   opacity: 0.82;
 }
 
+/* Visual blocks: callouts, flows, cards, diagrams */
+
+.prose .callout {
+  margin: 1.6rem 0;
+  padding: 0.95rem 1.1rem 0.95rem 1.05rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 0.97em;
+}
+
+.prose .callout > :first-child {
+  margin-top: 0;
+}
+
+.prose .callout > :last-child {
+  margin-bottom: 0;
+}
+
+.prose .callout-label {
+  margin: 0 0 0.4rem;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.callout.key {
+  background: var(--accent-soft);
+  border-color: transparent;
+  border-left-color: var(--accent);
+}
+
+.callout.warn {
+  background: var(--warn-bg);
+  border-color: transparent;
+  border-left-color: var(--warn);
+}
+
+.prose .callout.warn .callout-label {
+  color: var(--warn);
+}
+
+.callout.try {
+  background: var(--try-bg);
+  border-color: transparent;
+  border-left-color: var(--try);
+}
+
+.prose .callout.try .callout-label {
+  color: var(--try);
+}
+
+.callout.answer {
+  background: var(--answer-bg);
+  border-color: transparent;
+  border-left-color: var(--answer);
+}
+
+.prose .callout.answer .callout-label {
+  color: var(--answer);
+}
+
+.callout.lab {
+  background: var(--surface-2);
+  border-left-color: var(--border-strong);
+}
+
+.prose .callout.lab .callout-label {
+  color: var(--muted);
+}
+
+.prose .callout p,
+.prose .callout ul,
+.prose .callout ol {
+  margin-bottom: 0.55em;
+}
+
+.prose .callout ul,
+.prose .callout ol {
+  padding-left: 1.25em;
+}
+
+.prose ol.flow {
+  display: flex;
+  align-items: stretch;
+  gap: 1.5rem;
+  list-style: none;
+  margin: 1.5rem 0;
+  padding: 0.15rem 0.15rem 0.8rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  counter-reset: flow;
+}
+
+.prose ol.flow > li {
+  counter-increment: flow;
+  flex: 1 1 0;
+  min-width: 128px;
+  max-width: 240px;
+  position: relative;
+  margin: 0;
+  padding: 0.7rem 0.8rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.prose ol.flow > li::before {
+  content: counter(flow);
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-bottom: 0.45rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .prose ol.flow > li::before {
+  color: #0c1413;
+}
+
+.prose ol.flow > li:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  right: -1.16rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.flow-title {
+  display: block;
+  margin-bottom: 0.18rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.flow-desc {
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.flow-title code,
+.flow-desc code {
+  font-size: 0.92em;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.85rem;
+  margin: 1.5rem 0;
+}
+
+.card {
+  padding: 0.85rem 0.95rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.prose .card-title {
+  margin: 0 0 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--accent);
+}
+
+.prose .card-text {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.card-text code {
+  font-size: 0.9em;
+}
+
+.prose .diagram {
+  margin: 1.7rem 0;
+  padding: 1rem 0.95rem 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.diagram-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.2rem;
+}
+
+.diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: var(--dg-min, 620px);
+  margin: 0 auto;
+}
+
+.prose .diagram figcaption {
+  margin-top: 0.65rem;
+  padding: 0 0.25rem;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Shared classes for inline SVG diagrams. Text and fills follow the theme. */
+.diagram svg text {
+  font-family: var(--sans);
+}
+
+.dg-box {
+  fill: var(--surface-2);
+  stroke: var(--border-strong);
+  stroke-width: 1.25;
+}
+
+.dg-plain {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 1.25;
+}
+
+.dg-box-accent {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.dg-box-warn {
+  fill: var(--warn-bg);
+  stroke: var(--warn);
+  stroke-width: 1.25;
+}
+
+.dg-box-try {
+  fill: var(--try-bg);
+  stroke: var(--try);
+  stroke-width: 1.25;
+}
+
+.dg-title {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+.dg-text {
+  font-size: 12px;
+  fill: var(--muted);
+}
+
+.dg-small {
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.dg-mono,
+.diagram svg text.dg-mono {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--text-soft);
+}
+
+.dg-accent-text {
+  fill: var(--accent);
+}
+
+.dg-warn-text {
+  fill: var(--warn);
+}
+
+.dg-line {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.dg-line-accent {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.75;
+}
+
+.dg-line-dashed {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.dg-arrow {
+  fill: var(--border-strong);
+}
+
+.dg-arrow-accent {
+  fill: var(--accent);
+}
+
+.dg-arrow-warn {
+  fill: var(--warn);
+}
+
+.dg-dot {
+  fill: var(--accent);
+}
+
 /* Mobile contents */
 
 .mobile-bar {
@@ -869,7 +1215,7 @@ input:focus-visible {
   <div class="layout">
     <aside class="sidebar" aria-label="On this page">
       <p class="sidebar-label">On this page</p>
-      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-security-who-are-you-and-what-may-you-do">1. Security: who are you and what may you do</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#rate-limiting-and-input-limits">Rate limiting and input limits</a></li><li><a class="toc-link toc-h3" href="#replay-idempotency-and-abuse">Replay, idempotency, and abuse</a></li><li><a class="toc-link toc-h3" href="#threat-model">Threat model</a></li></ul></li><li><a class="toc-link toc-h2" href="#2-retention-quotas-and-deleting-data">2. Retention, quotas, and deleting data</a></li><li><a class="toc-link toc-h2" href="#3-graceful-degradation">3. Graceful degradation</a></li><li><a class="toc-link toc-h2" href="#4-observability-logs-metrics-traces">4. Observability: logs, metrics, traces</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#logs">Logs</a></li><li><a class="toc-link toc-h3" href="#metrics">Metrics</a></li><li><a class="toc-link toc-h3" href="#traces">Traces</a></li><li><a class="toc-link toc-h3" href="#slis-slos-and-error-budgets">SLIs, SLOs, and error budgets</a></li></ul></li><li><a class="toc-link toc-h2" href="#5-deployment-migrations-and-backups">5. Deployment, migrations, and backups</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#running-it">Running it</a></li><li><a class="toc-link toc-h3" href="#rolling-deploys-and-expand-contract-migrations">Rolling deploys and expand-contract migrations</a></li><li><a class="toc-link toc-h3" href="#backups-and-restore-drills">Backups and restore drills</a></li></ul></li><li><a class="toc-link toc-h2" href="#6-chaos-testing-under-load">6. Chaos testing under load</a></li><li><a class="toc-link toc-h2" href="#7-the-documents-that-close-m8">7. The documents that close M8</a></li><li><a class="toc-link toc-h2" href="#common-mistakes">Common mistakes</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul>
+      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-security-authentication-authorization-limits">1. Security: authentication, authorization, limits</a></li><li><a class="toc-link toc-h2" href="#2-retention-quotas-and-cleanup">2. Retention, quotas, and cleanup</a></li><li><a class="toc-link toc-h2" href="#3-graceful-degradation">3. Graceful degradation</a></li><li><a class="toc-link toc-h2" href="#4-observability-and-slos">4. Observability and SLOs</a></li><li><a class="toc-link toc-h2" href="#5-deploy-migrations-and-backups">5. Deploy, migrations, and backups</a></li><li><a class="toc-link toc-h2" href="#6-chaos-game-day">6. Chaos game day</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a></li></ul>
       <div class="tracker" data-unit="checks">
         <p class="tracker-title">Lesson check</p>
         <p class="tracker-count">0 of 0 checks done</p>
@@ -882,7 +1228,7 @@ input:focus-visible {
       <div class="mobile-bar">
         <details class="mobile-toc">
           <summary>Contents &amp; progress</summary>
-          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-security-who-are-you-and-what-may-you-do">1. Security: who are you and what may you do</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#rate-limiting-and-input-limits">Rate limiting and input limits</a></li><li><a class="toc-link toc-h3" href="#replay-idempotency-and-abuse">Replay, idempotency, and abuse</a></li><li><a class="toc-link toc-h3" href="#threat-model">Threat model</a></li></ul></li><li><a class="toc-link toc-h2" href="#2-retention-quotas-and-deleting-data">2. Retention, quotas, and deleting data</a></li><li><a class="toc-link toc-h2" href="#3-graceful-degradation">3. Graceful degradation</a></li><li><a class="toc-link toc-h2" href="#4-observability-logs-metrics-traces">4. Observability: logs, metrics, traces</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#logs">Logs</a></li><li><a class="toc-link toc-h3" href="#metrics">Metrics</a></li><li><a class="toc-link toc-h3" href="#traces">Traces</a></li><li><a class="toc-link toc-h3" href="#slis-slos-and-error-budgets">SLIs, SLOs, and error budgets</a></li></ul></li><li><a class="toc-link toc-h2" href="#5-deployment-migrations-and-backups">5. Deployment, migrations, and backups</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#running-it">Running it</a></li><li><a class="toc-link toc-h3" href="#rolling-deploys-and-expand-contract-migrations">Rolling deploys and expand-contract migrations</a></li><li><a class="toc-link toc-h3" href="#backups-and-restore-drills">Backups and restore drills</a></li></ul></li><li><a class="toc-link toc-h2" href="#6-chaos-testing-under-load">6. Chaos testing under load</a></li><li><a class="toc-link toc-h2" href="#7-the-documents-that-close-m8">7. The documents that close M8</a></li><li><a class="toc-link toc-h2" href="#common-mistakes">Common mistakes</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul></div>
+          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-security-authentication-authorization-limits">1. Security: authentication, authorization, limits</a></li><li><a class="toc-link toc-h2" href="#2-retention-quotas-and-cleanup">2. Retention, quotas, and cleanup</a></li><li><a class="toc-link toc-h2" href="#3-graceful-degradation">3. Graceful degradation</a></li><li><a class="toc-link toc-h2" href="#4-observability-and-slos">4. Observability and SLOs</a></li><li><a class="toc-link toc-h2" href="#5-deploy-migrations-and-backups">5. Deploy, migrations, and backups</a></li><li><a class="toc-link toc-h2" href="#6-chaos-game-day">6. Chaos game day</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a></li></ul></div>
           <div class="tracker" data-unit="checks">
         <p class="tracker-title">Lesson check</p>
         <p class="tracker-count">0 of 0 checks done</p>
@@ -895,53 +1241,31 @@ input:focus-visible {
       <article class="prose">
 <p class="kicker">MomoSend · Lesson M8</p>
 <h1 id="m8-lesson-production-readiness">M8 lesson: Production readiness</h1>
-<p>By M7 MomoSend runs as several app servers, Postgres, Redis, and a load balancer. M8 makes it something you can leave running on your local machine without surprises: it authenticates devices properly, limits abuse, keeps logs and metrics, survives failures, has backups that actually restore, and has numbers that define "working".</p>
-<p>Read primer sections 7 and 8 alongside this lesson.</p>
-<h2 id="1-security-who-are-you-and-what-may-you-do">1. Security: who are you and what may you do</h2>
-<p>Two questions, two words.</p>
-<p>Authentication answers "who is making this request?" Authorization answers "is this device allowed to do this specific thing?"</p>
-<p>MomoSend's authentication is the device token from M1: a random secret generated on the device and registered with the server. Harden it like this:</p>
-<ul>
-<li>Store only a hash of the token on the server, never the token itself. Hashing with a slow password-style hash is optional for a random 32-byte token; a keyed hash or SHA-256 is fine because the token has high entropy. Compare hashes in constant time if practical.</li>
-<li>Send tokens only over TLS or a private network such as Tailscale. A bearer token over plain HTTP is readable by anyone on the network path. The load balancer should terminate TLS, and the reverse proxy should be the only public entry point.</li>
-<li>Keep tokens out of URLs, logs, error messages, and analytics.</li>
-<li>Rotate a token by issuing a new one and revoking the old hash. A stolen token should be revocable per device.</li>
-</ul>
-<p>Authorization is checked per endpoint, every time:</p>
-<ul>
-<li>Send: the <code>sender</code> must equal the authenticated device id. Reject a body that tries to send as someone else.</li>
-<li>Fetch: only pending messages addressed to the authenticated device.</li>
-<li>Ack and read receipts: the row's recipient must be the authenticated device, or the sender for receipts on their own messages, depending on the endpoint. A device must not be able to ack for someone else.</li>
-<li>Device registration: a device cannot overwrite another device's key or token without proof of possession.</li>
-<li>WebSocket and Redis operations: authenticate the socket and check the device id matches its subscriptions.</li>
-</ul>
-<p>Write tests for the negative cases. Try to fetch Bob's messages with Alice's token, ack Bob's message as Alice, send a message with a forged <code>from</code>, and use a revoked token. All must be rejected with 401 or 403. A happy-path test suite alone will not catch authorization bugs.</p>
-<h3 id="rate-limiting-and-input-limits">Rate limiting and input limits</h3>
-<p>Even a personal server gets scanned by bots and can be overwhelmed by a buggy client. Put limits at both the edge and the app:</p>
-<ul>
-<li>Max request body size, for example 64 KB or 256 KB for a text message, enforced by both the load balancer and Fastify. Oversized bodies cost memory and CPU to parse.</li>
-<li>Per-device request limits: sends per minute, fetches per minute, new device registrations per IP per hour. A token bucket is simple: allow bursts up to a size and refill at a steady rate.</li>
-<li>Per-IP limits at the load balancer or reverse proxy for unauthenticated routes, to blunt floods and credential stuffing.</li>
-<li>Limits on mailbox size, number of undelivered messages per device, and pending WebSocket connections per token.</li>
-</ul>
-<p>Return 429 with a <code>Retry-After</code> header when limiting. The client's backoff logic from M3 should already handle it. Limits are not just anti-abuse; they are how one run-away client cannot take down the service for everyone else.</p>
-<p>At the edge, HAProxy or a reverse proxy can rate limit or reject oversized requests before they reach Node. In the app, enforce limits per device key with Redis counters or an in-memory limiter per instance. Both layers are useful; note in your architecture doc where each limit lives.</p>
-<h3 id="replay-idempotency-and-abuse">Replay, idempotency, and abuse</h3>
-<p>Because every message has a unique id and the server deduplicates, replaying an old request does not create a second message. Still, validate:</p>
-<ul>
-<li>A replayed request from a long time ago with a valid token can at most recreate the same message once. Keep dedupe permanent for message ids, or at least as long as the token is valid.</li>
-<li>Body size limits stop huge payloads.</li>
-<li>Per-device rate limits stop one device from filling another device's mailbox or exhausting disk.</li>
-<li>If you add a block feature later, the server must check it. Until then, do not let an arbitrary client pick a recipient that does not exist; most of the spam surface disappears with a small known user set.</li>
-</ul>
-<h3 id="threat-model">Threat model</h3>
-<p>Write <code>docs/design/002-failure-modes.md</code> with a threat model section. A simple table works:</p>
+<p>M7 gives you several app servers, Postgres, Redis, and a balancer. M8 makes the stack something you can leave running: proper auth, limits, retention, observability, backups that restore, and numbers that define "working".</p>
+<div class="callout key" role="note">
+
+<p class="callout-label">Key idea</p>
+
+<p><strong>Four questions for production.</strong> Who may do what? What do you keep and delete? What still works when a dependency fails? How will you see a problem before a user reports it?</p>
+</div>
+
+<h2 id="1-security-authentication-authorization-limits">1. Security: authentication, authorization, limits</h2>
+<div class="card-grid"><div class="card"><h4 class="card-title">Authentication</h4><p class="card-text">Who is calling? Bearer token; server stores only its hash; tokens only over TLS or a private network</p></div><div class="card"><h4 class="card-title">Authorization</h4><p class="card-text">May this device do this? Send: <code>sender</code> equals caller. Fetch and ack: row recipient equals caller</p></div><div class="card"><h4 class="card-title">Input limits</h4><p class="card-text">Max body size at edge and app; reject oversized or malformed JSON with 400 or 413</p></div><div class="card"><h4 class="card-title">Rate limits</h4><p class="card-text">Per-device sends and fetches, per-IP registrations; return 429 with <code>Retry-After</code></p></div><div class="card"><h4 class="card-title">Secrets</h4><p class="card-text">Database passwords, TLS keys, token secrets live outside git; env var names only in docs</p></div></div>
+
+<ol class="flow"><li><span class="flow-title">TLS terminates</span><span class="flow-desc">Client talks HTTPS or WSS to the reverse proxy</span></li><li><span class="flow-title">Edge limits</span><span class="flow-desc">Oversized bodies and floods are rejected before Node sees them</span></li><li><span class="flow-title">Authenticate</span><span class="flow-desc">Token hash lookup identifies the device</span></li><li><span class="flow-title">Authorize</span><span class="flow-desc">Every handler checks the row or sender belongs to that device</span></li><li><span class="flow-title">Log without secrets</span><span class="flow-desc">Structured event with message id, never token or plaintext body</span></li></ol>
+
+<div class="callout try" role="note">
+
+<p class="callout-label">Try it</p>
+
+<p><strong>Write negative tests.</strong> Fetch Bob's mail with Alice's token → 403. Ack Bob's message as Alice → 403. Send with a forged <code>from</code> → rejected. Use a revoked token → 401. Oversized body → 413. Replay an old send → one row.</p>
+</div>
+
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Asset</th>
 <th>Adversary</th>
-<th>What they can try</th>
 <th>Mitigation</th>
 <th>Residual risk</th>
 </tr>
@@ -949,62 +1273,42 @@ input:focus-visible {
 <tbody>
 <tr>
 <td>Message content</td>
-<td>Server operator, database thief, network eavesdropper</td>
-<td>Read rows, capture traffic</td>
+<td>Server operator, DB thief, network eavesdropper</td>
 <td>E2EE from M4, TLS in transit</td>
-<td>Compromised endpoint; metadata still visible</td>
+<td>Compromised endpoint; metadata visible</td>
 </tr>
 <tr>
 <td>Device private key</td>
-<td>Malware, XSS in the browser</td>
-<td>Steal from storage, read from logs</td>
-<td>No logging, careful local storage, CSP in a real app</td>
-<td>Browser storage is readable by scripts on the same origin</td>
+<td>Malware, XSS</td>
+<td>Never log keys; careful browser storage</td>
+<td>Scripts on same origin can read web storage</td>
 </tr>
 <tr>
 <td>Auth token</td>
-<td>Network attacker, token thief</td>
-<td>Reuse token to send or fetch</td>
+<td>Network thief, stolen token</td>
 <td>TLS, hashed storage, revocation, rate limits</td>
-<td>Stolen device with unlocked app</td>
+<td>Unlocked stolen device</td>
 </tr>
 <tr>
-<td>Message availability</td>
-<td>Anyone with access to the server, disk failure</td>
-<td>Delete or corrupt the only copy</td>
-<td>Backups, restore drills, WAL</td>
-<td>Backups themselves can be stolen, so protect them</td>
+<td>Availability</td>
+<td>Scraper, buggy client, DDoS</td>
+<td>Edge + app rate limits, body and socket caps</td>
+<td>Single LB; home power and network</td>
 </tr>
 <tr>
 <td>Metadata</td>
-<td>Server observer, relay operator</td>
-<td>Build the social graph, see when people talk</td>
-<td>Minimize logs, document retention, padding later</td>
-<td>Hard to hide from your own server without major redesign</td>
-</tr>
-<tr>
-<td>Service availability</td>
-<td>Scraper, buggy client, DDoS</td>
-<td>Flood endpoints or open many sockets</td>
-<td>Edge and app rate limits, body limits, connection caps</td>
-<td>Single balancer; local power and network</td>
+<td>Server observer</td>
+<td>Minimize logs, document retention</td>
+<td>Hard to hide from your own server</td>
 </tr>
 </tbody>
 </table></div>
-<p>The value of the table is honesty about what E2EE does not cover. "Encrypted" is not "anonymous" or "unblockable".</p>
-<h2 id="2-retention-quotas-and-deleting-data">2. Retention, quotas, and deleting data</h2>
-<p>Storage grows every day a message exists. Decide what you keep and for how long.</p>
-<p>For each kind of row, write a policy:</p>
-<ul>
-<li>Undelivered messages: keep up to a maximum number per recipient and delete after a time to live, for example seven days. After that the sender's client shows the message as failed or expired. Choose the number; the point is that it is finite and enforced by a job.</li>
-<li>Delivered messages in the mailbox: you may delete the row once the recipient acked, because the recipient's local inbox is now responsible for display. Keep enough metadata for receipts if needed, or let the client keep receipts. If you delete on ack, Bob losing his device loses the message; that is a supported product tradeoff worth writing down.</li>
-<li>Devices and tokens: delete a device after a long inactivity period, or provide a revoke endpoint. Removed devices cannot fetch pending mail.</li>
-<li>Logs and metrics: set a retention window for logs, for example seven or thirty days. Do not keep message contents in logs ever.</li>
-<li>Redis: presence keys expire, notification channels must unsubscribe and clean up. Nothing important lives only in Redis.</li>
-</ul>
-<p>Quotas back up the policy: a mailbox cap, a max message size, and an age limit. The cleanup worker or scheduled job from M7 enforces them. Test that a message past the time to live is actually not delivered and the sender sees the appropriate state. Deleting rows with indexes in small batches avoids locks and long transactions.</p>
+<h2 id="2-retention-quotas-and-cleanup">2. Retention, quotas, and cleanup</h2>
+<div class="card-grid"><div class="card"><h4 class="card-title">Undelivered mail</h4><p class="card-text">Cap per device and expire after a TTL, e.g. 7 days; sender shows queued or expired honestly</p></div><div class="card"><h4 class="card-title">Delivered rows</h4><p class="card-text">May be deleted after ack, because the recipient's inbox now holds the message; say so in the doc</p></div><div class="card"><h4 class="card-title">Devices and tokens</h4><p class="card-text">Revoke on request; remove after long inactivity</p></div><div class="card"><h4 class="card-title">Logs and metrics</h4><p class="card-text">Fixed retention window, e.g. 7 or 30 days; never log message content</p></div><div class="card"><h4 class="card-title">Redis</h4><p class="card-text">Everything expires or is rebuilt; nothing important lives only in Redis</p></div></div>
+
+<ol class="flow"><li><span class="flow-title">Scheduled worker wakes</span><span class="flow-desc">Every few minutes, or from a queue job</span></li><li><span class="flow-title">Delete in small batches</span><span class="flow-desc">Bounded <code>DELETE</code> with <code>LIMIT</code> avoids long locks</span></li><li><span class="flow-title">Repeat until done</span><span class="flow-desc">Running twice deletes nothing extra: idempotent</span></li><li><span class="flow-title">Test the policy</span><span class="flow-desc">An expired message is not delivered; the sender sees the documented state</span></li></ol>
+
 <h2 id="3-graceful-degradation">3. Graceful degradation</h2>
-<p>Write down what still works when each dependency fails. For MomoSend at rung 4, a sensible target:</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1016,182 +1320,195 @@ input:focus-visible {
 <tbody>
 <tr>
 <td>Redis down</td>
-<td>Sends stored in Postgres, acks, offline fetch on reconnect and periodic poll, direct P2P</td>
+<td>Sends stored, acks, offline fetch, periodic poll, direct P2P</td>
 <td>Instant push, presence, typing</td>
 </tr>
 <tr>
 <td>Direct P2P blocked</td>
-<td>Everything via server mailbox</td>
+<td>Everything through the server mailbox</td>
 <td>Server bandwidth and latency savings</td>
 </tr>
 <tr>
 <td>One app instance down</td>
-<td>LB routes to survivors; clients reconnect with jitter; messages retried</td>
+<td>Survivors serve; clients reconnect with jitter; outbox retries</td>
 <td>Sockets on dead instance drop briefly</td>
 </tr>
 <tr>
 <td>Load balancer down</td>
-<td>Nothing reachable from clients; existing direct channels may continue</td>
-<td>All server-based features until restored</td>
+<td>Existing direct channels may continue</td>
+<td>All server features until restored</td>
 </tr>
 <tr>
-<td>Postgres primary down or read-only</td>
-<td>Possibly direct P2P between already-connected peers</td>
-<td>Sends, fetches, acks; clients show queued and retry with backoff</td>
+<td>Postgres primary down</td>
+<td>Maybe direct P2P between connected peers</td>
+<td>Sends, fetches, acks; clients queue and retry</td>
 </tr>
 <tr>
-<td>Server down entirely</td>
-<td>Existing direct channels between connected peers</td>
+<td>Server down</td>
+<td>Existing direct channels keep working</td>
 <td>New connections, offline delivery, receipts</td>
 </tr>
 </tbody>
 </table></div>
-<p>The design rule from M6 applies again: optional features fail soft. A Redis error should be logged and swallowed in the push path, not turned into a 500 that blocks a send. A typing indicator failure should not break the input box.</p>
-<p>For each degraded mode, the UI should tell the truth. "Offline, message queued" is better than a spinner that never ends.</p>
-<h2 id="4-observability-logs-metrics-traces">4. Observability: logs, metrics, traces</h2>
-<p>You cannot run what you cannot see. Three signals, each with a job.</p>
-<h3 id="logs">Logs</h3>
-<p>Structured logs are JSON lines with fields you can filter. At minimum every log line should include a timestamp, level, message, instance id, and any request or message id relevant to the event.</p>
-<pre><code>{&quot;time&quot;:&quot;2026-12-21T10:15:02.113Z&quot;,&quot;level&quot;:&quot;info&quot;,&quot;msg&quot;:&quot;message_stored&quot;,&quot;instance&quot;:&quot;app-2&quot;,&quot;request_id&quot;:&quot;req-7f3a&quot;,&quot;message_id&quot;:&quot;01JFA8...&quot;,&quot;sender&quot;:&quot;alice&quot;,&quot;recipient&quot;:&quot;bob&quot;,&quot;server_seq&quot;:4210,&quot;ms&quot;:4}</code></pre>
-<p>Useful things to log: request start and finish with status and duration, message stored with sequence and latency, ack recorded, WebSocket connect and disconnect, fallback triggers, retries, Redis reconnects, auth failures. Never log tokens, private keys, plaintext bodies, or full request authorization headers. After M4 the server does not even have plaintext, so this gets easier; before M4, be deliberate.</p>
-<p>A correlation id ties one user action together: the send request id, the message id, and downstream publish or ack logs all reference it. When someone asks "where did message X go?", one filter should show the story.</p>
-<p>Set log levels: error for things that need attention, warn for degraded behavior, info for normal lifecycle events, debug for development. Keep verbose debug off in normal running.</p>
-<h3 id="metrics">Metrics</h3>
-<p>Metrics are numbers over time. Three basic types:</p>
-<ul>
-<li>Counter: only increases, such as <code>messages_stored_total</code> or <code>http_requests_total{status="500"}</code>.</li>
-<li>Gauge: goes up and down, such as <code>websocket_connections</code> or <code>undelivered_messages</code>.</li>
-<li>Histogram: records distribution, such as request duration or delivery latency, from which you compute p50, p95, p99.</li>
-</ul>
-<p>The metrics that matter for MomoSend:</p>
-<ul>
-<li>Request rate, error rate, and latency percentiles per endpoint (<code>/messages</code>, <code>/messages/:id/ack</code>, fetch, health).</li>
-<li>WebSocket connections per instance, connect and disconnect rates, and heartbeat timeouts.</li>
-<li>Store latency: time from receiving a send to committing it in Postgres.</li>
-<li>Delivery latency: time from send to recipient ack when the recipient is online.</li>
-<li>Outbox age and size on clients, or at least a debug signal you can inspect manually.</li>
-<li>Postgres: active connections, pool wait time, slow queries, replication lag if replicas exist.</li>
-<li>Redis: memory, connected clients, pub/sub subscribers, errors, operation latency.</li>
-<li>Queue depth and failure rate for background workers.</li>
-<li>Process: CPU, memory, event loop lag, open file descriptors.</li>
-</ul>
-<p>Do not build a giant dashboard on day one. Pick six panels: request rate, error rate, p95 and p99 latency, WebSocket connections, Postgres writes and connections, and queue or outbox age. Prometheus is the common format and works well with a small Node exporter or a metrics endpoint on each instance at <code>/metrics</code>; the load balancer scrapes each instance directly, not through the public LB. A simple JSON or text summary page is also fine for learning as long as the numbers are real.</p>
-<h3 id="traces">Traces</h3>
-<p>A trace follows one request across services. In MomoSend a trace for a send might span the load balancer, Fastify handler, Postgres insert, Redis publish, and the receiving app's WebSocket push. OpenTelemetry is the standard, but for this project you do not need a full tracing stack. Correlation ids in logs plus latency histograms per stage cover most of the learning. Add tracing when you have several services and the question "where did the time go?" cannot be answered by logs.</p>
-<h3 id="slis-slos-and-error-budgets">SLIs, SLOs, and error budgets</h3>
-<p>A service level indicator is a measurement of user experience. A service level objective is a target for that measurement over a window. An error budget is how much you can miss the objective.</p>
-<p>Define two or three SLOs for MomoSend:</p>
-<ul>
-<li>Store latency: p95 of successful authenticated sends is under 200 milliseconds, measured over 5-minute windows, during the target load. Or as an SLI: 99.9 percent of valid send requests succeed within 200 milliseconds over 30 days.</li>
-<li>Online delivery: when both devices are connected, 99 percent of messages are acked by the recipient within 5 seconds of the send.</li>
-<li>Availability: 99.9 percent of requests return a non-5xx response over 30 days.</li>
-</ul>
-<p>Do the error budget math. 0.1 percent of 30 days is about 43 minutes of complete failure, or a larger equivalent amount of partial failure. That is your tolerance for deploys, experiments, and incidents. When the budget is spent, reliability work comes before new features.</p>
-<p>Alert on symptoms users feel: error rate above a threshold for several minutes, p99 latency sustained high, message delivery latency high, queue depth growing, disk almost full. Do not page on every single 500. A single failed request is noise; a sustained burn rate is a signal.</p>
-<h2 id="5-deployment-migrations-and-backups">5. Deployment, migrations, and backups</h2>
-<h3 id="running-it">Running it</h3>
-<p>Container images should be built once and run everywhere. Docker Compose runs Postgres, Redis, app instances (the same image with different ports or no host ports at all), and HAProxy. Only the load balancer exposes a port to the host.</p>
-<p>For a local machine that should stay up, run the stack with restart policies or as a systemd unit that starts Docker Compose on boot. A reverse proxy such as Caddy can obtain TLS certificates for a domain, or you can expose the service only over Tailscale and let that private network handle transport security. Write down which you chose and why. Remember the tradeoff: a public domain needs TLS, rate limits, and patching; a private overlay needs every device to join the tailnet.</p>
-<p>Secrets such as database passwords and TLS keys live in environment files ignored by git or a secrets file outside the repository. Do not bake them into images. Do not write them into Manager or logs; env var names only.</p>
-<h3 id="rolling-deploys-and-expand-contract-migrations">Rolling deploys and expand-contract migrations</h3>
-<p>A rolling deploy stops instances one at a time and replaces them. Two versions of the code run simultaneously during the rollout, so changes must be compatible both ways. Schema changes are the hard part.</p>
-<p>Expand-contract, also called parallel change, makes a schema change in compatible steps:</p>
-<p>Suppose you rename <code>body</code> to <code>content</code>. A plain rename breaks the old code still running on other instances.</p>
-<ol type="1">
-<li>Expand: add the new column <code>content</code> while keeping <code>body</code>. Deploy code that writes both and reads the old one.</li>
-<li>Backfill: copy existing data from <code>body</code> to <code>content</code> in batches.</li>
-<li>Switch: deploy code that reads from <code>content</code> and still writes both, or writes only the new column once all readers use it.</li>
-<li>Contract: stop writing <code>body</code>, wait until no instance or client references it, then drop the old column in a later deploy.</li>
-</ol>
-<p>Every step is safe with mixed old and new instances, and every step has a rollback plan. The same pattern works for adding a table, changing a type, or splitting a column. Slower than one big migration, and far less likely to cause an outage.</p>
-<h3 id="backups-and-restore-drills">Backups and restore drills</h3>
-<p>A backup nobody restored is a hope. For Postgres, run a scheduled <code>pg_dump</code> or continuous WAL archiving with a tool such as pgBackRest. Keep backups outside the database's disk, and protect them because they contain every stored message and device record.</p>
-<p>Then do a restore drill on a scratch database:</p>
-<ol type="1">
-<li>Take a backup at a known point.</li>
-<li>Restore it into a new database or container.</li>
-<li>Start an app instance against the restored database and verify a known device can fetch its pending messages.</li>
-<li>Measure how long the restore took and write the number down.</li>
-</ol>
-<p>For MomoSend, note what backups do not cover: E2EE private keys live on client devices. A database restore recovers ciphertext and routing data, not a lost device's key. Decide and document the client-side key backup story, even if the answer for v1 is "not supported".</p>
-<h2 id="6-chaos-testing-under-load">6. Chaos testing under load</h2>
-<p>M8 ends with a game day. Run the k6 workload from M6 and break one thing at a time while watching metrics, logs, and the UI. The point is to discover what breaks before a user does.</p>
+<p>Optional features fail soft. A Redis error in the push path is logged and ignored; it never turns a stored message into a 500. The UI tells the truth: "offline, message queued" beats an endless spinner.</p>
+<h2 id="4-observability-and-slos">4. Observability and SLOs</h2>
+<figure class="diagram" style="--dg-min:720px"><div class="diagram-scroll"><svg role="img" aria-label="Three pillars: logs answer what happened to message X, metrics answer is it getting worse, traces answer where the time went" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 274">
+  <rect x="18" y="18" width="248" height="190" rx="14" class="dg-plain"/>
+  <rect x="306" y="18" width="248" height="190" rx="14" class="dg-plain"/>
+  <rect x="594" y="18" width="248" height="190" rx="14" class="dg-plain"/>
+
+  <text x="36" y="50" class="dg-title">Logs</text>
+  <rect x="214" y="34" width="38" height="30" rx="7" class="dg-box"/>
+
+  <line x1="222" y1="43" x2="244" y2="43" class="dg-line"/>
+  <line x1="222" y1="50" x2="240" y2="50" class="dg-line"/>
+  <line x1="222" y1="57" x2="236" y2="57" class="dg-line"/>
+
+  <text x="36" y="76" class="dg-small dg-accent-text">What happened to message X?</text>
+  <text x="36" y="108" class="dg-small">• one JSON event per action</text>
+  <text x="36" y="132" class="dg-small">• message_id + request_id</text>
+  <text x="36" y="156" class="dg-small">• never log bodies, tokens, keys</text>
+
+  <text x="324" y="50" class="dg-title">Metrics</text>
+  <rect x="504" y="52" width="8" height="14" rx="2" class="dg-box-accent"/>
+  <rect x="516" y="44" width="8" height="22" rx="2" class="dg-box-accent"/>
+  <rect x="528" y="36" width="8" height="30" rx="2" class="dg-box-accent"/>
+  <rect x="540" y="48" width="8" height="18" rx="2" class="dg-box-accent"/>
+
+  <text x="324" y="76" class="dg-small dg-accent-text">Is it getting worse right now?</text>
+  <text x="324" y="108" class="dg-small">• counters, gauges, histograms</text>
+  <text x="324" y="132" class="dg-small">• error rate · p95 / p99 latency</text>
+  <text x="324" y="156" class="dg-small">• connections · queue depth</text>
+
+  <text x="612" y="50" class="dg-title">Traces</text>
+  <rect x="792" y="36" width="34" height="7" rx="3" class="dg-box-accent"/>
+  <rect x="800" y="48" width="26" height="7" rx="3" class="dg-box-try"/>
+  <rect x="794" y="60" width="22" height="7" rx="3" class="dg-box"/>
+
+  <text x="612" y="76" class="dg-small dg-accent-text">Where did the time go?</text>
+  <text x="612" y="108" class="dg-small">• one request across services</text>
+  <text x="612" y="132" class="dg-small">• optional at first</text>
+  <text x="612" y="156" class="dg-small">• correlation ids cover the basics</text>
+
+  <rect x="18" y="224" width="824" height="36" rx="10" class="dg-box-accent"/>
+  <text x="430" y="247" text-anchor="middle" class="dg-small">Alert on what users feel: error rate, p99 latency, delivery delay. Not on every single 500.</text>
+</svg></div><figcaption>Three pillars: logs answer what happened to message X, metrics answer is it getting worse, traces answer where the time went</figcaption></figure>
+<div class="card-grid"><div class="card"><h4 class="card-title">Structured logs</h4><p class="card-text">JSON lines with timestamp, level, instance, request_id, message_id; no secrets or plaintext</p></div><div class="card"><h4 class="card-title">Metrics</h4><p class="card-text">Counters, gauges, histograms: request rate, error rate, p95/p99 latency, sockets, DB pool, queue depth</p></div><div class="card"><h4 class="card-title">Traces</h4><p class="card-text">One request across services; optional at first, correlation ids cover most debugging</p></div><div class="card"><h4 class="card-title">SLI</h4><p class="card-text">A measurement users feel, e.g. percent of sends stored within 200 ms</p></div><div class="card"><h4 class="card-title">SLO</h4><p class="card-text">Target over a window, e.g. 99.9 percent over 30 days</p></div><div class="card"><h4 class="card-title">Error budget</h4><p class="card-text">Allowed miss: 0.1 percent of 30 days ≈ 43 minutes of full outage equivalent</p></div></div>
+
+<div class="card-grid"><div class="card"><h4 class="card-title">SLO · store</h4><p class="card-text">p95 authenticated send stored in under 200 ms during target load</p></div><div class="card"><h4 class="card-title">SLO · online delivery</h4><p class="card-text">99 percent of messages acked within 5 seconds when the recipient is online</p></div><div class="card"><h4 class="card-title">SLO · availability</h4><p class="card-text">99.9 percent of requests return non-5xx responses over 30 days</p></div><div class="card"><h4 class="card-title">Alert on symptoms</h4><p class="card-text">Error rate, sustained p99, delivery delay, queue depth, disk full; not every single 500</p></div></div>
+
+<h2 id="5-deploy-migrations-and-backups">5. Deploy, migrations, and backups</h2>
+<figure class="diagram" style="--dg-min:720px"><div class="diagram-scroll"><svg role="img" aria-label="Expand-contract: add content, backfill rows, switch reads while writing both, then drop body in a later deploy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 256">
+  <defs>
+    <marker id="dg-m8-expand-contract-2-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow"/>
+    </marker>
+  </defs>
+
+  <rect x="14" y="14" width="194" height="204" rx="14" class="dg-plain"/>
+  <text x="30" y="44" class="dg-title">1 · Expand</text>
+  <text x="30" y="64" class="dg-small">add content, keep body</text>
+  <rect x="26" y="86" width="76" height="76" rx="10" class="dg-box"/>
+  <text x="64" y="120" text-anchor="middle" class="dg-mono">body</text>
+  <text x="64" y="140" text-anchor="middle" class="dg-small">still read</text>
+  <rect x="110" y="86" width="86" height="76" rx="10" class="dg-box-accent"/>
+  <text x="153" y="120" text-anchor="middle" class="dg-mono">content</text>
+  <text x="153" y="140" text-anchor="middle" class="dg-small">added</text>
+  <text x="111" y="190" text-anchor="middle" class="dg-small">old + new code both work</text>
+
+  <line x1="211" y1="112" x2="222" y2="112" class="dg-line" marker-end="url(#dg-m8-expand-contract-2-arrow)"/>
+
+  <rect x="226" y="14" width="194" height="204" rx="14" class="dg-plain"/>
+  <text x="242" y="44" class="dg-title">2 · Backfill</text>
+  <text x="242" y="64" class="dg-small">copy rows in batches</text>
+  <rect x="238" y="86" width="76" height="76" rx="10" class="dg-box"/>
+  <text x="276" y="120" text-anchor="middle" class="dg-mono">body</text>
+  <text x="276" y="140" text-anchor="middle" class="dg-small">kept</text>
+  <rect x="322" y="86" width="86" height="76" rx="10" class="dg-box-accent"/>
+  <text x="365" y="120" text-anchor="middle" class="dg-mono">content</text>
+  <text x="365" y="140" text-anchor="middle" class="dg-small">filled</text>
+  <text x="323" y="190" text-anchor="middle" class="dg-small">small batches, no long lock</text>
+
+  <line x1="423" y1="112" x2="434" y2="112" class="dg-line" marker-end="url(#dg-m8-expand-contract-2-arrow)"/>
+
+  <rect x="438" y="14" width="194" height="204" rx="14" class="dg-plain"/>
+  <text x="454" y="44" class="dg-title">3 · Switch</text>
+  <text x="454" y="64" class="dg-small">read new, write both</text>
+  <rect x="450" y="86" width="76" height="76" rx="10" class="dg-box"/>
+  <text x="488" y="120" text-anchor="middle" class="dg-mono">body</text>
+  <text x="488" y="140" text-anchor="middle" class="dg-small">still written</text>
+  <rect x="534" y="86" width="86" height="76" rx="10" class="dg-box-accent"/>
+  <text x="577" y="120" text-anchor="middle" class="dg-mono">content</text>
+  <text x="577" y="140" text-anchor="middle" class="dg-small">now read</text>
+  <text x="535" y="190" text-anchor="middle" class="dg-small">deploy, then drop old reads</text>
+
+  <line x1="635" y1="112" x2="646" y2="112" class="dg-line" marker-end="url(#dg-m8-expand-contract-2-arrow)"/>
+
+  <rect x="650" y="14" width="196" height="204" rx="14" class="dg-plain"/>
+  <text x="666" y="44" class="dg-title">4 · Contract</text>
+  <text x="666" y="64" class="dg-small">stop writing body</text>
+  <rect x="662" y="86" width="172" height="76" rx="10" class="dg-box-accent"/>
+  <text x="748" y="120" text-anchor="middle" class="dg-mono">content</text>
+  <text x="748" y="140" text-anchor="middle" class="dg-small">only column left</text>
+  <text x="748" y="190" text-anchor="middle" class="dg-small">drop body in a later deploy</text>
+
+  <text x="430" y="242" text-anchor="middle" class="dg-small">Old and new app instances run side by side during the rollout. Every step is compatible and has a rollback.</text>
+</svg></div><figcaption>Expand-contract: add content, backfill rows, switch reads while writing both, then drop body in a later deploy</figcaption></figure>
+<div class="card-grid"><div class="card"><h4 class="card-title">Containers</h4><p class="card-text">One image for every app instance; Docker Compose runs Postgres, Redis, apps, HAProxy; only the LB exposes a port</p></div><div class="card"><h4 class="card-title">Reverse proxy</h4><p class="card-text">Caddy for automatic TLS, or Tailscale-only access; document which protects the wire</p></div><div class="card"><h4 class="card-title">Rolling deploy</h4><p class="card-text">Replace instances one at a time; old and new code coexist</p></div><div class="card"><h4 class="card-title">Expand-contract</h4><p class="card-text">Add new column, write both, backfill, switch reads, drop old column in a later deploy</p></div><div class="card"><h4 class="card-title">Backups</h4><p class="card-text">Scheduled <code>pg_dump</code> or WAL archiving, stored off the database disk</p></div><div class="card"><h4 class="card-title">Restore drill</h4><p class="card-text">Restore to scratch DB → start an app against it → fetch a known pending message → record duration</p></div><div class="card"><h4 class="card-title">What backups miss</h4><p class="card-text">E2EE private keys live on devices; a DB restore does not recover a lost device key</p></div></div>
+
+<h2 id="6-chaos-game-day">6. Chaos game day</h2>
+<p>Run the k6 workload from M6 and break one thing at a time. Watch metrics, logs, and the UI.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Experiment</th>
-<th>Expected healthy behavior</th>
-<th>What to record</th>
+<th>Healthy behavior</th>
+<th>Record</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Kill one app instance under load</td>
-<td>Clients reconnect with jitter to survivors, unacked messages retry and arrive once</td>
-<td>Reconnect time, error rate, any message lost or duplicated</td>
+<td>Clients reconnect elsewhere with jitter; zero lost messages</td>
+<td>Reconnect time, error rate, duplicates</td>
 </tr>
 <tr>
 <td>Restart Redis under load</td>
-<td>Push pauses; sends and acks keep working; catch-up delivers pending</td>
-<td>How fast realtime recovers; presence ghosts; any 500s</td>
+<td>Push pauses; sends and acks keep working; catch-up delivers</td>
+<td>Recovery time, presence ghosts, any 500s</td>
 </tr>
 <tr>
-<td>Pause Postgres, or make it read-only</td>
-<td>Sends fail cleanly with 5xx; clients queue and retry with backoff; no data corruption</td>
-<td>Error messages, outbox growth, recovery after resume</td>
+<td>Pause Postgres or make it read-only</td>
+<td>Sends fail cleanly with 5xx; clients queue and retry; no corruption</td>
+<td>Error body, outbox growth, recovery</td>
 </tr>
 <tr>
-<td>Send oversized messages and malformed JSON</td>
-<td>Rejected with 400 or 413, no crash, no memory spike</td>
-<td>Status codes, instance memory</td>
+<td>Oversized, malformed, replayed requests</td>
+<td>Rejected with 400/413 or deduped; no crash</td>
+<td>Status codes, memory, row count</td>
 </tr>
 <tr>
-<td>Replay an old send request</td>
-<td>Idempotent: one row, same sequence returned</td>
-<td>Database row count</td>
-</tr>
-<tr>
-<td>Fill a mailbox past its cap or TTL</td>
-<td>Cleanup worker prunes; sender sees honest state</td>
-<td>Retention behaves as documented</td>
-</tr>
-<tr>
-<td>Open a second load spike, exceed rate limits</td>
-<td>Excess requests get 429 with Retry-After; service remains up for others</td>
-<td>Fairness across devices</td>
-</tr>
-<tr>
-<td>Kill the load balancer briefly</td>
-<td>Expect total outage at this tier; clients reconnect when it returns</td>
-<td>Time to recover, sockets, client state</td>
+<td>Drop the LB briefly</td>
+<td>Expected total outage at this tier; clients recover</td>
+<td>Time to restore, socket recovery</td>
 </tr>
 </tbody>
 </table></div>
-<p>Rules for safe chaos testing: run locally or in a staging environment, never against data you cannot lose; break one thing at a time; watch the clock; write down user impact, time to detect, time to recover, and the change you will make. A game day that finds one real bug and produces one fix is a success.</p>
-<h2 id="7-the-documents-that-close-m8">7. The documents that close M8</h2>
-<p><code>docs/design/002-failure-modes.md</code> should hold:</p>
-<ul>
-<li>A failure mode table covering app instance, Redis, Postgres primary, load balancer, disk full, direct channel failure, and client offline. For each: user impact, detection signal, automatic recovery, manual recovery.</li>
-<li>The threat model table from section 1.</li>
-<li>A retention policy table: data type, retention rule, who deletes it, how it is tested.</li>
-<li>Your SLOs with the measurement method and the window.</li>
-<li>Backup schedule, backup location, restore drill date and duration.</li>
-</ul>
-<p>When a new failure surprises you, add a row and a test. The document is a living checklist, not a graduation certificate.</p>
-<h2 id="common-mistakes">Common mistakes</h2>
-<ul>
-<li>Storing tokens in plaintext or letting tokens appear in logs and URLs.</li>
-<li>Checking authentication but forgetting object-level authorization, so any device can ack or fetch another device's messages.</li>
-<li>Relying only on client-side rate limiting.</li>
-<li>Letting Redis or metrics failures turn into user-facing errors.</li>
-<li>Logging message bodies or tokens while debugging and forgetting to remove it.</li>
-<li>Averages instead of percentiles, and dashboards nobody looks at.</li>
-<li>Making schema changes that break old instances during a rolling deploy.</li>
-<li>Backups that exist but have never been restored.</li>
-<li>Promising 99.99 percent availability on a single laptop with one load balancer. Pick an honest SLO you can meet, and state the SPOFs.</li>
-</ul>
+<div class="callout lab" role="note">
+
+<p class="callout-label">Design lab</p>
+
+<p><strong>Close M8 with documents.</strong> In <code>docs/design/002-failure-modes.md</code>, write the failure table, threat model, retention policy, two or three SLOs with measurement method, and backup schedule with the restore drill date and duration. Add a row and a test whenever a surprise appears.</p>
+</div>
+
+<div class="callout warn" role="note">
+
+<p class="callout-label">Watch out</p>
+
+<p><strong>Common mistakes.</strong> Tokens in plaintext or logs. Authentication without object-level authorization. Client-side rate limits only. Redis failure crashing sends. Logging bodies while debugging and forgetting to remove it. Averages instead of percentiles. Schema changes that break old instances. Backups never restored. Promising 99.99 percent on one laptop with one LB.</p>
+</div>
+
 <h2 id="check-yourself">Check yourself</h2>
-<p>Tick each item when you can explain it without notes.</p>
 <ul class="task-list">
 <li class="task"><label><input type="checkbox" data-task="5491b67a29" /><span class="task-text">I can explain the difference between authentication and authorization and give one endpoint check for each in MomoSend.</span></label></li>
 <li class="task"><label><input type="checkbox" data-task="f40301cb06" /><span class="task-text">I can describe what happens to sends, acks, presence, and realtime push when Redis is down.</span></label></li>
@@ -1201,17 +1518,20 @@ input:focus-visible {
 <li class="task"><label><input type="checkbox" data-task="66ec90a584" /><span class="task-text">I can list what my retention policy deletes, when, and what a restore drill proves.</span></label></li>
 <li class="task"><label><input type="checkbox" data-task="068e53768d" /><span class="task-text">I can describe three chaos experiments and the healthy behavior they should show.</span></label></li>
 </ul>
-<h3 id="answer-guide">Answer guide</h3>
+<div class="callout answer" role="note">
+
+<p class="callout-label">Answer guide</p>
+
 <ol type="1">
-<li>Authentication proves identity: token hash lookup for the device. Authorization decides permission: the send endpoint forces <code>sender</code> to the authenticated device, and ack and fetch require the row's recipient to match the caller. Negative tests prove both.</li>
-<li>Sends still commit to Postgres and return acks. Fetch on reconnect and the periodic poll still deliver messages. Presence becomes stale and typing disappears. Realtime push pauses until Redis returns and instances re-subscribe and catch up. The failure must not produce 500s in the send path.</li>
-<li>Logs are structured events for investigating specific incidents and tracing one message id. Metrics are numeric series for dashboards, percentiles, and alerting. Traces follow one request across services to find where latency went.</li>
-<li>An SLI is the measurement, such as the percentage of sends stored within 200 ms. An SLO is the target over a window, such as 99.9 percent over 30 days. The error budget is the allowed miss, about 43 minutes of full outage equivalent on a 30-day window.</li>
-<li>Add the new column while keeping the old. Deploy code that writes both and reads the old. Backfill existing rows in batches. Deploy code that reads the new column. Stop writing the old column, then drop it in a later deploy. Old and new instances work at every step.</li>
-<li>Undelivered messages expire after the TTL and beyond a per-device cap. Delivered rows may be removed after ack, with the tradeoff documented. Logs expire after a short window. A restore drill proves the backup can rebuild a working database and shows the restore time, which is the real recovery time objective.</li>
-<li>Kill an app instance: clients reconnect elsewhere, messages retry, none lost. Restart Redis: sends keep working, realtime push pauses and recovers. Pause Postgres: sends fail with clean 5xx, clients queue and retry, no corruption. Oversized payload and replay should be rejected or ignored safely.</li>
+<li>Authentication proves identity: token hash lookup. Authorization decides permission: send forces <code>sender</code> to the caller, fetch and ack require the row recipient to match. Negative tests prove both.</li>
+<li>Sends still commit to Postgres and return acks. Reconnect fetch and periodic poll still deliver. Presence goes stale and typing stops. Push pauses until Redis returns and instances re-subscribe and catch up. No 500s in the send path.</li>
+<li>Logs investigate a specific event with a message or request id. Metrics show trends, percentiles, and alerts. Traces follow one request across services to locate latency.</li>
+<li>SLI: percent of sends stored within 200 ms. SLO: 99.9 percent over 30 days. Error budget: about 43 minutes of full-outage equivalent allowed in that window.</li>
+<li>Add <code>content</code> while keeping <code>body</code>. Deploy code writing both, reading old. Backfill in batches. Deploy code reading new. Stop writing old, then drop it in a later deploy. Both versions work at every step.</li>
+<li>Undelivered messages expire after TTL and beyond a per-device cap. Delivered rows may be removed after ack with the tradeoff documented. Logs expire after a short window. A restore drill proves the backup produces a working database and measures restore time.</li>
+<li>Kill an app instance: clients reconnect and retry, no loss. Restart Redis: sends still work, push recovers. Pause Postgres: clean 5xx, clients queue, no corruption. Oversized or replayed requests are rejected or deduped safely.</li>
 </ol>
-<p>When these feel solid, return to the course and start the M8 build tasks.</p>
+</div>
 
       </article>
 

@@ -25,6 +25,12 @@
   --accent-soft: #e2f1ee;
   --code-bg: #f3f0e8;
   --code-border: #e2dccd;
+  --warn: #a8550a;
+  --warn-bg: #fdf2e1;
+  --try: #3556c9;
+  --try-bg: #ecf0fe;
+  --answer: #6b46a3;
+  --answer-bg: #f3eefb;
   --topbar-bg: rgba(251, 250, 247, 0.86);
   --shadow: 0 1px 2px rgba(24, 30, 36, 0.04), 0 10px 28px rgba(24, 30, 36, 0.06);
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
@@ -47,6 +53,12 @@
   --accent-soft: #13312c;
   --code-bg: #1a2125;
   --code-border: #2a3238;
+  --warn: #f0b35e;
+  --warn-bg: #2a2014;
+  --try: #93aaff;
+  --try-bg: #17213a;
+  --answer: #c4a7f0;
+  --answer-bg: #241b33;
   --topbar-bg: rgba(16, 20, 22, 0.86);
   --shadow: none;
 }
@@ -631,6 +643,340 @@ input:focus-visible {
   opacity: 0.82;
 }
 
+/* Visual blocks: callouts, flows, cards, diagrams */
+
+.prose .callout {
+  margin: 1.6rem 0;
+  padding: 0.95rem 1.1rem 0.95rem 1.05rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 0.97em;
+}
+
+.prose .callout > :first-child {
+  margin-top: 0;
+}
+
+.prose .callout > :last-child {
+  margin-bottom: 0;
+}
+
+.prose .callout-label {
+  margin: 0 0 0.4rem;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.callout.key {
+  background: var(--accent-soft);
+  border-color: transparent;
+  border-left-color: var(--accent);
+}
+
+.callout.warn {
+  background: var(--warn-bg);
+  border-color: transparent;
+  border-left-color: var(--warn);
+}
+
+.prose .callout.warn .callout-label {
+  color: var(--warn);
+}
+
+.callout.try {
+  background: var(--try-bg);
+  border-color: transparent;
+  border-left-color: var(--try);
+}
+
+.prose .callout.try .callout-label {
+  color: var(--try);
+}
+
+.callout.answer {
+  background: var(--answer-bg);
+  border-color: transparent;
+  border-left-color: var(--answer);
+}
+
+.prose .callout.answer .callout-label {
+  color: var(--answer);
+}
+
+.callout.lab {
+  background: var(--surface-2);
+  border-left-color: var(--border-strong);
+}
+
+.prose .callout.lab .callout-label {
+  color: var(--muted);
+}
+
+.prose .callout p,
+.prose .callout ul,
+.prose .callout ol {
+  margin-bottom: 0.55em;
+}
+
+.prose .callout ul,
+.prose .callout ol {
+  padding-left: 1.25em;
+}
+
+.prose ol.flow {
+  display: flex;
+  align-items: stretch;
+  gap: 1.5rem;
+  list-style: none;
+  margin: 1.5rem 0;
+  padding: 0.15rem 0.15rem 0.8rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  counter-reset: flow;
+}
+
+.prose ol.flow > li {
+  counter-increment: flow;
+  flex: 1 1 0;
+  min-width: 128px;
+  max-width: 240px;
+  position: relative;
+  margin: 0;
+  padding: 0.7rem 0.8rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.prose ol.flow > li::before {
+  content: counter(flow);
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-bottom: 0.45rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .prose ol.flow > li::before {
+  color: #0c1413;
+}
+
+.prose ol.flow > li:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  right: -1.16rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.flow-title {
+  display: block;
+  margin-bottom: 0.18rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.flow-desc {
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.flow-title code,
+.flow-desc code {
+  font-size: 0.92em;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.85rem;
+  margin: 1.5rem 0;
+}
+
+.card {
+  padding: 0.85rem 0.95rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.prose .card-title {
+  margin: 0 0 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--accent);
+}
+
+.prose .card-text {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.card-text code {
+  font-size: 0.9em;
+}
+
+.prose .diagram {
+  margin: 1.7rem 0;
+  padding: 1rem 0.95rem 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.diagram-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.2rem;
+}
+
+.diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: var(--dg-min, 620px);
+  margin: 0 auto;
+}
+
+.prose .diagram figcaption {
+  margin-top: 0.65rem;
+  padding: 0 0.25rem;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Shared classes for inline SVG diagrams. Text and fills follow the theme. */
+.diagram svg text {
+  font-family: var(--sans);
+}
+
+.dg-box {
+  fill: var(--surface-2);
+  stroke: var(--border-strong);
+  stroke-width: 1.25;
+}
+
+.dg-plain {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 1.25;
+}
+
+.dg-box-accent {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.dg-box-warn {
+  fill: var(--warn-bg);
+  stroke: var(--warn);
+  stroke-width: 1.25;
+}
+
+.dg-box-try {
+  fill: var(--try-bg);
+  stroke: var(--try);
+  stroke-width: 1.25;
+}
+
+.dg-title {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+.dg-text {
+  font-size: 12px;
+  fill: var(--muted);
+}
+
+.dg-small {
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.dg-mono,
+.diagram svg text.dg-mono {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--text-soft);
+}
+
+.dg-accent-text {
+  fill: var(--accent);
+}
+
+.dg-warn-text {
+  fill: var(--warn);
+}
+
+.dg-line {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.dg-line-accent {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.75;
+}
+
+.dg-line-dashed {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.dg-arrow {
+  fill: var(--border-strong);
+}
+
+.dg-arrow-accent {
+  fill: var(--accent);
+}
+
+.dg-arrow-warn {
+  fill: var(--warn);
+}
+
+.dg-dot {
+  fill: var(--accent);
+}
+
 /* Mobile contents */
 
 .mobile-bar {
@@ -869,7 +1215,7 @@ input:focus-visible {
   <div class="layout">
     <aside class="sidebar" aria-label="On this page">
       <p class="sidebar-label">On this page</p>
-      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#why-peers-cannot-simply-connect-to-each-other">Why peers cannot simply connect to each other</a></li><li><a class="toc-link toc-h2" href="#the-signaling-channel">The signaling channel</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#glare-and-roles">Glare and roles</a></li><li><a class="toc-link toc-h3" href="#security-is-not-finished-here">Security is not finished here</a></li></ul></li><li><a class="toc-link toc-h2" href="#the-client-connection-manager">The client connection manager</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#fallback-triggers">Fallback triggers</a></li><li><a class="toc-link toc-h3" href="#when-does-the-connection-close">When does the connection close?</a></li></ul></li><li><a class="toc-link toc-h2" href="#what-p2p-saves-and-what-it-costs">What P2P saves and what it costs</a></li><li><a class="toc-link toc-h2" href="#signaling-and-the-servers-connection-state">Signaling and the server's connection state</a></li><li><a class="toc-link toc-h2" href="#measuring-direct-versus-relayed">Measuring direct versus relayed</a></li><li><a class="toc-link toc-h2" href="#debugging-checklist">Debugging checklist</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul>
+      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-why-peers-cannot-simply-connect">1. Why peers cannot simply connect</a></li><li><a class="toc-link toc-h2" href="#2-signaling-the-server-introduces-peers">2. Signaling: the server introduces peers</a></li><li><a class="toc-link toc-h2" href="#3-one-send-path-two-routes">3. One send path, two routes</a></li><li><a class="toc-link toc-h2" href="#4-what-p2p-saves-and-what-it-costs">4. What P2P saves and what it costs</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a></li></ul>
       <div class="tracker" data-unit="checks">
         <p class="tracker-title">Lesson check</p>
         <p class="tracker-count">0 of 0 checks done</p>
@@ -882,7 +1228,7 @@ input:focus-visible {
       <div class="mobile-bar">
         <details class="mobile-toc">
           <summary>Contents &amp; progress</summary>
-          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#why-peers-cannot-simply-connect-to-each-other">Why peers cannot simply connect to each other</a></li><li><a class="toc-link toc-h2" href="#the-signaling-channel">The signaling channel</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#glare-and-roles">Glare and roles</a></li><li><a class="toc-link toc-h3" href="#security-is-not-finished-here">Security is not finished here</a></li></ul></li><li><a class="toc-link toc-h2" href="#the-client-connection-manager">The client connection manager</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#fallback-triggers">Fallback triggers</a></li><li><a class="toc-link toc-h3" href="#when-does-the-connection-close">When does the connection close?</a></li></ul></li><li><a class="toc-link toc-h2" href="#what-p2p-saves-and-what-it-costs">What P2P saves and what it costs</a></li><li><a class="toc-link toc-h2" href="#signaling-and-the-servers-connection-state">Signaling and the server's connection state</a></li><li><a class="toc-link toc-h2" href="#measuring-direct-versus-relayed">Measuring direct versus relayed</a></li><li><a class="toc-link toc-h2" href="#debugging-checklist">Debugging checklist</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul></div>
+          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-why-peers-cannot-simply-connect">1. Why peers cannot simply connect</a></li><li><a class="toc-link toc-h2" href="#2-signaling-the-server-introduces-peers">2. Signaling: the server introduces peers</a></li><li><a class="toc-link toc-h2" href="#3-one-send-path-two-routes">3. One send path, two routes</a></li><li><a class="toc-link toc-h2" href="#4-what-p2p-saves-and-what-it-costs">4. What P2P saves and what it costs</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a></li></ul></div>
           <div class="tracker" data-unit="checks">
         <p class="tracker-title">Lesson check</p>
         <p class="tracker-count">0 of 0 checks done</p>
@@ -895,198 +1241,258 @@ input:focus-visible {
       <article class="prose">
 <p class="kicker">MomoSend · Lesson M2</p>
 <h1 id="m2-lesson-direct-p2p-and-the-servers-role">M2 lesson: Direct P2P and the server's role</h1>
-<p>In M1 every message went through your server. M2 adds the path that skips it: when Alice and Bob are both online, their browsers open a direct WebRTC data channel and send messages across it. The server stays, but it changes jobs. It becomes the introduction service and the safety net.</p>
-<p>Read primer sections 3, 4, and 7 alongside this lesson.</p>
-<h2 id="why-peers-cannot-simply-connect-to-each-other">Why peers cannot simply connect to each other</h2>
-<p>If both devices were on the same wired LAN with no firewall, Alice could open a TCP connection straight to Bob's address. The real internet is less friendly.</p>
-<p>Most devices sit behind NAT on a home router or mobile carrier network. They do not have a public address. The router keeps a table that maps an internal connection, such as <code>192.168.1.20:51234</code>, to a public address and port for a short time. Unsolicited traffic from the internet gets dropped because the router has no table entry for it.</p>
-<p>Two problems follow:</p>
-<ul>
-<li>Alice does not know Bob's current public address and port.</li>
-<li>Even if she did, Bob's NAT may drop her packet unless Bob's device has already sent something to Alice's address.</li>
-</ul>
-<p>There are several NAT behaviors, and they matter for how hard hole punching is:</p>
+<p>M2 adds a second route: when both peers are online, their browsers open a direct WebRTC data channel and messages skip your server. The server does not disappear. It becomes the introduction service and the safety net.</p>
+<figure class="diagram" style="--dg-min:720px"><div class="diagram-scroll"><svg role="img" aria-label="Two home networks behind NAT routers, with STUN for address discovery and TURN for relay when direct fails" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 342">
+  <defs>
+    <marker id="dg-m2-nat-1-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow"/>
+    </marker>
+    <marker id="dg-m2-nat-1-arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+  </defs>
+
+  <text x="430" y="24" text-anchor="middle" class="dg-title">Why two devices need help to meet</text>
+
+  <rect x="20" y="110" width="134" height="62" rx="12" class="dg-box-accent"/>
+  <text x="87" y="136" text-anchor="middle" class="dg-title">Alice</text>
+  <text x="87" y="154" text-anchor="middle" class="dg-small">private IP</text>
+
+  <line x1="154" y1="141" x2="188" y2="141" class="dg-line" marker-end="url(#dg-m2-nat-1-arrow)"/>
+
+  <rect x="192" y="110" width="106" height="62" rx="12" class="dg-box-warn"/>
+  <text x="245" y="136" text-anchor="middle" class="dg-title">NAT A</text>
+  <text x="245" y="154" text-anchor="middle" class="dg-small">drops unknowns</text>
+
+  <rect x="562" y="110" width="106" height="62" rx="12" class="dg-box-warn"/>
+  <text x="615" y="136" text-anchor="middle" class="dg-title">NAT B</text>
+  <text x="615" y="154" text-anchor="middle" class="dg-small">drops unknowns</text>
+
+  <line x1="668" y1="141" x2="702" y2="141" class="dg-line" marker-end="url(#dg-m2-nat-1-arrow)"/>
+
+  <rect x="706" y="110" width="134" height="62" rx="12" class="dg-box-accent"/>
+  <text x="773" y="136" text-anchor="middle" class="dg-title">Bob</text>
+  <text x="773" y="154" text-anchor="middle" class="dg-small">private IP</text>
+
+  <rect x="340" y="42" width="180" height="54" rx="12" class="dg-box-try"/>
+  <text x="430" y="65" text-anchor="middle" class="dg-title">STUN server</text>
+  <text x="430" y="83" text-anchor="middle" class="dg-small">"your public address is ..."</text>
+  <line x1="245" y1="110" x2="380" y2="96" class="dg-line-dashed" marker-end="url(#dg-m2-nat-1-arrow)"/>
+  <line x1="615" y1="110" x2="480" y2="96" class="dg-line-dashed" marker-end="url(#dg-m2-nat-1-arrow)"/>
+
+  <text x="430" y="134" text-anchor="middle" class="dg-title dg-accent-text">direct path</text>
+  <text x="430" y="150" text-anchor="middle" class="dg-small">after hole punching, if both NATs allow it</text>
+  <line x1="302" y1="168" x2="558" y2="168" class="dg-line-accent" marker-start="url(#dg-m2-nat-1-arrow-acc)" marker-end="url(#dg-m2-nat-1-arrow-acc)"/>
+
+  <rect x="332" y="236" width="196" height="64" rx="12" class="dg-box"/>
+  <text x="430" y="260" text-anchor="middle" class="dg-title">TURN relay</text>
+  <text x="430" y="279" text-anchor="middle" class="dg-small">forwards bytes when direct fails</text>
+  <text x="430" y="293" text-anchor="middle" class="dg-small">costs server bandwidth</text>
+  <line x1="245" y1="172" x2="360" y2="232" class="dg-line-dashed" marker-end="url(#dg-m2-nat-1-arrow)"/>
+  <line x1="615" y1="172" x2="500" y2="232" class="dg-line-dashed" marker-end="url(#dg-m2-nat-1-arrow)"/>
+
+  <text x="430" y="326" text-anchor="middle" class="dg-small">STUN only helps discover addresses. TURN carries traffic. ICE tries candidates until one pair works.</text>
+</svg></div><figcaption>Two home networks behind NAT routers, with STUN for address discovery and TURN for relay when direct fails</figcaption></figure>
+<div class="callout key" role="note">
+
+<p class="callout-label">Key idea</p>
+
+<p><strong>P2P is an optimization. The mailbox is the guarantee.</strong> Direct delivery saves server bandwidth and latency when it works. When it fails, the same message falls back to the server.</p>
+</div>
+
+<h2 id="1-why-peers-cannot-simply-connect">1. Why peers cannot simply connect</h2>
+<p>Home routers use NAT and drop unsolicited inbound packets. Two devices usually do not know each other's public address, and even if they did, the routers may block the first packet.</p>
+<div class="card-grid"><div class="card"><h4 class="card-title">STUN</h4><p class="card-text">Tells a device its public address and port as seen from outside</p></div><div class="card"><h4 class="card-title">TURN</h4><p class="card-text">A relay that forwards every packet when direct fails; costs bandwidth</p></div><div class="card"><h4 class="card-title">ICE</h4><p class="card-text">The WebRTC framework that gathers candidates and tests pairs until one works</p></div></div>
+
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>NAT behavior, simplified</th>
+<th>NAT behavior</th>
 <th>What it allows</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Full cone</td>
-<td>Once one internal address opens a port, any outside sender can reach it</td>
+<td>Any outside sender can reach an opened port</td>
 </tr>
 <tr>
-<td>Address-restricted cone</td>
-<td>An outside address can reach it if the internal host has sent to that address</td>
+<td>Address-restricted</td>
+<td>Only addresses the internal host contacted first</td>
 </tr>
 <tr>
-<td>Port-restricted cone</td>
-<td>Same, but only to the exact outside address and port that was contacted</td>
+<td>Port-restricted</td>
+<td>Only the exact outside address and port contacted</td>
 </tr>
 <tr>
 <td>Symmetric</td>
-<td>Every new destination gets a different public port, and only that destination can reply</td>
+<td>A new public port per destination; hole punching often fails</td>
 </tr>
 </tbody>
 </table></div>
-<p>Hole punching is the trick that makes direct connections work often enough: both sides discover their public addresses, exchange them through a third party, and send packets at the same time. Alice's outbound packet opens her NAT entry toward Bob's public address, and Bob's outbound packet opens his toward Alice's. With friendly enough NATs, the packets get through. With symmetric NAT on both sides, or a firewall that blocks unknown UDP, they usually do not.</p>
-<p>Three tools help WebRTC deal with this:</p>
-<ul>
-<li>STUN is a server that tells a device what its public address and port look like from the outside. It is cheap and stateless per request. Free and public STUN servers exist, and running one is not your job in this course.</li>
-<li>TURN is a relay server that forwards every packet between two peers when direct fails. It costs bandwidth and CPU because every byte goes in and out of it. You can run coturn on your local server as an optional M2 task.</li>
-<li>ICE is the framework inside WebRTC that gathers candidates and tests pairs until one works.</li>
-</ul>
-<p>WebRTC handles the hard parts: candidate gathering, connectivity checks, encryption with DTLS, congestion control, and ordering. Your job is signaling, fallback, and deciding what to send when.</p>
-<h2 id="the-signaling-channel">The signaling channel</h2>
-<p>WebRTC deliberately does not define how two peers exchange connection information. That exchange is signaling, and you build it on the WebSocket the server already knows how to hold.</p>
-<p>The pieces of a connection:</p>
-<ul>
-<li>An offer is an SDP blob describing what Alice wants to send: media or data channels, codecs, and security fingerprints.</li>
-<li>An answer is Bob's SDP reply accepting the session.</li>
-<li>ICE candidates are possible network paths. A candidate can be a local address, a public address discovered through STUN, or a TURN relay address. Candidates arrive a few at a time while gathering is still running, which is called trickle ICE.</li>
-</ul>
-<p>A full flow looks like this:</p>
-<pre><code>Alice                    Server                    Bob
-  |                        |                        |
-  |-- WS: register -------&gt;|                        |
-  |                        |&lt;------- WS: register --|
-  |-- WS: offer(to Bob) --&gt;|                        |
-  |                        |-- WS: offer(from A) --&gt;|  create RTCPeerConnection,
-  |                        |                        |  set remote description
-  |                        |&lt;-- WS: answer ----------|  create answer
-  |&lt;-- WS: answer ---------|                        |
-  |-- WS: ice candidate --&gt;|-- WS: ice candidate --&gt;|
-  |&lt;-- WS: ice candidate --|&lt;-- WS: ice candidate ---|
-  |                        |                        |
-  |======== direct DTLS + data channel ============&gt;|</code></pre>
-<p>Notice what the server did. It forwarded a handful of small text messages by device id, and then it stepped out of the data path. Once the data channel opens, Alice and Bob exchange envelopes directly.</p>
-<p>Design the signaling messages explicitly, for example:</p>
+<h2 id="2-signaling-the-server-introduces-peers">2. Signaling: the server introduces peers</h2>
+<p>WebRTC does not define how peers exchange connection details. You build that on the WebSocket from M1.</p>
+<figure class="diagram" style="--dg-min:720px"><div class="diagram-scroll"><svg role="img" aria-label="Sequence: Alice and Bob register, exchange offer, answer and ICE candidates through the server, then messages go direct" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 420">
+  <defs>
+    <marker id="dg-m2-signaling-flow-2-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow"/>
+    </marker>
+    <marker id="dg-m2-signaling-flow-2-arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+  </defs>
+
+  <rect x="28" y="18" width="164" height="44" rx="12" class="dg-box-accent"/>
+  <text x="110" y="45" text-anchor="middle" class="dg-title">Alice</text>
+
+  <rect x="348" y="18" width="164" height="44" rx="12" class="dg-box-try"/>
+  <text x="430" y="45" text-anchor="middle" class="dg-title">Signaling server</text>
+
+  <rect x="668" y="18" width="164" height="44" rx="12" class="dg-box"/>
+  <text x="750" y="45" text-anchor="middle" class="dg-title">Bob</text>
+
+  <line x1="110" y1="62" x2="110" y2="398" class="dg-line-dashed"/>
+  <line x1="430" y1="62" x2="430" y2="398" class="dg-line-dashed"/>
+  <line x1="750" y1="62" x2="750" y2="398" class="dg-line-dashed"/>
+
+  <text x="270" y="88" text-anchor="middle" class="dg-mono">1. register (online)</text>
+  <line x1="110" y1="96" x2="420" y2="96" class="dg-line" marker-end="url(#dg-m2-signaling-flow-2-arrow)"/>
+
+  <text x="590" y="126" text-anchor="middle" class="dg-mono">2. register (online)</text>
+  <line x1="750" y1="134" x2="440" y2="134" class="dg-line" marker-end="url(#dg-m2-signaling-flow-2-arrow)"/>
+
+  <text x="270" y="170" text-anchor="middle" class="dg-mono">3. offer (SDP) for Bob</text>
+  <line x1="110" y1="178" x2="420" y2="178" class="dg-line" marker-end="url(#dg-m2-signaling-flow-2-arrow)"/>
+
+  <text x="590" y="204" text-anchor="middle" class="dg-mono">4. forward offer</text>
+  <line x1="430" y1="212" x2="740" y2="212" class="dg-line" marker-end="url(#dg-m2-signaling-flow-2-arrow)"/>
+
+  <text x="590" y="240" text-anchor="middle" class="dg-mono">5. answer + ICE candidates</text>
+  <line x1="750" y1="248" x2="440" y2="248" class="dg-line" marker-end="url(#dg-m2-signaling-flow-2-arrow)"/>
+
+  <text x="270" y="274" text-anchor="middle" class="dg-mono">6. forward answer + candidates</text>
+  <line x1="430" y1="282" x2="120" y2="282" class="dg-line" marker-end="url(#dg-m2-signaling-flow-2-arrow)"/>
+
+  <rect x="62" y="322" width="736" height="62" rx="14" class="dg-box-accent"/>
+  <text x="430" y="348" text-anchor="middle" class="dg-title">Direct WebRTC data channel opens</text>
+  <text x="430" y="369" text-anchor="middle" class="dg-small">encrypted peer-to-peer messages now bypass the server</text>
+</svg></div><figcaption>Sequence: Alice and Bob register, exchange offer, answer and ICE candidates through the server, then messages go direct</figcaption></figure>
+<div class="card-grid"><div class="card"><h4 class="card-title">Offer and answer</h4><p class="card-text">SDP blobs describing what each side wants to send, plus security fingerprints</p></div><div class="card"><h4 class="card-title">ICE candidates</h4><p class="card-text">Possible network paths: local, public via STUN, or relay via TURN; they trickle in</p></div><div class="card"><h4 class="card-title">Glare rule</h4><p class="card-text">If both start at once, the smaller device id offers, or ignore the losing offer</p></div><div class="card"><h4 class="card-title">Still trust the server</h4><p class="card-text">DTLS protects the wire, but the signaling server exchanged the fingerprints; M4 fixes identity</p></div></div>
+
+<h2 id="3-one-send-path-two-routes">3. One send path, two routes</h2>
+<p>Put every transport decision in one place: the client connection manager. Chat code calls <code>send(envelope)</code> and never thinks about WebRTC.</p>
+<figure class="diagram" style="--dg-min:720px"><div class="diagram-scroll"><svg role="img" aria-label="Fallback flow: try the direct channel, wait for a delivery ack, otherwise send the same message id through the server mailbox" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 308">
+  <defs>
+    <marker id="dg-m2-fallback-3-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow"/>
+    </marker>
+    <marker id="dg-m2-fallback-3-arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+    <marker id="dg-m2-fallback-3-arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-warn"/>
+    </marker>
+  </defs>
+
+  <text x="430" y="24" text-anchor="middle" class="dg-title">One send path, two routes</text>
+
+  <rect x="18" y="118" width="128" height="58" rx="12" class="dg-box"/>
+  <text x="82" y="143" text-anchor="middle" class="dg-title">Message ready</text>
+  <text x="82" y="161" text-anchor="middle" class="dg-small">in the outbox</text>
+
+  <line x1="150" y1="147" x2="164" y2="147" class="dg-line" marker-end="url(#dg-m2-fallback-3-arrow)"/>
+
+  <rect x="170" y="118" width="136" height="58" rx="12" class="dg-box-accent"/>
+  <text x="238" y="143" text-anchor="middle" class="dg-title">Try direct</text>
+  <text x="238" y="161" text-anchor="middle" class="dg-small">if channel is open</text>
+
+  <line x1="310" y1="147" x2="324" y2="147" class="dg-line" marker-end="url(#dg-m2-fallback-3-arrow)"/>
+
+  <rect x="330" y="110" width="180" height="74" rx="12" class="dg-box"/>
+  <text x="420" y="138" text-anchor="middle" class="dg-title">Ack in time?</text>
+  <text x="420" y="157" text-anchor="middle" class="dg-small">peer saved it and replied</text>
+
+  <path d="M 514 132 L 556 84" class="dg-line-accent" marker-end="url(#dg-m2-fallback-3-arrow-acc)"/>
+  <text x="524" y="96" class="dg-small dg-accent-text">yes</text>
+
+  <rect x="566" y="40" width="264" height="60" rx="12" class="dg-box-accent"/>
+  <text x="698" y="66" text-anchor="middle" class="dg-title">Delivered</text>
+  <text x="698" y="85" text-anchor="middle" class="dg-small">clear the outbox entry</text>
+
+  <path d="M 514 164 L 556 214" class="dg-line" marker-end="url(#dg-m2-fallback-3-arrow-warn)"/>
+  <text x="518" y="174" text-anchor="start" class="dg-small dg-warn-text">no / timeout</text>
+
+  <rect x="566" y="186" width="264" height="60" rx="12" class="dg-box-warn"/>
+  <text x="698" y="212" text-anchor="middle" class="dg-title">Fallback: server mailbox</text>
+  <text x="698" y="231" text-anchor="middle" class="dg-small">same message id, retry until acked</text>
+
+  <path d="M 810 246 C 846 244, 848 100, 834 76" class="dg-line-dashed" marker-end="url(#dg-m2-fallback-3-arrow)"/>
+  <text x="698" y="270" text-anchor="middle" class="dg-small">eventually delivered · duplicates are removed by id</text>
+
+  <text x="240" y="222" text-anchor="middle" class="dg-small">Persist before send.</text>
+  <text x="240" y="238" text-anchor="middle" class="dg-small">The message leaves the outbox</text>
+  <text x="240" y="254" text-anchor="middle" class="dg-small">only on a delivery ack.</text>
+</svg></div><figcaption>Fallback flow: try the direct channel, wait for a delivery ack, otherwise send the same message id through the server mailbox</figcaption></figure>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Message</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>signal.register</code></td>
-<td>Tell the server this device's socket is online now</td>
-</tr>
-<tr>
-<td><code>signal.offer</code></td>
-<td>Deliver an offer to a target device id</td>
-</tr>
-<tr>
-<td><code>signal.answer</code></td>
-<td>Deliver an answer back</td>
-</tr>
-<tr>
-<td><code>signal.ice</code></td>
-<td>Deliver one ICE candidate</td>
-</tr>
-<tr>
-<td><code>signal.bye</code></td>
-<td>Tell the peer the channel is closing so it can clean up timers</td>
-</tr>
-</tbody>
-</table></div>
-<p>The signaling WebSocket is also the natural place for presence in M5, so keep that in mind when shaping its events.</p>
-<h3 id="glare-and-roles">Glare and roles</h3>
-<p>If both Alice and Bob try to start a connection to each other at the same moment, both create offers and both get confused, a situation called glare. Pick a simple rule for v1: only the device with the lexicographically smaller device id creates the offer when both are online, or the sender initiates and ignores an incoming offer from the peer it is already calling. Whichever rule you pick, write it down and test the simultaneous-send case. A one-line tiebreak prevents an afternoon of debugging.</p>
-<h3 id="security-is-not-finished-here">Security is not finished here</h3>
-<p>WebRTC encrypts the data channel with DTLS, so nobody on the network path can read it. But the DTLS fingerprints were exchanged through your signaling server. A malicious signaling server could substitute fingerprints and sit in the middle by pairing Alice with one connection and Bob with another. WebRTC protects against eavesdroppers on the wire, not against the service that introduced the peers.</p>
-<p>M4 fixes that at the message layer with device identity keys verified by safety numbers. For M2, note the limit honestly in <code>docs/architecture.md</code>.</p>
-<h2 id="the-client-connection-manager">The client connection manager</h2>
-<p>The most important design decision in M2 is to have one place that decides how a message leaves the device. Call it the connection manager. UI code and chat logic call <code>send(envelope)</code> on it and never think about WebRTC.</p>
-<p>Its state for one peer can be simple:</p>
-<ul>
-<li>idle: no connection attempt in progress.</li>
-<li>connecting: signaling sent, waiting for the data channel to open.</li>
-<li>direct: data channel is open and healthy.</li>
-<li>server: direct is unavailable or unhealthy, so sends go through the mailbox.</li>
-</ul>
-<p>When <code>send(envelope)</code> is called:</p>
-<ol type="1">
-<li>Save the envelope to the outbox first. Nothing leaves the device before it exists on disk.</li>
-<li>If a direct channel is open and healthy, try sending it over the channel and start a delivery ack timer.</li>
-<li>If there is no channel and the peer might be online, start a connection attempt and wait a short time, a few seconds at most.</li>
-<li>If the channel opens and the peer acks before the timer, mark the outbox entry delivered.</li>
-<li>If the attempt fails, times out, or the channel closes, send the same envelope with the same id through the server mailbox.</li>
-<li>Keep retrying and waiting for acks as in M1. The message leaves the outbox only when a delivery ack arrives, not when the transport says "sent".</li>
-</ol>
-<p>Step 5 is a small lie in the usual case and a lifesaver in the bad case. Sending through the server after a failed direct attempt may create a duplicate if the direct copy actually arrived. M1 already made duplicates harmless: Bob dedupes by id and re-acks every copy. That is why reliability work and idempotency were placed before this feature.</p>
-<h3 id="fallback-triggers">Fallback triggers</h3>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Situation</th>
+<th>Trigger</th>
 <th>What the manager does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Peer is not registered on the signaling server</td>
+<td>Peer not registered</td>
 <td>Send via server mailbox immediately</td>
 </tr>
 <tr>
-<td>Peer is registered, no data channel within the connect timeout</td>
-<td>Abandon the attempt, send via server mailbox</td>
+<td>No direct channel within the connect timeout</td>
+<td>Abandon the attempt, send via server</td>
 </tr>
 <tr>
-<td>ICE fails or stays <code>disconnected</code> or <code>failed</code></td>
-<td>Close the peer connection, send via server mailbox</td>
+<td>ICE failed or disconnected</td>
+<td>Close the peer connection, send via server</td>
 </tr>
 <tr>
-<td>Data channel open, but no delivery ack within the ack timeout</td>
-<td>Keep waiting for the direct ack, and also send via server mailbox</td>
-</tr>
-<tr>
-<td>Data channel closes mid-session</td>
-<td>Switch state to server, resend any unacked messages via mailbox</td>
-</tr>
-<tr>
-<td>Server itself is unreachable</td>
-<td>Existing direct channels keep working. No new connections and no offline delivery until it returns</td>
+<td>Direct ack late or channel closed mid-session</td>
+<td>Also send the same id via server; keep retrying until acked</td>
 </tr>
 </tbody>
 </table></div>
-<p>The last row is worth dwelling on. Once ICE has finished, the data channel is peer to peer and does not need the signaling WebSocket. If the server goes down, two peers who already have an open channel can keep exchanging messages. They cannot establish new channels or recover offline messages. That is graceful degradation, and it is worth demonstrating in the lab.</p>
-<p>The "keep waiting and also send via server" rule is a deliberate belt-and-braces choice. It costs a duplicate envelope in the rare lost-ack case and removes a whole class of stuck-message bugs. You can tune the timers after measuring, but start simple.</p>
-<h3 id="when-does-the-connection-close">When does the connection close?</h3>
-<p>Keep a direct channel open while the chat is active or the app is in the foreground. Close it after a period with no traffic and no typing, or when the page is hidden for a while, so mobile devices can sleep and so idle connections do not pile up on peers and TURN servers. When the user sends again, reconnect through signaling. This is a product choice, not a protocol requirement. Write down the idle timeout you choose.</p>
-<p>Also set a maximum time for <code>connecting</code> so the UI does not show a spinner forever. After the timeout the message goes through the server, and the UI can still say "delivered" without telling the user which path it took.</p>
-<h2 id="what-p2p-saves-and-what-it-costs">What P2P saves and what it costs</h2>
-<p>Direct delivery saves the server from storing and forwarding bytes between two online devices. It can also lower latency because the path is shorter, and it means the server never sees message content even before M4 if the message never touches the mailbox. In a future with attachments or calls, those savings grow.</p>
-<p>It costs complexity. You now have two transports, two kinds of acknowledgements, connection setup time, NAT failures, and mobile devices that suspend in the middle of a handshake. You still need the mailbox for every message that fails. In real products, a large share of connections may end up relayed through TURN, so P2P removes some server load rather than all of it.</p>
-<p>A good engineering posture is: P2P is an optimization for delivery latency and server bandwidth. The mailbox is the guarantee.</p>
-<h2 id="signaling-and-the-servers-connection-state">Signaling and the server's connection state</h2>
-<p>On a single server in M2, the signaling registry is a plain map in memory:</p>
-<pre><code>Map&lt;deviceId, WebSocket&gt;</code></pre>
-<p>When a device registers its WebSocket, store the mapping. When the socket closes, remove the mapping if it still points to that socket. When forwarding an offer to Bob, look up his socket and send; if no socket exists, tell Alice the peer is offline so her manager goes straight to the server path.</p>
-<p>This map is stateful and tied to one process. Remember it in M5 and M6: behind a load balancer, Alice's offer may land on app-1 while Bob's socket lives on app-2. That is exactly the problem Redis pub/sub solves in M6. For now a map is enough and easy to debug.</p>
-<h2 id="measuring-direct-versus-relayed">Measuring direct versus relayed</h2>
-<p>You will want to know how often traffic actually goes direct.</p>
-<p>In Chrome, open <code>chrome://webrtc-internals</code> while connected and look at the selected candidate pair. Its local and remote candidate types tell you whether traffic is using host, server-reflexive, or relay candidates. In Firefox the equivalent is <code>about:webrtc</code>.</p>
-<p>Log one line when a channel opens: peer id, time to open, selected candidate pair types. Do not log candidate IP addresses in production, because they are personal network information.</p>
-<p>For the design lab, take pessimistic numbers. If 30 percent of 10,000 concurrent users need TURN, and each sends one 1 KB message every 10 seconds plus receipts, that is about 1,000 user messages per second, 300 of them relayed. Each relayed message crosses TURN twice, once in and once out, so about 600 KB per second before protocol overhead and control messages. At this toy scale that is nothing. At millions of users, or with voice and video, relay bandwidth becomes a real cost line. Write down your assumptions and the result.</p>
-<h2 id="debugging-checklist">Debugging checklist</h2>
-<p>When a direct channel will not open, check in this order:</p>
-<ol type="1">
-<li>Are both devices registered in the signaling map? Log the map size and lookups.</li>
-<li>Did the offer reach the peer and did an answer come back? Log each signaling message type and id, not its full SDP.</li>
-<li>Did both sides call <code>setRemoteDescription</code> before adding candidates that arrived early? Queue early candidates until the remote description is set.</li>
-<li>Did ICE gathering complete? Look at candidate types in the browser's internals page.</li>
-<li>Is one side waiting for the other to create a data channel? Agree in advance who creates it. With negotiated channels, both sides can create it; without negotiation, the offerer creates it and the answerer listens for <code>ondatachannel</code>.</li>
-<li>Did ICE go to <code>failed</code> or stay <code>disconnected</code>? That is the cue to fall back and, if curious, to try TURN.</li>
-<li>Did the channel open but messages stall? Check your ack timer and whether the channel's <code>bufferedAmount</code> is draining.</li>
-</ol>
-<p>Add one timeout log at each fallback decision so you can see which trigger fired. This is the first place where debugging needs logs more than a debugger.</p>
+<div class="callout key" role="note">
+
+<p class="callout-label">Key idea</p>
+
+<p><strong>Persist first, and reuse the same id on both routes.</strong> A late direct copy plus a server copy is harmless: Bob dedupes by id and re-acks every copy. That is why M1 and M3 come before this feature.</p>
+</div>
+
+<div class="card-grid"><div class="card"><h4 class="card-title">Direct is open, then Bob closes the laptop</h4><p class="card-text">No ack; timeout triggers the server fallback</p></div><div class="card"><h4 class="card-title">Server goes down while a direct channel is open</h4><p class="card-text">Direct messages keep flowing; new connections and offline delivery stop</p></div><div class="card"><h4 class="card-title">Keep channels open</h4><p class="card-text">Close idle channels after a timeout so devices can sleep</p></div></div>
+
+<h2 id="4-what-p2p-saves-and-what-it-costs">4. What P2P saves and what it costs</h2>
+<div class="card-grid"><div class="card"><h4 class="card-title">Saves</h4><p class="card-text">Server bandwidth and storage for messages between online peers; sometimes lower latency</p></div><div class="card"><h4 class="card-title">Costs</h4><p class="card-text">NAT failures, connection setup time, two transports, two ack paths, mobile devices that suspend mid-handshake</p></div><div class="card"><h4 class="card-title">Still relayed</h4><p class="card-text">With strict NAT or firewalls, some share of connections ends up through TURN; P2P reduces server load, not eliminates it</p></div></div>
+
+<div class="callout try" role="note">
+
+<p class="callout-label">Try it</p>
+
+<p><strong>Look at the path.</strong> Open <code>chrome://webrtc-internals</code> while connected and find the selected candidate pair. Its candidate types tell you whether traffic goes direct or relayed. Then run coturn and force a relay to see the difference.</p>
+</div>
+
+<div class="callout lab" role="note">
+
+<p class="callout-label">Design lab</p>
+
+<p><strong>Design lab.</strong> Suppose 30 percent of 10,000 concurrent users need TURN, and each sends one 1 KB message every 10 seconds plus receipts. That is about 1,000 messages/s, 300 relayed. Every relayed message crosses TURN twice, so roughly 600 KB/s before overhead and control messages. Write down your assumptions and what changes for voice or video.</p>
+</div>
+
+<div class="callout warn" role="note">
+
+<p class="callout-label">Watch out</p>
+
+<p><strong>Common mistakes.</strong> Calling a direct channel "sent" before an ack. Forgetting the fallback when the channel is open but the peer stops acking. Assuming signaling sockets and data channels die together. Forgetting that WebRTC does not yet verify device identity against a malicious signaling server. Not testing simultaneous send.</p>
+</div>
+
 <h2 id="check-yourself">Check yourself</h2>
-<p>Tick each item when you can explain it without notes.</p>
 <ul class="task-list">
 <li class="task"><label><input type="checkbox" data-task="aba80b87c5" /><span class="task-text">I can explain why two devices behind NAT usually cannot connect without signaling, STUN, and sometimes TURN.</span></label></li>
 <li class="task"><label><input type="checkbox" data-task="a37a6c7240" /><span class="task-text">I can describe what the server does during signaling and what it stops doing once the data channel opens.</span></label></li>
@@ -1095,16 +1501,19 @@ input:focus-visible {
 <li class="task"><label><input type="checkbox" data-task="71f89ed573" /><span class="task-text">I can say what still works and what breaks when the server goes down while a direct channel is already open.</span></label></li>
 <li class="task"><label><input type="checkbox" data-task="3f62ddb12c" /><span class="task-text">I can explain why WebRTC's built-in encryption does not yet protect against a malicious signaling server.</span></label></li>
 </ul>
-<h3 id="answer-guide">Answer guide</h3>
+<div class="callout answer" role="note">
+
+<p class="callout-label">Answer guide</p>
+
 <ol type="1">
-<li>Devices behind NAT do not have a public, reachable address, and NATs drop unsolicited inbound packets. Signaling lets them exchange connection descriptions, STUN discovers public addresses, and hole punching opens NAT mappings when the NAT types allow it. Symmetric NAT or strict firewalls often require TURN relaying.</li>
-<li>During signaling the server forwards offer, answer, and ICE candidates between devices by id. Once connected, messages travel over the direct data channel and bypass the server. The server remains for new connections, presence, and fallback delivery.</li>
-<li>No registered peer, connect timeout, ICE failure, lost delivery ack, or channel close all lead to the server mailbox path with the same message id. The outbox keeps the message until a delivery ack arrives.</li>
-<li>Both copies share the same message id. The recipient has already stored messages keyed by id in M1, so the second copy is ignored, and the recipient re-acks every copy so the sender can clear its outbox.</li>
-<li>Existing data channels keep working because their connection is already established and only the signaling WebSocket was lost. New direct connections and mailbox sends or fetches stop until the server returns.</li>
-<li>WebRTC DTLS fingerprints were exchanged through the signaling server. A malicious server could substitute fingerprints and place itself in the middle. Binding messages to device identity keys verified out of band, which M4 adds, closes that gap.</li>
+<li>NAT hides private devices and drops unsolicited inbound packets. Signaling exchanges connection descriptions, STUN reveals public addresses, hole punching opens mappings when NATs allow it, and TURN relays when they do not.</li>
+<li>The server forwards offer, answer, and ICE candidates by device id. Once the channel opens, messages travel peer to peer and bypass the server. The server remains for new connections and fallback delivery.</li>
+<li>No registered peer, connect timeout, ICE failure, no ack, or a channel close all lead to the mailbox with the same message id. The outbox keeps retrying until a delivery ack arrives.</li>
+<li>Both copies share the id; the receiver's inbox is keyed by id and re-acks each copy, and the server also dedupes. The second copy is ignored.</li>
+<li>Existing direct channels keep working because they no longer need the signaling socket. New direct connections and all mailbox activity stop until the server returns.</li>
+<li>DTLS fingerprints were exchanged through the signaling server, so a malicious server could substitute them and sit in the middle. M4's device identity keys and safety numbers close that gap.</li>
 </ol>
-<p>When these make sense, return to the course and start the M2 build tasks.</p>
+</div>
 
       </article>
 

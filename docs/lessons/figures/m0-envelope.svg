@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 252">
+  <defs>
+    <marker id="arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+  </defs>
+
+  <text x="70" y="26" class="dg-title">One message, two layers</text>
+
+  <rect x="66" y="42" width="728" height="156" rx="16" class="dg-plain"/>
+
+  <rect x="86" y="60" width="342" height="120" rx="12" class="dg-box-accent"/>
+  <text x="104" y="86" class="dg-title">Envelope: routing fields</text>
+  <text x="104" y="112" class="dg-mono">id · from · to · sent_at · kind</text>
+  <text x="104" y="140" class="dg-text">The server reads these to route,</text>
+  <text x="104" y="158" class="dg-text">deduplicate and store the message.</text>
+
+  <line x1="436" y1="120" x2="466" y2="120" class="dg-line-accent" marker-end="url(#arrow-acc)"/>
+
+  <rect x="474" y="60" width="300" height="120" rx="12" class="dg-box"/>
+  <g transform="translate(492 80)">
+    <rect x="0" y="11" width="22" height="17" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.8"/>
+    <path d="M 4 11 L 4 7 A 7 7 0 0 1 18 7 L 18 11" fill="none" stroke="var(--accent)" stroke-width="1.8"/>
+    <circle cx="11" cy="19" r="1.8" fill="var(--accent)"/>
+  </g>
+  <text x="524" y="87" class="dg-title">Body: locked on the device</text>
+  <text x="492" y="122" class="dg-mono">nonce + ciphertext</text>
+  <text x="492" y="148" class="dg-text">The server stores it,</text>
+  <text x="492" y="166" class="dg-text">but cannot open it after M4.</text>
+
+  <text x="430" y="230" text-anchor="middle" class="dg-small">Before M4 the body is plain text while you debug. After M4 the envelope stays the same and only the body becomes a locked box.</text>
+</svg>

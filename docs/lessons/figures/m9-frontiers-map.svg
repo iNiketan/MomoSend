@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 344">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow"/>
+    </marker>
+  </defs>
+
+  <rect x="310" y="132" width="240" height="88" rx="16" class="dg-box-accent"/>
+  <text x="430" y="162" text-anchor="middle" class="dg-title">MomoSend after M8</text>
+  <text x="430" y="184" text-anchor="middle" class="dg-small">1:1 text · direct P2P + mailbox</text>
+  <text x="430" y="202" text-anchor="middle" class="dg-small">encrypted · load balanced · measured</text>
+
+  <rect x="24" y="16" width="256" height="92" rx="14" class="dg-box"/>
+  <text x="42" y="44" class="dg-title">More people</text>
+  <text x="42" y="68" class="dg-small">Group chats · fan-out and keys</text>
+  <text x="42" y="88" class="dg-small">Multiple devices per account</text>
+
+  <rect x="580" y="16" width="256" height="92" rx="14" class="dg-box"/>
+  <text x="598" y="44" class="dg-title">More bytes</text>
+  <text x="598" y="68" class="dg-small">Encrypted attachments · blob store</text>
+  <text x="598" y="88" class="dg-small">TURN at scale · relay bandwidth</text>
+
+  <rect x="24" y="232" width="256" height="100" rx="14" class="dg-box"/>
+  <text x="42" y="260" class="dg-title">More places</text>
+  <text x="42" y="284" class="dg-small">Federation · servers talking</text>
+  <text x="42" y="304" class="dg-small">Geo distribution · latency, law</text>
+
+  <rect x="580" y="232" width="256" height="100" rx="14" class="dg-box"/>
+  <text x="598" y="260" class="dg-title">More platforms</text>
+  <text x="598" y="284" class="dg-small">Push notifications · mobile clients</text>
+  <text x="598" y="304" class="dg-small">Kubernetes, when it is earned</text>
+
+  <line x1="316" y1="138" x2="288" y2="92" class="dg-line-dashed" marker-end="url(#arrow)"/>
+  <line x1="544" y1="138" x2="572" y2="92" class="dg-line-dashed" marker-end="url(#arrow)"/>
+  <line x1="316" y1="214" x2="288" y2="260" class="dg-line-dashed" marker-end="url(#arrow)"/>
+  <line x1="544" y1="214" x2="572" y2="260" class="dg-line-dashed" marker-end="url(#arrow)"/>
+</svg>

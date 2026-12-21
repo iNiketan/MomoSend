@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 212">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow"/>
+    </marker>
+    <marker id="arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+  </defs>
+
+  <rect x="24" y="36" width="142" height="78" rx="12" class="dg-box-accent"/>
+  <text x="95" y="66" text-anchor="middle" class="dg-title">1. Requirements</text>
+  <text x="95" y="88" text-anchor="middle" class="dg-text">what and how well</text>
+
+  <line x1="170" y1="75" x2="186" y2="75" class="dg-line" marker-end="url(#arrow)"/>
+
+  <rect x="190" y="36" width="142" height="78" rx="12" class="dg-box"/>
+  <text x="261" y="66" text-anchor="middle" class="dg-title">2. Estimate</text>
+  <text x="261" y="88" text-anchor="middle" class="dg-text">users, msg/s, GB</text>
+
+  <line x1="336" y1="75" x2="352" y2="75" class="dg-line" marker-end="url(#arrow)"/>
+
+  <rect x="356" y="36" width="142" height="78" rx="12" class="dg-box"/>
+  <text x="427" y="66" text-anchor="middle" class="dg-title">3. Sketch</text>
+  <text x="427" y="88" text-anchor="middle" class="dg-text">parts and paths</text>
+
+  <line x1="502" y1="75" x2="518" y2="75" class="dg-line" marker-end="url(#arrow)"/>
+
+  <rect x="522" y="36" width="142" height="78" rx="12" class="dg-box"/>
+  <text x="593" y="66" text-anchor="middle" class="dg-title">4. Bottleneck</text>
+  <text x="593" y="88" text-anchor="middle" class="dg-text">what runs out first</text>
+
+  <line x1="668" y1="75" x2="684" y2="75" class="dg-line" marker-end="url(#arrow)"/>
+
+  <rect x="688" y="36" width="142" height="78" rx="12" class="dg-box"/>
+  <text x="759" y="66" text-anchor="middle" class="dg-title">5. Tradeoff</text>
+  <text x="759" y="88" text-anchor="middle" class="dg-text">write the ADR</text>
+
+  <path d="M 759 118 L 759 164 L 95 164 L 95 122" class="dg-line-dashed" marker-end="url(#arrow-acc)"/>
+  <rect x="320" y="150" width="220" height="28" rx="14" class="dg-plain"/>
+  <text x="430" y="169" text-anchor="middle" class="dg-text">repeat until clear enough to build</text>
+</svg>

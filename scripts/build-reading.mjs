@@ -181,12 +181,124 @@ function relLink(fromOut, toOut, hash = "") {
   return rel + hash;
 }
 
-function runPandoc(srcPath) {
+const CALLOUT_LABELS = {
+  key: "Key idea",
+  warn: "Watch out",
+  try: "Try it",
+  answer: "Answer guide",
+  lab: "Design lab",
+  note: "Note",
+};
+
+// Minimal inline formatting for text inside visual blocks (flow steps and cards).
+function inlineFmt(text) {
+  return escapeHtml(text)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+}
+
+// Visual blocks in the lesson Markdown:
+//   ::: key / warn / try / answer / lab / note   -> a callout box (Markdown allowed inside)
+//   ::: flow                                     -> numbered step cards, lines like "1. Title | Description"
+//   ::: cards                                    -> card grid, lines like "Title | Description"
+function preprocessMarkdown(markdown, page) {
+  const lines = markdown.replace(/\r\n/g, "\n").split("\n");
+  const out = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const match = lines[i].match(/^:::\s*([a-z-]+)\s*$/);
+    if (!match) {
+      out.push(lines[i]);
+      i++;
+      continue;
+    }
+
+    const kind = match[1];
+    const buf = [];
+    i++;
+    while (i < lines.length && !/^:::\s*$/.test(lines[i])) {
+      buf.push(lines[i]);
+      i++;
+    }
+    if (i >= lines.length) {
+      throw new Error(`Unclosed "::: ${kind}" block in ${page.src}`);
+    }
+    i++; // skip closing :::
+
+    if (CALLOUT_LABELS[kind]) {
+      out.push(
+        `<div class="callout ${kind}" role="note">`,
+        "",
+        `<p class="callout-label">${CALLOUT_LABELS[kind]}</p>`,
+        "",
+        ...buf,
+        "",
+        "</div>",
+        ""
+      );
+      continue;
+    }
+
+    if (kind === "flow") {
+      const items = buf
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => {
+          const cleaned = line.replace(/^\d+[.)]\s*/, "");
+          const [title, ...rest] = cleaned.split("|").map((part) => part.trim());
+          return { title, desc: rest.join(" | ") };
+        });
+      const html =
+        '<ol class="flow">' +
+        items
+          .map(
+            (item) =>
+              `<li><span class="flow-title">${inlineFmt(item.title)}</span>${
+                item.desc ? `<span class="flow-desc">${inlineFmt(item.desc)}</span>` : ""
+              }</li>`
+          )
+          .join("") +
+        "</ol>";
+      out.push(html, "");
+      continue;
+    }
+
+    if (kind === "cards") {
+      const items = buf
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => {
+          const [title, ...rest] = line.split("|").map((part) => part.trim());
+          return { title, text: rest.join(" | ") };
+        });
+      const html =
+        '<div class="card-grid">' +
+        items
+          .map(
+            (item) =>
+              `<div class="card"><h4 class="card-title">${inlineFmt(item.title)}</h4>${
+                item.text ? `<p class="card-text">${inlineFmt(item.text)}</p>` : ""
+              }</div>`
+          )
+          .join("") +
+        "</div>";
+      out.push(html, "");
+      continue;
+    }
+
+    throw new Error(`Unknown visual block "::: ${kind}" in ${page.src}`);
+  }
+
+  return out.join("\n");
+}
+
+function runPandoc(markdown) {
   try {
     return execFileSync(
       "pandoc",
-      ["--from=gfm", "--to=html5", "--wrap=none", srcPath],
-      { encoding: "utf8" }
+      ["--from=gfm", "--to=html5", "--wrap=none"],
+      { encoding: "utf8", input: markdown, maxBuffer: 32 * 1024 * 1024 }
     );
   } catch (err) {
     if (err && err.code === "ENOENT") {
@@ -197,6 +309,31 @@ function runPandoc(srcPath) {
     }
     throw err;
   }
+}
+
+// Inline a local SVG as a theme-aware figure. IDs inside the SVG are prefixed so
+// several diagrams on one page never collide.
+function inlineDiagram(src, alt, page, index) {
+  const abs = path.resolve(path.dirname(path.join(root, page.src)), src);
+  let svg = readFileSync(abs, "utf8");
+  svg = svg.replace(/<\?xml[^>]*\?>\s*/, "").replace(/<!--[\s\S]*?-->\s*/g, "").trim();
+
+  const prefix = `dg-${path.basename(src, ".svg")}-${index}`;
+  svg = svg.replace(/\bid="([^"]+)"/g, (match, id) => `id="${prefix}-${id}"`);
+  svg = svg.replace(/url\(#([^)]+)\)/g, (match, id) => `url(#${prefix}-${id})`);
+
+  let minWidth = 620;
+  const viewBox = svg.match(/viewBox="([^"]+)"/);
+  if (viewBox) {
+    const parts = viewBox[1].trim().split(/[\s,]+/).map(Number);
+    if (parts.length === 4 && parts[2] > 0) {
+      minWidth = Math.max(520, Math.min(720, Math.round(parts[2] * 0.86)));
+    }
+  }
+
+  const altText = decodeEntities(alt);
+  svg = svg.replace(/<svg\b/, `<svg role="img" aria-label="${escapeHtml(altText)}"`);
+  return `<figure class="diagram" style="--dg-min:${minWidth}px"><div class="diagram-scroll">${svg}</div><figcaption>${escapeHtml(altText)}</figcaption></figure>`;
 }
 
 function buildToc(headings) {
@@ -255,6 +392,17 @@ function transformBody(raw, page) {
     const target = linkMap.get(abs);
     if (!target) return match;
     return `href="${relLink(page.out, target)}${hash ? `#${hash}` : ""}"`;
+  });
+
+  // Inline SVG figures referenced from Markdown as ![Caption](figures/name.svg).
+  let diagramIndex = 0;
+  body = body.replace(/<p><img src="([^"]+\.svg)" alt="([^"]*)" \/><\/p>/g, (match, src, alt) => {
+    diagramIndex++;
+    return inlineDiagram(src, alt, page, diagramIndex);
+  });
+  body = body.replace(/<img src="([^"]+\.svg)" alt="([^"]*)" \/>/g, (match, src, alt) => {
+    diagramIndex++;
+    return inlineDiagram(src, alt, page, diagramIndex);
   });
 
   // Section rules before headings are redundant with the heading border.
@@ -397,7 +545,8 @@ ${js}
 for (const page of pages) {
   const srcPath = path.join(root, page.src);
   const outPath = path.join(root, page.out);
-  const fragment = runPandoc(srcPath);
+  const markdown = readFileSync(srcPath, "utf8");
+  const fragment = runPandoc(preprocessMarkdown(markdown, page));
   const { body, headings } = transformBody(fragment, page);
   const html = renderPage(page, body, headings);
   mkdirSync(path.dirname(outPath), { recursive: true });

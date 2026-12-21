@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 334">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow"/>
+    </marker>
+    <marker id="arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+    <marker id="arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-warn"/>
+    </marker>
+  </defs>
+
+  <rect x="18" y="18" width="402" height="300" rx="14" class="dg-plain"/>
+  <text x="219" y="46" text-anchor="middle" class="dg-title dg-accent-text">Normal key directory</text>
+
+  <rect x="40" y="78" width="126" height="56" rx="12" class="dg-box-accent"/>
+  <text x="103" y="111" text-anchor="middle" class="dg-title">Alice</text>
+  <rect x="272" y="78" width="126" height="56" rx="12" class="dg-box-accent"/>
+  <text x="335" y="111" text-anchor="middle" class="dg-title">Bob</text>
+
+  <line x1="172" y1="106" x2="264" y2="106" class="dg-line-accent" marker-end="url(#arrow-acc)"/>
+  <text x="219" y="98" text-anchor="middle" class="dg-small">Bob's real key</text>
+  <text x="219" y="126" text-anchor="middle" class="dg-small">encrypted</text>
+
+  <text x="219" y="164" text-anchor="middle" class="dg-small">Both devices compute the same safety number:</text>
+  <rect x="72" y="176" width="294" height="38" rx="10" class="dg-box-accent"/>
+  <text x="219" y="200" text-anchor="middle" class="dg-mono">4821 0937 6610 2244</text>
+  <text x="219" y="242" text-anchor="middle" class="dg-small dg-accent-text">same digits on both screens → verified</text>
+
+  <text x="219" y="282" text-anchor="middle" class="dg-small">Alice and Bob compare the code in person</text>
+  <text x="219" y="298" text-anchor="middle" class="dg-small">or over a channel the server does not control.</text>
+
+  <line x1="440" y1="30" x2="440" y2="306" class="dg-line-dashed"/>
+
+  <rect x="458" y="18" width="384" height="300" rx="14" class="dg-plain"/>
+  <text x="650" y="46" text-anchor="middle" class="dg-title dg-warn-text">Server swaps Bob's key</text>
+
+  <rect x="472" y="78" width="96" height="56" rx="12" class="dg-box-accent"/>
+  <text x="520" y="111" text-anchor="middle" class="dg-title">Alice</text>
+  <rect x="586" y="72" width="128" height="68" rx="12" class="dg-box-warn"/>
+  <text x="650" y="98" text-anchor="middle" class="dg-title">Malicious</text>
+  <text x="650" y="114" text-anchor="middle" class="dg-title">server</text>
+  <text x="650" y="130" text-anchor="middle" class="dg-small">reads &amp; rewrites</text>
+  <rect x="732" y="78" width="96" height="56" rx="12" class="dg-box"/>
+  <text x="780" y="111" text-anchor="middle" class="dg-title">Bob</text>
+
+  <line x1="572" y1="106" x2="582" y2="106" class="dg-line" marker-end="url(#arrow-warn)"/>
+  <line x1="718" y1="106" x2="728" y2="106" class="dg-line" marker-end="url(#arrow-warn)"/>
+  <text x="520" y="150" text-anchor="middle" class="dg-small">encrypts to fake key</text>
+  <text x="780" y="150" text-anchor="middle" class="dg-small">re-encrypted copy</text>
+
+  <text x="650" y="176" text-anchor="middle" class="dg-small">Safety numbers do not match:</text>
+  <rect x="470" y="188" width="166" height="36" rx="10" class="dg-box-warn"/>
+  <text x="553" y="211" text-anchor="middle" class="dg-mono">4821 0937 6610</text>
+  <rect x="656" y="188" width="170" height="36" rx="10" class="dg-box-warn"/>
+  <text x="741" y="211" text-anchor="middle" class="dg-mono">9305 5521 7742</text>
+  <text x="650" y="250" text-anchor="middle" class="dg-small dg-warn-text">different digits → verification fails, chat warns</text>
+  <text x="650" y="284" text-anchor="middle" class="dg-small">TOFU accepts the first key it sees.</text>
+  <text x="650" y="300" text-anchor="middle" class="dg-small">Only out-of-band comparison closes this gap.</text>
+</svg>

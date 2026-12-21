@@ -25,6 +25,12 @@
   --accent-soft: #e2f1ee;
   --code-bg: #f3f0e8;
   --code-border: #e2dccd;
+  --warn: #a8550a;
+  --warn-bg: #fdf2e1;
+  --try: #3556c9;
+  --try-bg: #ecf0fe;
+  --answer: #6b46a3;
+  --answer-bg: #f3eefb;
   --topbar-bg: rgba(251, 250, 247, 0.86);
   --shadow: 0 1px 2px rgba(24, 30, 36, 0.04), 0 10px 28px rgba(24, 30, 36, 0.06);
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
@@ -47,6 +53,12 @@
   --accent-soft: #13312c;
   --code-bg: #1a2125;
   --code-border: #2a3238;
+  --warn: #f0b35e;
+  --warn-bg: #2a2014;
+  --try: #93aaff;
+  --try-bg: #17213a;
+  --answer: #c4a7f0;
+  --answer-bg: #241b33;
   --topbar-bg: rgba(16, 20, 22, 0.86);
   --shadow: none;
 }
@@ -631,6 +643,340 @@ input:focus-visible {
   opacity: 0.82;
 }
 
+/* Visual blocks: callouts, flows, cards, diagrams */
+
+.prose .callout {
+  margin: 1.6rem 0;
+  padding: 0.95rem 1.1rem 0.95rem 1.05rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 0.97em;
+}
+
+.prose .callout > :first-child {
+  margin-top: 0;
+}
+
+.prose .callout > :last-child {
+  margin-bottom: 0;
+}
+
+.prose .callout-label {
+  margin: 0 0 0.4rem;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.callout.key {
+  background: var(--accent-soft);
+  border-color: transparent;
+  border-left-color: var(--accent);
+}
+
+.callout.warn {
+  background: var(--warn-bg);
+  border-color: transparent;
+  border-left-color: var(--warn);
+}
+
+.prose .callout.warn .callout-label {
+  color: var(--warn);
+}
+
+.callout.try {
+  background: var(--try-bg);
+  border-color: transparent;
+  border-left-color: var(--try);
+}
+
+.prose .callout.try .callout-label {
+  color: var(--try);
+}
+
+.callout.answer {
+  background: var(--answer-bg);
+  border-color: transparent;
+  border-left-color: var(--answer);
+}
+
+.prose .callout.answer .callout-label {
+  color: var(--answer);
+}
+
+.callout.lab {
+  background: var(--surface-2);
+  border-left-color: var(--border-strong);
+}
+
+.prose .callout.lab .callout-label {
+  color: var(--muted);
+}
+
+.prose .callout p,
+.prose .callout ul,
+.prose .callout ol {
+  margin-bottom: 0.55em;
+}
+
+.prose .callout ul,
+.prose .callout ol {
+  padding-left: 1.25em;
+}
+
+.prose ol.flow {
+  display: flex;
+  align-items: stretch;
+  gap: 1.5rem;
+  list-style: none;
+  margin: 1.5rem 0;
+  padding: 0.15rem 0.15rem 0.8rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  counter-reset: flow;
+}
+
+.prose ol.flow > li {
+  counter-increment: flow;
+  flex: 1 1 0;
+  min-width: 128px;
+  max-width: 240px;
+  position: relative;
+  margin: 0;
+  padding: 0.7rem 0.8rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.prose ol.flow > li::before {
+  content: counter(flow);
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-bottom: 0.45rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .prose ol.flow > li::before {
+  color: #0c1413;
+}
+
+.prose ol.flow > li:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  right: -1.16rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.flow-title {
+  display: block;
+  margin-bottom: 0.18rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.flow-desc {
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.flow-title code,
+.flow-desc code {
+  font-size: 0.92em;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.85rem;
+  margin: 1.5rem 0;
+}
+
+.card {
+  padding: 0.85rem 0.95rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.prose .card-title {
+  margin: 0 0 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--accent);
+}
+
+.prose .card-text {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.card-text code {
+  font-size: 0.9em;
+}
+
+.prose .diagram {
+  margin: 1.7rem 0;
+  padding: 1rem 0.95rem 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.diagram-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.2rem;
+}
+
+.diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: var(--dg-min, 620px);
+  margin: 0 auto;
+}
+
+.prose .diagram figcaption {
+  margin-top: 0.65rem;
+  padding: 0 0.25rem;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Shared classes for inline SVG diagrams. Text and fills follow the theme. */
+.diagram svg text {
+  font-family: var(--sans);
+}
+
+.dg-box {
+  fill: var(--surface-2);
+  stroke: var(--border-strong);
+  stroke-width: 1.25;
+}
+
+.dg-plain {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 1.25;
+}
+
+.dg-box-accent {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.dg-box-warn {
+  fill: var(--warn-bg);
+  stroke: var(--warn);
+  stroke-width: 1.25;
+}
+
+.dg-box-try {
+  fill: var(--try-bg);
+  stroke: var(--try);
+  stroke-width: 1.25;
+}
+
+.dg-title {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+.dg-text {
+  font-size: 12px;
+  fill: var(--muted);
+}
+
+.dg-small {
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.dg-mono,
+.diagram svg text.dg-mono {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--text-soft);
+}
+
+.dg-accent-text {
+  fill: var(--accent);
+}
+
+.dg-warn-text {
+  fill: var(--warn);
+}
+
+.dg-line {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.dg-line-accent {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.75;
+}
+
+.dg-line-dashed {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.dg-arrow {
+  fill: var(--border-strong);
+}
+
+.dg-arrow-accent {
+  fill: var(--accent);
+}
+
+.dg-arrow-warn {
+  fill: var(--warn);
+}
+
+.dg-dot {
+  fill: var(--accent);
+}
+
 /* Mobile contents */
 
 .mobile-bar {
@@ -869,7 +1215,7 @@ input:focus-visible {
   <div class="layout">
     <aside class="sidebar" aria-label="On this page">
       <p class="sidebar-label">On this page</p>
-      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-the-design-loop">1. The design loop</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#functional-and-non-functional-requirements">Functional and non-functional requirements</a></li></ul></li><li><a class="toc-link toc-h2" href="#2-estimate-size-before-choosing-tools">2. Estimate size before choosing tools</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#what-breaks-first">What breaks first</a></li></ul></li><li><a class="toc-link toc-h2" href="#3-from-requirements-to-components">3. From requirements to components</a></li><li><a class="toc-link toc-h2" href="#4-designing-the-envelope-and-the-first-protocol-messages">4. Designing the envelope and the first protocol messages</a></li><li><a class="toc-link toc-h2" href="#5-decisions-and-adrs">5. Decisions and ADRs</a></li><li><a class="toc-link toc-h2" href="#6-what-the-skeleton-should-include">6. What the skeleton should include</a></li><li><a class="toc-link toc-h2" href="#7-design-lab-guide">7. Design lab guide</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul>
+      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-requirements-what-and-how-well">1. Requirements: what and how well</a></li><li><a class="toc-link toc-h2" href="#2-estimate-before-choosing-tools">2. Estimate before choosing tools</a></li><li><a class="toc-link toc-h2" href="#3-three-server-roles-one-picture">3. Three server roles, one picture</a></li><li><a class="toc-link toc-h2" href="#4-the-envelope-and-the-first-protocol-messages">4. The envelope and the first protocol messages</a></li><li><a class="toc-link toc-h2" href="#5-adrs-and-what-done-looks-like">5. ADRs and what &quot;done&quot; looks like</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a></li></ul>
       <div class="tracker" data-unit="checks">
         <p class="tracker-title">Lesson check</p>
         <p class="tracker-count">0 of 0 checks done</p>
@@ -882,7 +1228,7 @@ input:focus-visible {
       <div class="mobile-bar">
         <details class="mobile-toc">
           <summary>Contents &amp; progress</summary>
-          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-the-design-loop">1. The design loop</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#functional-and-non-functional-requirements">Functional and non-functional requirements</a></li></ul></li><li><a class="toc-link toc-h2" href="#2-estimate-size-before-choosing-tools">2. Estimate size before choosing tools</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#what-breaks-first">What breaks first</a></li></ul></li><li><a class="toc-link toc-h2" href="#3-from-requirements-to-components">3. From requirements to components</a></li><li><a class="toc-link toc-h2" href="#4-designing-the-envelope-and-the-first-protocol-messages">4. Designing the envelope and the first protocol messages</a></li><li><a class="toc-link toc-h2" href="#5-decisions-and-adrs">5. Decisions and ADRs</a></li><li><a class="toc-link toc-h2" href="#6-what-the-skeleton-should-include">6. What the skeleton should include</a></li><li><a class="toc-link toc-h2" href="#7-design-lab-guide">7. Design lab guide</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul></div>
+          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-requirements-what-and-how-well">1. Requirements: what and how well</a></li><li><a class="toc-link toc-h2" href="#2-estimate-before-choosing-tools">2. Estimate before choosing tools</a></li><li><a class="toc-link toc-h2" href="#3-three-server-roles-one-picture">3. Three server roles, one picture</a></li><li><a class="toc-link toc-h2" href="#4-the-envelope-and-the-first-protocol-messages">4. The envelope and the first protocol messages</a></li><li><a class="toc-link toc-h2" href="#5-adrs-and-what-done-looks-like">5. ADRs and what &quot;done&quot; looks like</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a></li></ul></div>
           <div class="tracker" data-unit="checks">
         <p class="tracker-title">Lesson check</p>
         <p class="tracker-count">0 of 0 checks done</p>
@@ -895,23 +1241,58 @@ input:focus-visible {
       <article class="prose">
 <p class="kicker">MomoSend · Lesson M0</p>
 <h1 id="m0-lesson-how-systems-are-designed-and-project-setup">M0 lesson: How systems are designed, and project setup</h1>
-<p>This is the first lesson of the course. It has almost no code. That is on purpose. Most bad systems were decided before the first line of code was written: unclear requirements, guessed sizes, no agreement on what a message even is, and tools chosen because they sound impressive.</p>
-<p>By the end of this lesson you should be able to turn an idea into requirements, estimate its size with arithmetic, sketch its parts, and write down the first version of its protocol. Then you will set up an empty repo that proves the toolchain works.</p>
-<p>Read primer sections 1, 2, 3, and 8 first or alongside this lesson.</p>
-<h2 id="1-the-design-loop">1. The design loop</h2>
-<p>System design is not a list of technologies. It is a loop you run until the design is clear enough to build.</p>
-<ol type="1">
-<li>Write down requirements. What must the system do, and how well?</li>
-<li>Estimate size. How many users, messages, bytes, and open connections?</li>
-<li>Sketch components and the path a message takes through them.</li>
-<li>Find the bottleneck, the resource that runs out first.</li>
-<li>Make a tradeoff, write it down, and expect to revisit it when you measure something.</li>
-</ol>
-<p>A design is good when it fits its constraints. A design that ignores constraints is just a diagram.</p>
-<h3 id="functional-and-non-functional-requirements">Functional and non-functional requirements</h3>
-<p>Functional requirements describe behavior. "Alice can send Bob a text message." "Bob receives it after coming back online."</p>
-<p>Non-functional requirements describe quality. "A message accepted by the server survives a restart." "The server cannot read message bodies after M4." "Delivery takes under five seconds when both users are online." "The system runs on one local machine."</p>
-<p>Non-functional requirements shape architecture more than features do. Look at the chain from requirement to design in MomoSend:</p>
+<p>M0 has almost no code on purpose. You learn the design loop, then leave behind five small artifacts: requirements, an architecture sketch, a capacity estimate, a stack decision, and a repo skeleton that runs.</p>
+<figure class="diagram" style="--dg-min:720px"><div class="diagram-scroll"><svg role="img" aria-label="The design loop: requirements, estimate, sketch, bottleneck, tradeoff, then repeat" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 212">
+  <defs>
+    <marker id="dg-m0-design-loop-1-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow"/>
+    </marker>
+    <marker id="dg-m0-design-loop-1-arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+  </defs>
+
+  <rect x="24" y="36" width="142" height="78" rx="12" class="dg-box-accent"/>
+  <text x="95" y="66" text-anchor="middle" class="dg-title">1. Requirements</text>
+  <text x="95" y="88" text-anchor="middle" class="dg-text">what and how well</text>
+
+  <line x1="170" y1="75" x2="186" y2="75" class="dg-line" marker-end="url(#dg-m0-design-loop-1-arrow)"/>
+
+  <rect x="190" y="36" width="142" height="78" rx="12" class="dg-box"/>
+  <text x="261" y="66" text-anchor="middle" class="dg-title">2. Estimate</text>
+  <text x="261" y="88" text-anchor="middle" class="dg-text">users, msg/s, GB</text>
+
+  <line x1="336" y1="75" x2="352" y2="75" class="dg-line" marker-end="url(#dg-m0-design-loop-1-arrow)"/>
+
+  <rect x="356" y="36" width="142" height="78" rx="12" class="dg-box"/>
+  <text x="427" y="66" text-anchor="middle" class="dg-title">3. Sketch</text>
+  <text x="427" y="88" text-anchor="middle" class="dg-text">parts and paths</text>
+
+  <line x1="502" y1="75" x2="518" y2="75" class="dg-line" marker-end="url(#dg-m0-design-loop-1-arrow)"/>
+
+  <rect x="522" y="36" width="142" height="78" rx="12" class="dg-box"/>
+  <text x="593" y="66" text-anchor="middle" class="dg-title">4. Bottleneck</text>
+  <text x="593" y="88" text-anchor="middle" class="dg-text">what runs out first</text>
+
+  <line x1="668" y1="75" x2="684" y2="75" class="dg-line" marker-end="url(#dg-m0-design-loop-1-arrow)"/>
+
+  <rect x="688" y="36" width="142" height="78" rx="12" class="dg-box"/>
+  <text x="759" y="66" text-anchor="middle" class="dg-title">5. Tradeoff</text>
+  <text x="759" y="88" text-anchor="middle" class="dg-text">write the ADR</text>
+
+  <path d="M 759 118 L 759 164 L 95 164 L 95 122" class="dg-line-dashed" marker-end="url(#dg-m0-design-loop-1-arrow-acc)"/>
+  <rect x="320" y="150" width="220" height="28" rx="14" class="dg-plain"/>
+  <text x="430" y="169" text-anchor="middle" class="dg-text">repeat until clear enough to build</text>
+</svg></div><figcaption>The design loop: requirements, estimate, sketch, bottleneck, tradeoff, then repeat</figcaption></figure>
+<div class="callout key" role="note">
+
+<p class="callout-label">Key idea</p>
+
+<p><strong>System design is a loop, not a list of tools.</strong> You write requirements, estimate size, sketch parts, find the bottleneck, make a tradeoff, and repeat. A design is good when it fits its constraints.</p>
+</div>
+
+<h2 id="1-requirements-what-and-how-well">1. Requirements: what and how well</h2>
+<p>Functional requirements describe behavior. Non-functional requirements describe quality with a number. Non-functional requirements shape architecture more than features do.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -922,78 +1303,44 @@ input:focus-visible {
 <tbody>
 <tr>
 <td>A message must not be silently lost</td>
-<td>Store before acknowledging, keep an outbox on the sender, retry until acked, deduplicate</td>
+<td>Store before ack, sender outbox, retries, dedupe</td>
 </tr>
 <tr>
-<td>Server must not read message bodies (from M4)</td>
-<td>Keys live on devices, server stores ciphertext, no server-side search or previews</td>
+<td>The server must not read message bodies (from M4)</td>
+<td>Keys stay on devices, server stores ciphertext, no server-side search</td>
 </tr>
 <tr>
 <td>Works when a peer is offline</td>
-<td>A durable mailbox on the server, plus a client that fetches on reconnect</td>
+<td>Durable mailbox on the server, fetch on reconnect</td>
 </tr>
 <tr>
-<td>Works when both peers are online, without server bandwidth</td>
-<td>Direct P2P data channel, with a fallback when direct fails</td>
+<td>Works online without server bandwidth</td>
+<td>Direct P2P data channel, with fallback when direct fails</td>
 </tr>
 <tr>
-<td>Must scale out later and survive one app server dying</td>
-<td>Shared state in Postgres and Redis, stateless HTTP handlers, load balancer health checks</td>
+<td>Must scale out and survive one app server dying</td>
+<td>Shared Postgres and Redis, stateless handlers, load balancer</td>
 </tr>
 <tr>
-<td>Runs on a local server I own</td>
-<td>Small operational footprint at first, one database, Docker Compose for the scaled version</td>
+<td>Runs on my own local server</td>
+<td>Small footprint at first, Docker Compose for the scaled version</td>
 </tr>
 </tbody>
 </table></div>
-<p>Two habits make requirements useful.</p>
-<p>Make non-functional requirements measurable. "Fast" is not a requirement. "p95 store latency under 200 ms on the local server" is a number you can test later in M8. "Reliable" becomes "an accepted message is still delivered after the server restarts, and never appears twice."</p>
-<p>Separate v1 from later. MomoSend v1 is one-to-one text messages on devices you control. Groups, attachments, calls, push notifications, and multiple devices per account are explicitly out of scope. Writing down what you are not building prevents half-finished features from weakening the core.</p>
-<p>Your <code>docs/requirements.md</code> can be short. Here is a shape that works:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># MomoSend requirements</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">## Problem</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>One or two sentences: what problem and for whom.</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">## Main flows</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Alice sends Bob a message while Bob is online.</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Alice sends Bob a message while Bob is offline; Bob receives it when he returns.</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Alice sees whether the message was delivered and read.</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">## Functional requirements (v1)</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Numbered list, each a single testable behavior.</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="fu">## Non-functional requirements (v1)</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Durability: ...</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Latency targets: ...</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Privacy: ...</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Operations: ...</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Out of scope for v1: ...</span></code></pre></div>
-<p>Write the latency and retention targets as your own choices. If you do not have a strong opinion yet, pick a starting number and mark it as provisional. You will test it in M8.</p>
-<h2 id="2-estimate-size-before-choosing-tools">2. Estimate size before choosing tools</h2>
-<p>Estimating is arithmetic with stated assumptions. The goal is not precision. The goal is to know whether a design needs one server or fifty, and which resource runs out first.</p>
-<p>The method for a messenger:</p>
-<ol type="1">
-<li>Write assumptions: users, messages per user per day, peak multiplier, fraction online, bytes per message, control messages per message.</li>
-<li>Compute average messages per second: users times messages per day, divided by 86,400 seconds.</li>
-<li>Multiply by the peak factor for peak messages per second.</li>
-<li>Compute storage: messages per day times bytes per message, then per year.</li>
-<li>Compute concurrent connections: users times fraction online.</li>
-<li>Multiply by control overhead: every message also produces acknowledgements and receipts.</li>
-</ol>
-<p>Here is the medium-size case worked out, with 100,000 users, 40 messages per day each, peaks at 3x average, 10 percent online, and 1 KB per stored message:</p>
-<ul>
-<li>Messages per day: 100,000 x 40 = 4,000,000.</li>
-<li>Average per second: 4,000,000 / 86,400 = about 46.</li>
-<li>Peak per second: 46 x 3 = about 139.</li>
-<li>Concurrent online users: 100,000 x 0.10 = 10,000 open connections.</li>
-<li>Storage per day: 4,000,000 x 1 KB = 4 GB.</li>
-<li>Storage per year: 4 GB x 365 = about 1.46 TB.</li>
-</ul>
-<p>Now read the result. About 139 message writes per second at peak is comfortable for one Postgres primary. Ten thousand WebSockets fit on one or two app servers if each connection costs tens of kilobytes of memory. The first real constraint is not writes. It is storage growth and the fact that one machine is a single point of failure. A load balancer with two app servers and a replicated database starts to make sense for availability, not throughput.</p>
-<p>The full three-size table is in primer section 8. Copy the assumptions into <code>docs/design/000-capacity.md</code> and recompute with your own numbers. Later, in M3 and M6, you will replace guesses with measured values. The control message multiplier of 3 is a guess until you count real acks and receipts.</p>
-<h3 id="what-breaks-first">What breaks first</h3>
-<p>For each size, name the resource that fails first and the smallest change that buys the next 10x.</p>
+<ol class="flow"><li><span class="flow-title">Requirement</span><span class="flow-desc">&quot;An accepted message survives a restart&quot;</span></li><li><span class="flow-title">Design choice</span><span class="flow-desc">Save the row before acking; keep a sender outbox; retry with the same id</span></li><li><span class="flow-title">Proof later</span><span class="flow-desc">M3 kills the server mid-send and the retry converges</span></li></ol>
+
+<div class="callout try" role="note">
+
+<p class="callout-label">Try it</p>
+
+<p><strong>Write NFRs as numbers.</strong> "Fast" is not a requirement. "p95 store latency under 200 ms" and "undelivered mail expires after 7 days" are numbers you can test in M8. Pick provisional values now.</p>
+</div>
+
+<h2 id="2-estimate-before-choosing-tools">2. Estimate before choosing tools</h2>
+<p>Estimating is arithmetic with stated assumptions. Here is the medium-size case: 100,000 users, 40 messages per day each, peaks at 3x average, 10 percent online, 1 KB per stored message.</p>
+<div class="card-grid"><div class="card"><h4 class="card-title">100,000 users</h4><p class="card-text">40 messages per day each</p></div><div class="card"><h4 class="card-title">~46 messages/sec</h4><p class="card-text">4,000,000 per day ÷ 86,400</p></div><div class="card"><h4 class="card-title">~139 messages/sec peak</h4><p class="card-text">at 3x average</p></div><div class="card"><h4 class="card-title">10,000 open sockets</h4><p class="card-text">10 percent online</p></div><div class="card"><h4 class="card-title">4 GB per day</h4><p class="card-text">1 KB per message</p></div><div class="card"><h4 class="card-title">~1.46 TB per year</h4><p class="card-text">before control messages and replicas</p></div></div>
+
+<p>Now ask what breaks first at each size.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1005,157 +1352,128 @@ input:focus-visible {
 <tbody>
 <tr>
 <td>1,000 users</td>
-<td>No load problem. A crash or lost laptop loses the service</td>
+<td>A crash loses the only machine</td>
 <td>Backups, restart policy</td>
 </tr>
 <tr>
 <td>100,000 users</td>
-<td>Availability of one box; storage growth</td>
-<td>Second app server behind a load balancer, database backups, retention policy</td>
+<td>Single-machine availability, storage growth</td>
+<td>Second app server behind LB, backups, retention</td>
 </tr>
 <tr>
 <td>10,000,000 users</td>
-<td>Connection memory, database write throughput, coordination across many servers</td>
-<td>Many app servers, shared presence and pub/sub, partitioned and replicated database, retention as a product decision</td>
+<td>Connection memory, write throughput, coordination</td>
+<td>Many app servers, shared presence, partitioned database</td>
 </tr>
 </tbody>
 </table></div>
-<p>A good answer names the bottleneck and shows the arithmetic. "Use Redis" is not an answer. "At one million connections, heartbeat writes would be 33,000 per second, so heartbeats must never touch Postgres" is an answer.</p>
-<h2 id="3-from-requirements-to-components">3. From requirements to components</h2>
-<p>MomoSend has one client type, one server the user owns, and one optional direct path between devices. The server has three jobs, and the course builds them in this order.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Server role</th>
-<th>What it does</th>
-<th>Built in</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Mailbox</td>
-<td>Accepts a message from Alice, stores it durably, hands it to Bob when he connects or reconnects</td>
-<td>M1</td>
-</tr>
-<tr>
-<td>Signaling</td>
-<td>Helps two online devices find each other so they can open a direct connection</td>
-<td>M2</td>
-</tr>
-<tr>
-<td>Relay</td>
-<td>Forwards a message between two online devices when a direct connection is impossible</td>
-<td>M2 and M6</td>
-</tr>
-</tbody>
-</table></div>
-<pre><code>                    direct path: WebRTC data channel
-             +---------------------------------------------+
-             |                                             |
-       Alice&#39;s device                                Bob&#39;s device
-             |                                             |
-             +-------------+                 +-------------+
-                           |  signaling      |
-                           |  relay / mailbox
-                           v                 v
-                 MomoSend server on your local machine</code></pre>
-<p>Why build the mailbox first? Because it is the safety net. A direct connection is fast and cheap, but it has no memory. When Bob closes his laptop, only the mailbox can hold the message. If you build P2P first, you will discover the hard reliability problems later, on top of a protocol you already froze.</p>
-<p>In M6 the single server becomes several app servers behind a load balancer. The three roles stay the same. The mailbox moves to a shared Postgres, presence moves to Redis, and the in-process notification between a socket and a handler becomes a Redis publish/subscribe hop.</p>
-<h2 id="4-designing-the-envelope-and-the-first-protocol-messages">4. Designing the envelope and the first protocol messages</h2>
-<p>A protocol is just an agreed set of messages with agreed fields. You need the first version now so server and client can be written separately.</p>
-<p>The most useful split early is envelope versus body.</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;01JFA8Z3K4N9R2T7W6Y5X4V3B2&quot;</span><span class="fu">,</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;device-alice-7f3a&quot;</span><span class="fu">,</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;to&quot;</span><span class="fu">:</span> <span class="st">&quot;device-bob-91c2&quot;</span><span class="fu">,</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;sent_at&quot;</span><span class="fu">:</span> <span class="dv">1766000000000</span><span class="fu">,</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;message&quot;</span><span class="fu">,</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;body&quot;</span><span class="fu">:</span> <span class="st">&quot;see you at 6&quot;</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
-<p>Each field has a job:</p>
-<ul>
-<li><code>id</code>: generated by the sender before the first send attempt. It is the idempotency key. Every retry, and every copy sent over another path, reuses the same id. Sortable ids such as UUIDv7 or ULID make debugging easier.</li>
-<li><code>from</code> and <code>to</code>: device ids. They are routing information, not secrets. The server needs them, so they stay visible to the server even after encryption.</li>
-<li><code>sent_at</code>: the sender's wall clock in milliseconds. Useful for showing time in the UI. Do not use it to order messages, because device clocks drift and users can change them.</li>
-<li><code>kind</code>: the message type. It starts as <code>message</code> and grows later: acks, receipts, typing indicators, signaling messages.</li>
-<li><code>body</code>: the content. Plaintext in M1 to M3 so you can debug. After M4 it becomes a container holding a nonce and ciphertext in the same envelope.</li>
-</ul>
-<p>The server adds its own fields that are not part of the client envelope: <code>server_seq</code>, <code>stored_at</code>, <code>delivered_at</code>, <code>read_at</code>. Keeping client fields and server bookkeeping separate makes it clear what is trusted (server state) and what is a hint (client timestamps).</p>
-<p>Name the first four protocol operations:</p>
+<div class="callout warn" role="note">
+
+<p class="callout-label">Watch out</p>
+
+<p><strong>Control messages multiply everything.</strong> Acks, receipts, and retries add roughly 3 network messages per user message. The multiplier is a guess until M3; replace it with a measured number.</p>
+</div>
+
+<h2 id="3-three-server-roles-one-picture">3. Three server roles, one picture</h2>
+<p>MomoSend has two paths: direct between devices when possible, and through your server when not. The server gets three jobs, built in this order.</p>
+<ol class="flow"><li><span class="flow-title">Mailbox (M1)</span><span class="flow-desc">Store a message durably, hand it over when the recipient connects</span></li><li><span class="flow-title">Signaling (M2)</span><span class="flow-desc">Help two online devices exchange what they need to connect directly</span></li><li><span class="flow-title">Relay (M2, M6)</span><span class="flow-desc">Forward traffic when a direct connection is impossible</span></li></ol>
+
+<div class="callout key" role="note">
+
+<p class="callout-label">Key idea</p>
+
+<p><strong>The mailbox comes first because a direct connection has no memory.</strong> When Bob closes his laptop, only the mailbox can hold Alice's message.</p>
+</div>
+
+<h2 id="4-the-envelope-and-the-first-protocol-messages">4. The envelope and the first protocol messages</h2>
+<p>A protocol is an agreed set of messages with agreed fields. Split every message into an envelope the server can route and a body only the recipient should read.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;msg-001&quot;</span><span class="fu">,</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;device-alice&quot;</span><span class="fu">,</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;to&quot;</span><span class="fu">:</span> <span class="st">&quot;device-bob&quot;</span><span class="fu">,</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;sent_at&quot;</span><span class="fu">:</span> <span class="dv">1766000000000</span><span class="fu">,</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;message&quot;</span><span class="fu">,</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;body&quot;</span><span class="fu">:</span> <span class="st">&quot;see you at 6&quot;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<figure class="diagram" style="--dg-min:720px"><div class="diagram-scroll"><svg role="img" aria-label="Envelope versus body: the server reads routing fields but the body becomes a locked box in M4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 252">
+  <defs>
+    <marker id="dg-m0-envelope-2-arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+  </defs>
+
+  <text x="70" y="26" class="dg-title">One message, two layers</text>
+
+  <rect x="66" y="42" width="728" height="156" rx="16" class="dg-plain"/>
+
+  <rect x="86" y="60" width="342" height="120" rx="12" class="dg-box-accent"/>
+  <text x="104" y="86" class="dg-title">Envelope: routing fields</text>
+  <text x="104" y="112" class="dg-mono">id · from · to · sent_at · kind</text>
+  <text x="104" y="140" class="dg-text">The server reads these to route,</text>
+  <text x="104" y="158" class="dg-text">deduplicate and store the message.</text>
+
+  <line x1="436" y1="120" x2="466" y2="120" class="dg-line-accent" marker-end="url(#dg-m0-envelope-2-arrow-acc)"/>
+
+  <rect x="474" y="60" width="300" height="120" rx="12" class="dg-box"/>
+  <g transform="translate(492 80)">
+    <rect x="0" y="11" width="22" height="17" rx="3" fill="none" stroke="var(--accent)" stroke-width="1.8"/>
+    <path d="M 4 11 L 4 7 A 7 7 0 0 1 18 7 L 18 11" fill="none" stroke="var(--accent)" stroke-width="1.8"/>
+    <circle cx="11" cy="19" r="1.8" fill="var(--accent)"/>
+  </g>
+  <text x="524" y="87" class="dg-title">Body: locked on the device</text>
+  <text x="492" y="122" class="dg-mono">nonce + ciphertext</text>
+  <text x="492" y="148" class="dg-text">The server stores it,</text>
+  <text x="492" y="166" class="dg-text">but cannot open it after M4.</text>
+
+  <text x="430" y="230" text-anchor="middle" class="dg-small">Before M4 the body is plain text while you debug. After M4 the envelope stays the same and only the body becomes a locked box.</text>
+</svg></div><figcaption>Envelope versus body: the server reads routing fields but the body becomes a locked box in M4</figcaption></figure>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Operation</th>
-<th>Direction</th>
 <th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Register device</td>
-<td>Client to server, once</td>
-<td>"Here is my device id and token, remember me"</td>
+<td>"Remember this device id and token"</td>
 </tr>
 <tr>
 <td>Send message</td>
-<td>Client to server</td>
-<td>"Store this envelope; I keep retrying until you acknowledge"</td>
+<td>"Store this envelope; I retry with the same id until you ack"</td>
 </tr>
 <tr>
 <td>Fetch pending</td>
-<td>Client to server</td>
 <td>"Give me undelivered messages for me after cursor X"</td>
 </tr>
 <tr>
 <td>Ack message</td>
-<td>Client to server, after local save</td>
-<td>"I have this message durably; you can mark it delivered"</td>
+<td>"I saved it locally; you can mark it delivered"</td>
 </tr>
 </tbody>
 </table></div>
-<p>Later modules add operations without changing the envelope shape. M2 adds signaling: offer, answer, ICE candidate, bye. M3 adds recipient delivery ack and read receipt. When you design a new message type, give it an id, a sender, a recipient, and clear rules about what an ack means.</p>
-<h2 id="5-decisions-and-adrs">5. Decisions and ADRs</h2>
-<p>An architecture decision record, or ADR, is a short file that captures one choice you might regret reversing. Put them in <code>docs/adr/0001-something.md</code>. A useful format has four parts:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># 0001: Use TypeScript for server and client</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">## Context</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>What problem or constraint forced a decision?</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="fu">## Decision</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>What we chose.</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="fu">## Alternatives considered</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>What else we looked at, and why we did not pick it.</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="fu">## Consequences</span></span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>What becomes easier, what becomes harder, and what we accept.</span></code></pre></div>
-<p>Write ADRs for choices such as the stack, SQLite then Postgres, Redis for pub/sub instead of Postgres <code>LISTEN/NOTIFY</code>, and least connections as the WebSocket balancing algorithm. Do not write one for every file name or style rule.</p>
-<p>Two tradeoffs are worth recording in M0 even though they follow from the course:</p>
-<ul>
-<li>Fallback first, direct path second. The mailbox is the source of truth; P2P is an optimization that reduces server load and latency when it works.</li>
-<li>Single local server is accepted as a single point of failure during learning. You will name the SPOF in M1 and add redundancy in M6.</li>
-</ul>
-<h2 id="6-what-the-skeleton-should-include">6. What the skeleton should include</h2>
-<p>In M0, the code is almost a placeholder. The goal is a loop you trust.</p>
-<pre><code>server/     one Fastify process with a health endpoint
-client/     one page that shows &quot;server reachable&quot; or &quot;server unreachable&quot;
-shared/     envelope types and protocol constants used by both sides
-docs/       requirements, architecture, ADRs, notes, design labs, lessons
-scripts/    build-reading.mjs and helpers</code></pre>
-<p>Checks that should run on every push: format check, lint, typecheck, and tests. Keep CI fast. A healthy loop takes under a minute at this stage. When you add a test for the first real endpoint in M1, CI already catches regressions.</p>
-<p>The health endpoint answers one question: can the server process respond? Return something small like <code>{"status":"ok"}</code>. Have the client poll it every few seconds and show the result. This tiny loop exercises the browser, the network, the server, and your build tooling before any message logic exists.</p>
-<p>In <code>shared/</code>, define the envelope type once and import it in both server and client. When the server later accepts a new <code>kind</code>, the compiler helps both sides stay in sync. That is a small taste of why a single language across the stack was the recommended default.</p>
-<h2 id="7-design-lab-guide">7. Design lab guide</h2>
-<p>For <code>docs/design/000-capacity.md</code>, answer four questions:</p>
-<ol type="1">
-<li>What are my assumptions, written as a list with units?</li>
-<li>What are average and peak messages per second, concurrent connections, and storage per year for 1,000, 100,000, and 10,000,000 users?</li>
-<li>For each size, what breaks first, and what is the smallest change that buys the next 10x?</li>
-<li>Which single requirement would I relax first under pressure, and what would users notice?</li>
-</ol>
-<p>A good answer fits on one or two pages, shows the arithmetic, and labels guesses as guesses. You will revise the document in M3 and M6 with measured numbers, so write it in a way that is easy to update.</p>
+<div class="card-grid"><div class="card"><h4 class="card-title"><code>id</code></h4><p class="card-text">Sender-generated idempotency key; same on every retry and every path</p></div><div class="card"><h4 class="card-title"><code>from</code>, <code>to</code></h4><p class="card-text">Device ids; routing information the server needs</p></div><div class="card"><h4 class="card-title"><code>sent_at</code></h4><p class="card-text">Display hint only; device clocks drift, so never sort by it</p></div><div class="card"><h4 class="card-title"><code>body</code></h4><p class="card-text">Plaintext while you debug; after M4 a nonce and ciphertext</p></div></div>
+
+<h2 id="5-adrs-and-what-done-looks-like">5. ADRs and what "done" looks like</h2>
+<p>Record choices that are expensive to reverse in <code>docs/adr/</code> using four parts: Context, Decision, Alternatives, Consequences. Write ADRs for the stack, SQLite then Postgres, Redis pub/sub, and the balancing algorithm. Skip them for file names and style rules.</p>
+<div class="card-grid"><div class="card"><h4 class="card-title">Repo skeleton</h4><p class="card-text"><code>server/</code>, <code>client/</code>, <code>shared/</code>, <code>docs/</code>, <code>scripts/</code></p></div><div class="card"><h4 class="card-title">Shared types</h4><p class="card-text">The envelope type lives once in <code>shared/</code> and both sides import it</p></div><div class="card"><h4 class="card-title">Health loop</h4><p class="card-text">Server <code>/health</code> returns <code>{&quot;status&quot;:&quot;ok&quot;}</code>; client shows reachable or unreachable</p></div><div class="card"><h4 class="card-title">CI</h4><p class="card-text">Format, lint, typecheck, tests on every push; keep it under a minute</p></div></div>
+
+<div class="callout lab" role="note">
+
+<p class="callout-label">Design lab</p>
+
+<p><strong>Design lab before M1.</strong> In <code>docs/design/000-capacity.md</code>, fill the three-size table for 1,000, 100,000, and 10,000,000 users. Show the arithmetic, name what breaks first at each size, and say which requirement you would relax first under pressure.</p>
+</div>
+
+<div class="callout warn" role="note">
+
+<p class="callout-label">Watch out</p>
+
+<p><strong>Common traps.</strong> Picking tools before requirements. Leaving NFRs vague. Skipping the estimation step and jumping to "web scale" components. Building auth or message logic in M0.</p>
+</div>
+
 <h2 id="check-yourself">Check yourself</h2>
-<p>Tick each item when you can answer without looking. The answer guide is below.</p>
 <ul class="task-list">
 <li class="task"><label><input type="checkbox" data-task="ae57e8736b" /><span class="task-text">I can explain the difference between a functional and a non-functional requirement and give one of each for MomoSend.</span></label></li>
 <li class="task"><label><input type="checkbox" data-task="8d2cf3dedd" /><span class="task-text">I can estimate average messages per second, peak messages per second, and storage per year for 100,000 users with stated assumptions.</span></label></li>
@@ -1164,16 +1482,19 @@ scripts/    build-reading.mjs and helpers</code></pre>
 <li class="task"><label><input type="checkbox" data-task="d2218aad0b" /><span class="task-text">I can describe what goes into an ADR and when to write one.</span></label></li>
 <li class="task"><label><input type="checkbox" data-task="80d794ab0e" /><span class="task-text">I can say what breaks first at 1,000, 100,000, and 10,000,000 users.</span></label></li>
 </ul>
-<h3 id="answer-guide">Answer guide</h3>
+<div class="callout answer" role="note">
+
+<p class="callout-label">Answer guide</p>
+
 <ol type="1">
-<li>Functional requirements describe behavior, such as "Alice can send Bob a text message while Bob is offline." Non-functional requirements describe qualities with targets, such as "an accepted message survives a server restart" or "p95 store latency under 200 ms."</li>
-<li>100,000 x 40 = 4,000,000 messages per day. Divided by 86,400 is about 46 per second average. At 3x peak, about 139 per second. At 1 KB each, 4 GB per day and about 1.46 TB per year. Multiply by the control overhead when you count acks and receipts.</li>
-<li>The envelope holds routing information: message id, sender, recipient, kind, timestamp. The server needs that to route and deduplicate. The body is the content. After M4 the client replaces the body with a nonce and ciphertext, so the server can route without reading.</li>
-<li>Mailbox first (M1): durable store-and-forward. Signaling second (M2): helps peers connect directly. Relay third (M2 and M6): forwards traffic when direct fails. The mailbox comes first because it is the only role that can hold a message while the recipient is offline, and it remains the source of truth when the other two exist.</li>
-<li>Context, decision, alternatives, consequences. Write one for a choice that is expensive to reverse or that future you will question, such as the stack, database, balancing algorithm, or trust model.</li>
-<li>At 1,000 users, nothing load-related breaks; the risk is losing the only machine and its data. At 100,000 users, a single server's availability and storage growth are the first pressures. At 10,000,000 users, connection memory, peak database writes including control messages, coordination across servers, and storage cost dominate.</li>
+<li>Functional: "Alice can send while Bob is offline." Non-functional: "an accepted message survives a server restart" or "p95 store latency under 200 ms."</li>
+<li>100,000 × 40 = 4,000,000 per day ÷ 86,400 ≈ 46/s; at 3x ≈ 139/s. 1 KB each gives 4 GB/day and ≈ 1.46 TB/year.</li>
+<li>The envelope carries routing and dedupe fields the server needs. The body is the content; after M4 it is a nonce plus ciphertext, so routing works without reading.</li>
+<li>Mailbox first (durable fallback), signaling second (help peers meet), relay third (forward when direct fails). Without the mailbox, an offline recipient loses messages.</li>
+<li>Context, decision, alternatives, consequences. Write one for a choice that is costly to reverse.</li>
+<li>1k: machine failure and data loss. 100k: availability of one box and storage growth. 10M: socket memory, peak writes with control messages, coordination, and storage cost.</li>
 </ol>
-<p>If any answer felt shaky, reread the matching section and then return to the M0 tasks in the course.</p>
+</div>
 
       </article>
 

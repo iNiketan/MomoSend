@@ -25,6 +25,12 @@
   --accent-soft: #e2f1ee;
   --code-bg: #f3f0e8;
   --code-border: #e2dccd;
+  --warn: #a8550a;
+  --warn-bg: #fdf2e1;
+  --try: #3556c9;
+  --try-bg: #ecf0fe;
+  --answer: #6b46a3;
+  --answer-bg: #f3eefb;
   --topbar-bg: rgba(251, 250, 247, 0.86);
   --shadow: 0 1px 2px rgba(24, 30, 36, 0.04), 0 10px 28px rgba(24, 30, 36, 0.06);
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
@@ -47,6 +53,12 @@
   --accent-soft: #13312c;
   --code-bg: #1a2125;
   --code-border: #2a3238;
+  --warn: #f0b35e;
+  --warn-bg: #2a2014;
+  --try: #93aaff;
+  --try-bg: #17213a;
+  --answer: #c4a7f0;
+  --answer-bg: #241b33;
   --topbar-bg: rgba(16, 20, 22, 0.86);
   --shadow: none;
 }
@@ -631,6 +643,340 @@ input:focus-visible {
   opacity: 0.82;
 }
 
+/* Visual blocks: callouts, flows, cards, diagrams */
+
+.prose .callout {
+  margin: 1.6rem 0;
+  padding: 0.95rem 1.1rem 0.95rem 1.05rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 0.97em;
+}
+
+.prose .callout > :first-child {
+  margin-top: 0;
+}
+
+.prose .callout > :last-child {
+  margin-bottom: 0;
+}
+
+.prose .callout-label {
+  margin: 0 0 0.4rem;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.callout.key {
+  background: var(--accent-soft);
+  border-color: transparent;
+  border-left-color: var(--accent);
+}
+
+.callout.warn {
+  background: var(--warn-bg);
+  border-color: transparent;
+  border-left-color: var(--warn);
+}
+
+.prose .callout.warn .callout-label {
+  color: var(--warn);
+}
+
+.callout.try {
+  background: var(--try-bg);
+  border-color: transparent;
+  border-left-color: var(--try);
+}
+
+.prose .callout.try .callout-label {
+  color: var(--try);
+}
+
+.callout.answer {
+  background: var(--answer-bg);
+  border-color: transparent;
+  border-left-color: var(--answer);
+}
+
+.prose .callout.answer .callout-label {
+  color: var(--answer);
+}
+
+.callout.lab {
+  background: var(--surface-2);
+  border-left-color: var(--border-strong);
+}
+
+.prose .callout.lab .callout-label {
+  color: var(--muted);
+}
+
+.prose .callout p,
+.prose .callout ul,
+.prose .callout ol {
+  margin-bottom: 0.55em;
+}
+
+.prose .callout ul,
+.prose .callout ol {
+  padding-left: 1.25em;
+}
+
+.prose ol.flow {
+  display: flex;
+  align-items: stretch;
+  gap: 1.5rem;
+  list-style: none;
+  margin: 1.5rem 0;
+  padding: 0.15rem 0.15rem 0.8rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  counter-reset: flow;
+}
+
+.prose ol.flow > li {
+  counter-increment: flow;
+  flex: 1 1 0;
+  min-width: 128px;
+  max-width: 240px;
+  position: relative;
+  margin: 0;
+  padding: 0.7rem 0.8rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.prose ol.flow > li::before {
+  content: counter(flow);
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-bottom: 0.45rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .prose ol.flow > li::before {
+  color: #0c1413;
+}
+
+.prose ol.flow > li:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  right: -1.16rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.flow-title {
+  display: block;
+  margin-bottom: 0.18rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.flow-desc {
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.flow-title code,
+.flow-desc code {
+  font-size: 0.92em;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.85rem;
+  margin: 1.5rem 0;
+}
+
+.card {
+  padding: 0.85rem 0.95rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.prose .card-title {
+  margin: 0 0 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--accent);
+}
+
+.prose .card-text {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.card-text code {
+  font-size: 0.9em;
+}
+
+.prose .diagram {
+  margin: 1.7rem 0;
+  padding: 1rem 0.95rem 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.diagram-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.2rem;
+}
+
+.diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: var(--dg-min, 620px);
+  margin: 0 auto;
+}
+
+.prose .diagram figcaption {
+  margin-top: 0.65rem;
+  padding: 0 0.25rem;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Shared classes for inline SVG diagrams. Text and fills follow the theme. */
+.diagram svg text {
+  font-family: var(--sans);
+}
+
+.dg-box {
+  fill: var(--surface-2);
+  stroke: var(--border-strong);
+  stroke-width: 1.25;
+}
+
+.dg-plain {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 1.25;
+}
+
+.dg-box-accent {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.dg-box-warn {
+  fill: var(--warn-bg);
+  stroke: var(--warn);
+  stroke-width: 1.25;
+}
+
+.dg-box-try {
+  fill: var(--try-bg);
+  stroke: var(--try);
+  stroke-width: 1.25;
+}
+
+.dg-title {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+.dg-text {
+  font-size: 12px;
+  fill: var(--muted);
+}
+
+.dg-small {
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.dg-mono,
+.diagram svg text.dg-mono {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--text-soft);
+}
+
+.dg-accent-text {
+  fill: var(--accent);
+}
+
+.dg-warn-text {
+  fill: var(--warn);
+}
+
+.dg-line {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.dg-line-accent {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.75;
+}
+
+.dg-line-dashed {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.dg-arrow {
+  fill: var(--border-strong);
+}
+
+.dg-arrow-accent {
+  fill: var(--accent);
+}
+
+.dg-arrow-warn {
+  fill: var(--warn);
+}
+
+.dg-dot {
+  fill: var(--accent);
+}
+
 /* Mobile contents */
 
 .mobile-bar {
@@ -869,7 +1215,7 @@ input:focus-visible {
   <div class="layout">
     <aside class="sidebar" aria-label="On this page">
       <p class="sidebar-label">On this page</p>
-      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#what-end-to-end-encryption-protects-and-what-it-does-not">What end-to-end encryption protects and what it does not</a></li><li><a class="toc-link toc-h2" href="#the-crypto-building-blocks-in-plain-words">The crypto building blocks, in plain words</a></li><li><a class="toc-link toc-h2" href="#keys-on-devices-and-in-the-directory">Keys on devices and in the directory</a></li><li><a class="toc-link toc-h2" href="#encrypting-one-message">Encrypting one message</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#offline-delivery-already-works-this-way">Offline delivery already works this way</a></li></ul></li><li><a class="toc-link toc-h2" href="#the-man-in-the-middle">The man in the middle</a></li><li><a class="toc-link toc-h2" href="#forward-secrecy-and-post-compromise-security">Forward secrecy and post-compromise security</a></li><li><a class="toc-link toc-h2" href="#metadata-and-product-costs">Metadata and product costs</a></li><li><a class="toc-link toc-h2" href="#practical-libsodium-notes">Practical libsodium notes</a></li><li><a class="toc-link toc-h2" href="#design-lab-guide">Design lab guide</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul>
+      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-what-e2ee-protects-and-what-it-does-not">1. What E2EE protects, and what it does not</a></li><li><a class="toc-link toc-h2" href="#2-encrypting-one-message">2. Encrypting one message</a></li><li><a class="toc-link toc-h2" href="#3-trust-the-server-could-lie-about-keys">3. Trust: the server could lie about keys</a></li><li><a class="toc-link toc-h2" href="#4-forward-secrecy-metadata-and-product-costs">4. Forward secrecy, metadata, and product costs</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a></li></ul>
       <div class="tracker" data-unit="checks">
         <p class="tracker-title">Lesson check</p>
         <p class="tracker-count">0 of 0 checks done</p>
@@ -882,7 +1228,7 @@ input:focus-visible {
       <div class="mobile-bar">
         <details class="mobile-toc">
           <summary>Contents &amp; progress</summary>
-          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#what-end-to-end-encryption-protects-and-what-it-does-not">What end-to-end encryption protects and what it does not</a></li><li><a class="toc-link toc-h2" href="#the-crypto-building-blocks-in-plain-words">The crypto building blocks, in plain words</a></li><li><a class="toc-link toc-h2" href="#keys-on-devices-and-in-the-directory">Keys on devices and in the directory</a></li><li><a class="toc-link toc-h2" href="#encrypting-one-message">Encrypting one message</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#offline-delivery-already-works-this-way">Offline delivery already works this way</a></li></ul></li><li><a class="toc-link toc-h2" href="#the-man-in-the-middle">The man in the middle</a></li><li><a class="toc-link toc-h2" href="#forward-secrecy-and-post-compromise-security">Forward secrecy and post-compromise security</a></li><li><a class="toc-link toc-h2" href="#metadata-and-product-costs">Metadata and product costs</a></li><li><a class="toc-link toc-h2" href="#practical-libsodium-notes">Practical libsodium notes</a></li><li><a class="toc-link toc-h2" href="#design-lab-guide">Design lab guide</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul></div>
+          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-what-e2ee-protects-and-what-it-does-not">1. What E2EE protects, and what it does not</a></li><li><a class="toc-link toc-h2" href="#2-encrypting-one-message">2. Encrypting one message</a></li><li><a class="toc-link toc-h2" href="#3-trust-the-server-could-lie-about-keys">3. Trust: the server could lie about keys</a></li><li><a class="toc-link toc-h2" href="#4-forward-secrecy-metadata-and-product-costs">4. Forward secrecy, metadata, and product costs</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a></li></ul></div>
           <div class="tracker" data-unit="checks">
         <p class="tracker-title">Lesson check</p>
         <p class="tracker-count">0 of 0 checks done</p>
@@ -895,166 +1241,182 @@ input:focus-visible {
       <article class="prose">
 <p class="kicker">MomoSend · Lesson M4</p>
 <h1 id="m4-lesson-end-to-end-encryption-and-trust">M4 lesson: End-to-end encryption and trust</h1>
-<p>Until now the server could read every message. That was useful while debugging. M4 changes the trust model: message bodies are encrypted on the sender's device and decrypted only on the recipient's device. The server stores ciphertext it cannot read.</p>
-<p>This is the lesson where it is most tempting to invent your own crypto. Do not. Use libsodium's high-level constructions, follow the flow below, and your job is to handle keys, nonces, identity verification, and metadata honestly.</p>
-<p>Read primer sections 5 and 7 alongside this lesson.</p>
-<h2 id="what-end-to-end-encryption-protects-and-what-it-does-not">What end-to-end encryption protects and what it does not</h2>
-<p>Start with the threat model. Who are you protecting messages from?</p>
-<ul>
-<li>The server and anyone who can read its database or backups.</li>
-<li>A passive network eavesdropper.</li>
-<li>A malicious relay that forwards messages.</li>
-</ul>
-<p>Who are you not protecting against? A compromised phone or browser tab. If malware or a malicious script runs where the plaintext or the private key lives, encryption does not help. Encryption protects data in transit through untrusted infrastructure, not a compromised endpoint.</p>
-<p>And what does E2EE not hide? Metadata. The server still sees which device talks to which device, when, how often, and roughly how large each message is. In M4 you keep routing fields readable on purpose so the server can route. That means the server learns a social graph even though it cannot read a word. Write that down in your architecture notes.</p>
-<h2 id="the-crypto-building-blocks-in-plain-words">The crypto building blocks, in plain words</h2>
-<p>You need three ideas.</p>
-<p>Symmetric encryption uses one key to both lock and unlock data. Modern symmetric encryption is AEAD, authenticated encryption with associated data. One key gives you confidentiality and tamper detection: if anyone changes the ciphertext or the associated data, decryption fails. The associated data is extra input that is authenticated but not encrypted, which makes it perfect for binding routing fields to the ciphertext. XChaCha20-Poly1305 is a good AEAD from libsodium. Every encryption must use a nonce, a number used once with the same key. Reusing a nonce with the same key breaks confidentiality and often integrity, so generate a fresh random 24-byte nonce for every message with XChaCha20-Poly1305.</p>
-<p>Public-key cryptography gives each device two mathematically linked keys. Anything encrypted with the public key can only be decrypted with the private key, and vice versa. Devices can publish public keys freely; private keys never leave the device.</p>
-<p>Key exchange turns public keys into a shared secret. Diffie-Hellman lets Alice combine her private key with Bob's public key, and Bob combine his private key with Alice's public key, and both arrive at the same secret value that nobody listening to the public keys can compute. X25519 is the modern curve used by libsodium.</p>
-<p>That is enough to send encrypted messages. Alice fetches Bob's public key, computes a shared secret with her private key, derives a symmetric key from it, and encrypts the message with an AEAD. Bob does the same computation from the other side and gets the same symmetric key. The server sees ciphertext and public keys.</p>
-<p>Do not implement the algebra yourself. Use libsodium through <code>libsodium-wrappers</code>. The library handles constant-time operations, key clamping, and safe defaults. Your mistakes will be in protocol design, not in the math: nonce reuse, skipping verification, or binding the wrong fields.</p>
-<h2 id="keys-on-devices-and-in-the-directory">Keys on devices and in the directory</h2>
-<p>Each device creates its keys when it is registered and stores the private key locally. Two common shapes:</p>
-<ul>
-<li>One long-term key-agreement key pair per device, used directly with libsodium's public-key box (<code>crypto_box_*</code>). Simplest to start. Safety numbers are derived from the public keys.</li>
-<li>A long-term identity signing key (Ed25519) plus a key-agreement key (X25519) whose public bundle is signed by the identity key. This is closer to how mature messengers work and makes key rotation and verification cleaner. If you choose this, the safety number covers the identity keys, and a device verifies signatures on public bundles before trusting them.</li>
-</ul>
-<p>Whichever you choose, write down what is signed by what. "The server gave me this key" is not verification.</p>
-<p>The server becomes a key directory: device id to public key bundle. It does not need private keys and must never receive them. The server is also untrusted for correctness: it could hand Alice a fake public key for Bob, substitute its own, and decrypt everything Alice sends. You cannot prevent that on the server side. You detect it on the devices with verification.</p>
-<h2 id="encrypting-one-message">Encrypting one message</h2>
-<p>Suppose Alice has a private key and Bob's correct public key. Here is one simple protocol for M4:</p>
-<ol type="1">
-<li>Alice computes a shared secret from her private key and Bob's public key, using X25519 through libsodium.</li>
-<li>Both sides derive a symmetric key from the shared secret with a key derivation function, including context: a protocol version string, the sender device id, and the recipient device id. Separate labels or separate derivations for Alice-to-Bob and Bob-to-Alice avoid key reuse across directions.</li>
-<li>Alice generates a fresh random nonce.</li>
-<li>Alice builds the associated data from the routing fields: message id, sender, recipient, and kind, encoded unambiguously.</li>
-<li>Alice encrypts the body with XChaCha20-Poly1305 using the symmetric key, nonce, and associated data.</li>
-<li>Alice sends the envelope with the routing fields in the clear and a body containing the nonce and ciphertext, for example <code>{"nonce": "...", "ciphertext": "..."}</code>.</li>
-<li>Bob receives the envelope, derives the same key, decrypts with the associated data, and checks that the envelope's id, sender, and recipient match what he expects.</li>
-</ol>
-<p>Why include associated data? It binds the ciphertext to the routing fields. If someone changes the recipient field to redirect a message, or replays a ciphertext under a different message id, decryption fails. The nonce prevents the same plaintext from producing the same ciphertext twice. The random 24-byte nonce is large enough that collisions are negligible for a long time, as long as the key is unique per device pair and direction.</p>
-<p>What the server sees after M4:</p>
+<p>The server could read every message so far. M4 changes that: bodies are encrypted on the sender's device and decrypted only on the recipient's device. The server still routes envelopes, but it stores bytes it cannot open.</p>
+<figure class="diagram" style="--dg-min:720px"><div class="diagram-scroll"><svg role="img" aria-label="Alice encrypts on her device, the server stores opaque ciphertext, Bob decrypts on his device, and both derive the same key with X25519" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 330">
+  <defs>
+    <marker id="dg-m4-encrypt-decrypt-1-arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+  </defs>
+
+  <rect x="22" y="28" width="232" height="146" rx="14" class="dg-box-accent"/>
+  <text x="138" y="56" text-anchor="middle" class="dg-title">Alice's device</text>
+  <text x="138" y="80" text-anchor="middle" class="dg-small">plaintext: "see you at 6"</text>
+  <line x1="138" y1="92" x2="138" y2="108" class="dg-line-accent" marker-end="url(#dg-m4-encrypt-decrypt-1-arrow-acc)"/>
+  <text x="138" y="126" text-anchor="middle" class="dg-small dg-accent-text">encrypt with AEAD</text>
+  <text x="138" y="146" text-anchor="middle" class="dg-mono">fresh nonce + routing data</text>
+  <text x="138" y="162" text-anchor="middle" class="dg-small">plaintext never leaves the device</text>
+
+  <line x1="258" y1="94" x2="314" y2="94" class="dg-line-accent" marker-end="url(#dg-m4-encrypt-decrypt-1-arrow-acc)"/>
+  <text x="286" y="80" text-anchor="middle" class="dg-small">envelope</text>
+  <text x="286" y="112" text-anchor="middle" class="dg-small">+ ciphertext</text>
+
+  <rect x="320" y="52" width="220" height="92" rx="14" class="dg-box"/>
+  <text x="430" y="80" text-anchor="middle" class="dg-title">Server</text>
+  <text x="430" y="102" text-anchor="middle" class="dg-small">stores opaque bytes</text>
+  <text x="430" y="120" text-anchor="middle" class="dg-small">routes by "to"</text>
+
+  <line x1="544" y1="94" x2="600" y2="94" class="dg-line-accent" marker-end="url(#dg-m4-encrypt-decrypt-1-arrow-acc)"/>
+  <text x="572" y="80" text-anchor="middle" class="dg-small">still</text>
+  <text x="572" y="112" text-anchor="middle" class="dg-small">opaque</text>
+
+  <rect x="606" y="28" width="232" height="146" rx="14" class="dg-box-accent"/>
+  <text x="722" y="56" text-anchor="middle" class="dg-title">Bob's device</text>
+  <text x="722" y="80" text-anchor="middle" class="dg-small">ciphertext + nonce arrive</text>
+  <line x1="722" y1="92" x2="722" y2="108" class="dg-line-accent" marker-end="url(#dg-m4-encrypt-decrypt-1-arrow-acc)"/>
+  <text x="722" y="126" text-anchor="middle" class="dg-small dg-accent-text">decrypt with AEAD</text>
+  <text x="722" y="146" text-anchor="middle" class="dg-small">tampered data fails to open</text>
+  <text x="722" y="162" text-anchor="middle" class="dg-small">plaintext appears for Bob</text>
+
+  <rect x="22" y="204" width="816" height="106" rx="14" class="dg-box-try"/>
+  <text x="42" y="230" class="dg-title">Where does the shared key come from? X25519 key exchange</text>
+
+  <rect x="42" y="246" width="290" height="42" rx="10" class="dg-plain"/>
+  <text x="187" y="272" text-anchor="middle" class="dg-small">Alice private key + Bob public key</text>
+
+  <rect x="528" y="246" width="290" height="42" rx="10" class="dg-plain"/>
+  <text x="673" y="272" text-anchor="middle" class="dg-small">Bob private key + Alice public key</text>
+
+  <line x1="334" y1="267" x2="362" y2="267" class="dg-line" marker-end="url(#dg-m4-encrypt-decrypt-1-arrow-acc)"/>
+  <line x1="526" y1="267" x2="498" y2="267" class="dg-line" marker-end="url(#dg-m4-encrypt-decrypt-1-arrow-acc)"/>
+
+  <rect x="366" y="246" width="128" height="42" rx="10" class="dg-box-accent"/>
+  <text x="430" y="264" text-anchor="middle" class="dg-small">same shared</text>
+  <text x="430" y="278" text-anchor="middle" class="dg-small">secret on both sides</text>
+</svg></div><figcaption>Alice encrypts on her device, the server stores opaque ciphertext, Bob decrypts on his device, and both derive the same key with X25519</figcaption></figure>
+<div class="callout key" role="note">
+
+<p class="callout-label">Key idea</p>
+
+<p><strong>Use libsodium's high-level constructions and never invent crypto.</strong> Your job is handling keys, nonces, verification, and metadata honestly.</p>
+</div>
+
+<h2 id="1-what-e2ee-protects-and-what-it-does-not">1. What E2EE protects, and what it does not</h2>
+<div class="card-grid"><div class="card"><h4 class="card-title">Protected</h4><p class="card-text">Message content on the server, in its database, in backups, and on the network</p></div><div class="card"><h4 class="card-title">Not protected</h4><p class="card-text">A compromised phone or browser tab; malware or XSS sees plaintext and keys</p></div><div class="card"><h4 class="card-title">Still visible</h4><p class="card-text">Who talks to whom, when, how often, message size, IP addresses</p></div></div>
+
+<p>Start every encryption design with a threat model. Encryption protects data passing through untrusted infrastructure, not a compromised endpoint. Metadata leaks even when content does not.</p>
+<h2 id="2-encrypting-one-message">2. Encrypting one message</h2>
+<ol class="flow"><li><span class="flow-title">Shared secret</span><span class="flow-desc">X25519: Alice's private key + Bob's public key equals Bob's private + Alice's public</span></li><li><span class="flow-title">Derive a key</span><span class="flow-desc">KDF with context: protocol version, sender id, recipient id, direction</span></li><li><span class="flow-title">Fresh nonce</span><span class="flow-desc">24 random bytes for XChaCha20-Poly1305; never reuse a nonce with one key</span></li><li><span class="flow-title">AEAD encrypt</span><span class="flow-desc">Put message id, sender, recipient, and kind in associated data</span></li><li><span class="flow-title">Envelope</span><span class="flow-desc">Routing fields stay readable; body becomes <code>{ nonce, ciphertext }</code></span></li></ol>
+
 <div class="sourceCode" id="cb1"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;msg-8&quot;</span><span class="fu">,</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;device-alice-7f3a&quot;</span><span class="fu">,</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;to&quot;</span><span class="fu">:</span> <span class="st">&quot;device-bob-91c2&quot;</span><span class="fu">,</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;device-alice&quot;</span><span class="fu">,</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;to&quot;</span><span class="fu">:</span> <span class="st">&quot;device-bob&quot;</span><span class="fu">,</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;sent_at&quot;</span><span class="fu">:</span> <span class="dv">1766000000200</span><span class="fu">,</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;message&quot;</span><span class="fu">,</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;body&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;nonce&quot;</span><span class="fu">:</span> <span class="st">&quot;+3mQ...&quot;</span><span class="fu">,</span> <span class="dt">&quot;ciphertext&quot;</span><span class="fu">:</span> <span class="st">&quot;8Kd1...&quot;</span> <span class="fu">}</span></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
-<p>The server still deduplicates by id, routes by recipient, and stores the row. Nothing else in M1 through M3 changes. This is the payoff of splitting envelope from body in M0.</p>
-<p>Encrypt every message kind that carries user content. Delivery acks and receipts can stay in the clear for v1 because they only contain ids, or you can encrypt them too once the session works. Typing indicators do not need encryption beyond the transport, but they should not leak more than necessary.</p>
-<h3 id="offline-delivery-already-works-this-way">Offline delivery already works this way</h3>
-<p>Bob is offline, so there is no session to establish interactively. Alice encrypts directly to Bob's published public key and puts the ciphertext in the mailbox. The server stores data it cannot open. When Bob returns, he fetches, derives the same key from his private key and Alice's public key, and decrypts.</p>
-<p>Static keys make this simple, and they come with a known limit: no forward secrecy. If Bob's private key is stolen next year, and the attacker recorded the mailbox or extracted stored ciphertexts, they can decrypt everything encrypted to that key in the past. One-time prekeys and a ratchet, discussed later, are how real messengers address that.</p>
-<h2 id="the-man-in-the-middle">The man in the middle</h2>
-<p>Your server is operated by you today, but the protocol should not rely on the server being honest. The attack is simple.</p>
-<ol type="1">
-<li>Alice asks the server for Bob's public key.</li>
-<li>A malicious server replies with a public key it controls, not Bob's.</li>
-<li>Alice encrypts the message to that key. The server decrypts it, reads it, and can re-encrypt a copy to Bob's real key and forward it. Neither Alice nor Bob notices anything in the message flow.</li>
-</ol>
-<p>No amount of clever encryption prevents this if Alice has no other way to check which key belongs to Bob. The fix is verification out of band: a code derived from both devices' identity keys that Alice and Bob compare through a channel the server does not control, such as meeting in person or a phone call.</p>
-<p>A safety number works like this:</p>
-<ol type="1">
-<li>Take both devices' public identity keys, sorted in a fixed order so both sides compute the same value.</li>
-<li>Hash them together with a domain-separated hash, for example <code>BLAKE2b("MomoSend safety number v1" || keyA || keyB)</code>.</li>
-<li>Render the hash as groups of decimal digits, for example twelve groups of five digits. Digits are easy to compare and read aloud.</li>
-<li>Both apps show the same safety number if they have the same view of each other's keys.</li>
-</ol>
-<p>If the server swapped in a different key, Alice's computed safety number and Bob's computed safety number differ. When they compare, the attack is visible. Even a shortened rendering, say 8 groups, has enough entropy for manual comparison.</p>
-<p>The verification flow:</p>
-<ul>
-<li>On first contact, store Bob's public key and mark it as unverified, alongside the safety number.</li>
-<li>Show a warning on the first chat: "Verify Bob's safety number to be sure this chat is private."</li>
-<li>Provide a way to mark a device verified after comparing the number out of band.</li>
-<li>If Bob's key changes later, show a strong warning and require re-verification. A key change is either a legitimate new device or an attack.</li>
-<li>Never silently replace a stored key without telling the user.</li>
-</ul>
-<p>Trust on first use, or TOFU, means accepting the first key seen and remembering it. It stops a passive attacker who shows up later but does not stop a server that lies from the start. Verified safety numbers are what turn TOFU into real protection against a malicious directory.</p>
-<p>For the lab, actually perform the attack. Temporarily make the server return Alice's own generated key as Bob's key, or swap Bob's published key for a fresh one. Watch Alice encrypt to the wrong key, watch Bob fail to decrypt, and watch the safety numbers differ. Then restore the correct key. Having seen it once, you will design key handling more carefully.</p>
-<h2 id="forward-secrecy-and-post-compromise-security">Forward secrecy and post-compromise security</h2>
-<p>Two properties define modern secure messaging beyond basic E2EE.</p>
-<p>Forward secrecy means that if a device's long-term private key is compromised later, past messages stay safe. A new key is used for each message or small group of messages, and old keys are deleted. An attacker who steals the current key cannot go back and decrypt old ciphertexts.</p>
-<p>Post-compromise security means that after a compromise, the conversation can recover once new keys are exchanged. If an attacker gets one ratchet state, they lose access again once the devices perform a fresh key exchange that the attacker cannot observe.</p>
-<p>Static long-term keys have neither property. Every offline message is encrypted to the same public key forever. The standard design for asynchronous messaging combines:</p>
-<ul>
-<li>Prekeys. The device uploads a signed medium-term prekey and a batch of one-time prekeys to the directory. A sender takes one prekey bundle to derive an initial shared secret for the first message, even while the recipient is offline. The server removes a one-time prekey after handing it out.</li>
-<li>A ratchet, specifically a double ratchet, which advances symmetric keys with every message and performs new Diffie-Hellman exchanges as replies arrive. Old message keys are deleted after use.</li>
-</ul>
-<p>This is the core of the Signal protocol and similar designs. It is real work to implement correctly. The course marks it as a stretch for M4, only after static-key encryption, offline delivery, and key verification all work and are tested.</p>
-<h2 id="metadata-and-product-costs">Metadata and product costs</h2>
-<p>Write down what the server knows after M4:</p>
-<ul>
-<li>Which device ids exchange messages, how often, and at what times.</li>
-<li>Message ids, sizes (approximate content length), and delivery states.</li>
-<li>Device IP addresses and online patterns, through HTTP and WebSocket connections.</li>
-<li>Public keys and device registrations.</li>
-<li>Whether messages go through the mailbox or the direct path. Direct messages bypass the server for content, though signaling and mailbox fallback still reveal some activity.</li>
-</ul>
-<p>Mitigations you could study later: padding messages to hide size, hiding sender identity from the server so it cannot build a social graph (sealed sender), routing through a TURN server that only sees encrypted packets, and minimizing retained logs. Each adds complexity and makes abuse prevention or diagnostics harder.</p>
-<p>E2EE also changes what the product can do on the server:</p>
-<ul>
-<li>The server cannot search message text, build link previews from content, or scan content for spam or malware. Search, if wanted, moves to the client.</li>
-<li>Push notifications can still say "new message from Alice" if metadata is acceptable, or nothing at all. They cannot include the body unless the client decrypts first.</li>
-<li>Account recovery gets harder. If Bob loses his private key and has no backup, nobody can decrypt his messages. The server cannot help. Decide the backup story explicitly.</li>
-<li>Multi-device is harder because each device has its own keys. That is M9 territory.</li>
-</ul>
-<p>None of these are reasons to skip E2EE. They are costs to state honestly in the design doc.</p>
-<h2 id="practical-libsodium-notes">Practical libsodium notes</h2>
-<ul>
-<li>Use <code>sodium.ready</code> before any crypto call. The wrapper library loads WebAssembly asynchronously.</li>
-<li>Generate keys with <code>crypto_box_keypair()</code> or <code>crypto_kx_keypair()</code> / <code>crypto_sign_keypair()</code>, depending on the design you picked. Generate nonces with <code>randombytes_buf(sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES)</code>.</li>
-<li>Prefer one clear high-level path over mixing primitives. Either use <code>crypto_box_easy</code> / <code>crypto_box_open_easy</code> with its 24-byte nonce, or derive a key with a proper KDF and use XChaCha20-Poly1305 with associated data. Do not hand-roll your own derivation from raw hash outputs.</li>
-<li>Encode keys, nonces, and ciphertext as base64 or hex for JSON transport. Pick one encoding and stick to it.</li>
-<li>Compare values in constant time only where libsodium provides it; for UI-level things like message ids, normal comparison is fine.</li>
-<li>Keep private keys out of logs, error messages, URLs, and analytics.</li>
-<li>In a browser, store private keys in IndexedDB for the learning build and note that any script on the same origin can read them. A production client would use hardware-backed or non-extractable keys where available.</li>
-</ul>
-<h2 id="design-lab-guide">Design lab guide</h2>
-<p>For the M4 design lab, write a short document with three parts.</p>
-<p>First, a table of knowledge:</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Data</th>
-<th>Server knows it</th>
-<th>Server can tamper with it</th>
-<th>Protected by</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Message content</td>
-<td>No, only ciphertext</td>
-<td>Can drop or replace ciphertext, detection causes decrypt failure</td>
-<td>AEAD, keys</td>
-</tr>
-<tr>
-<td>Message id, sender, recipient</td>
-<td>Yes</td>
-<td>Can change routing fields, but associated data makes decryption fail or mismatch</td>
-<td>Associated data, checks</td>
-</tr>
-<tr>
-<td>Public keys</td>
-<td>Yes</td>
-<td>Can substitute keys, detected by safety number comparison</td>
-<td>Out-of-band verification</td>
-</tr>
-<tr>
-<td>Social graph and timing</td>
-<td>Yes</td>
-<td>No</td>
-<td>Not protected in this version</td>
-</tr>
-</tbody>
-</table></div>
-<p>Second, the key lookup estimate. If every offline message needs the recipient's public key, lookups happen at send time. Keys change rarely. Estimate lookups per second at 10 million users and decide whether caching the directory is justified, and how a changed key invalidates the cache. This connects directly to M7.</p>
-<p>Third, the product tradeoffs. List three features you give up or make harder with E2EE and decide whether you accept each one. Server-side search, content-based spam filtering, and reading message content in push notifications are good candidates.</p>
+<div class="card-grid"><div class="card"><h4 class="card-title">Associated data</h4><p class="card-text">Authenticated but not encrypted; changing the recipient or id makes decryption fail</p></div><div class="card"><h4 class="card-title">Tamper detection</h4><p class="card-text">AEAD fails to open modified ciphertext instead of returning garbage</p></div><div class="card"><h4 class="card-title">Offline delivery</h4><p class="card-text">Alice encrypts to Bob's published key; the mailbox stores ciphertext</p></div><div class="card"><h4 class="card-title">Nonce rule</h4><p class="card-text">Random 24-byte nonce per message; reusing one with a key breaks the cipher</p></div></div>
+
+<div class="callout warn" role="note">
+
+<p class="callout-label">Watch out</p>
+
+<p><strong>Do not hand-roll crypto.</strong> Use <code>crypto_box_*</code> or a proper KDF plus XChaCha20-Poly1305, generate keys and nonces with libsodium, keep private keys out of logs, and choose one encoding such as base64 for JSON.</p>
+</div>
+
+<h2 id="3-trust-the-server-could-lie-about-keys">3. Trust: the server could lie about keys</h2>
+<p>A malicious server can answer Alice's lookup for Bob's key with its own key. Alice encrypts to the server, the server reads the message and re-encrypts a copy to Bob. Nothing looks wrong unless Alice and Bob verify each other's keys out of band.</p>
+<figure class="diagram" style="--dg-min:720px"><div class="diagram-scroll"><svg role="img" aria-label="Normal key directory with matching safety numbers versus a malicious server swapping Bob's key, producing different safety numbers" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 334">
+  <defs>
+    <marker id="dg-m4-mitm-2-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow"/>
+    </marker>
+    <marker id="dg-m4-mitm-2-arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+    <marker id="dg-m4-mitm-2-arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-warn"/>
+    </marker>
+  </defs>
+
+  <rect x="18" y="18" width="402" height="300" rx="14" class="dg-plain"/>
+  <text x="219" y="46" text-anchor="middle" class="dg-title dg-accent-text">Normal key directory</text>
+
+  <rect x="40" y="78" width="126" height="56" rx="12" class="dg-box-accent"/>
+  <text x="103" y="111" text-anchor="middle" class="dg-title">Alice</text>
+  <rect x="272" y="78" width="126" height="56" rx="12" class="dg-box-accent"/>
+  <text x="335" y="111" text-anchor="middle" class="dg-title">Bob</text>
+
+  <line x1="172" y1="106" x2="264" y2="106" class="dg-line-accent" marker-end="url(#dg-m4-mitm-2-arrow-acc)"/>
+  <text x="219" y="98" text-anchor="middle" class="dg-small">Bob's real key</text>
+  <text x="219" y="126" text-anchor="middle" class="dg-small">encrypted</text>
+
+  <text x="219" y="164" text-anchor="middle" class="dg-small">Both devices compute the same safety number:</text>
+  <rect x="72" y="176" width="294" height="38" rx="10" class="dg-box-accent"/>
+  <text x="219" y="200" text-anchor="middle" class="dg-mono">4821 0937 6610 2244</text>
+  <text x="219" y="242" text-anchor="middle" class="dg-small dg-accent-text">same digits on both screens → verified</text>
+
+  <text x="219" y="282" text-anchor="middle" class="dg-small">Alice and Bob compare the code in person</text>
+  <text x="219" y="298" text-anchor="middle" class="dg-small">or over a channel the server does not control.</text>
+
+  <line x1="440" y1="30" x2="440" y2="306" class="dg-line-dashed"/>
+
+  <rect x="458" y="18" width="384" height="300" rx="14" class="dg-plain"/>
+  <text x="650" y="46" text-anchor="middle" class="dg-title dg-warn-text">Server swaps Bob's key</text>
+
+  <rect x="472" y="78" width="96" height="56" rx="12" class="dg-box-accent"/>
+  <text x="520" y="111" text-anchor="middle" class="dg-title">Alice</text>
+  <rect x="586" y="72" width="128" height="68" rx="12" class="dg-box-warn"/>
+  <text x="650" y="98" text-anchor="middle" class="dg-title">Malicious</text>
+  <text x="650" y="114" text-anchor="middle" class="dg-title">server</text>
+  <text x="650" y="130" text-anchor="middle" class="dg-small">reads &amp; rewrites</text>
+  <rect x="732" y="78" width="96" height="56" rx="12" class="dg-box"/>
+  <text x="780" y="111" text-anchor="middle" class="dg-title">Bob</text>
+
+  <line x1="572" y1="106" x2="582" y2="106" class="dg-line" marker-end="url(#dg-m4-mitm-2-arrow-warn)"/>
+  <line x1="718" y1="106" x2="728" y2="106" class="dg-line" marker-end="url(#dg-m4-mitm-2-arrow-warn)"/>
+  <text x="520" y="150" text-anchor="middle" class="dg-small">encrypts to fake key</text>
+  <text x="780" y="150" text-anchor="middle" class="dg-small">re-encrypted copy</text>
+
+  <text x="650" y="176" text-anchor="middle" class="dg-small">Safety numbers do not match:</text>
+  <rect x="470" y="188" width="166" height="36" rx="10" class="dg-box-warn"/>
+  <text x="553" y="211" text-anchor="middle" class="dg-mono">4821 0937 6610</text>
+  <rect x="656" y="188" width="170" height="36" rx="10" class="dg-box-warn"/>
+  <text x="741" y="211" text-anchor="middle" class="dg-mono">9305 5521 7742</text>
+  <text x="650" y="250" text-anchor="middle" class="dg-small dg-warn-text">different digits → verification fails, chat warns</text>
+  <text x="650" y="284" text-anchor="middle" class="dg-small">TOFU accepts the first key it sees.</text>
+  <text x="650" y="300" text-anchor="middle" class="dg-small">Only out-of-band comparison closes this gap.</text>
+</svg></div><figcaption>Normal key directory with matching safety numbers versus a malicious server swapping Bob's key, producing different safety numbers</figcaption></figure>
+<ol class="flow"><li><span class="flow-title">First contact</span><span class="flow-desc">Store the peer's public key, mark unverified, show the safety number</span></li><li><span class="flow-title">Compare out of band</span><span class="flow-desc">Both devices hash both identity keys into the same digit groups</span></li><li><span class="flow-title">Mark verified</span><span class="flow-desc">Same digits mean no key was substituted</span></li><li><span class="flow-title">Key changes later</span><span class="flow-desc">Show a strong warning and re-verify; never silently replace a stored key</span></li></ol>
+
+<div class="callout key" role="note">
+
+<p class="callout-label">Key idea</p>
+
+<p><strong>Trust on first use stops later attackers, not a server that lies from the start.</strong> Only comparing safety numbers through a channel the server does not control closes the gap.</p>
+</div>
+
+<h2 id="4-forward-secrecy-metadata-and-product-costs">4. Forward secrecy, metadata, and product costs</h2>
+<div class="card-grid"><div class="card"><h4 class="card-title">Static long-term keys</h4><p class="card-text">No forward secrecy: a stolen private key plus recorded ciphertext decrypts the past</p></div><div class="card"><h4 class="card-title">Forward secrecy</h4><p class="card-text">Fresh keys per message, old keys deleted; compromise does not expose history</p></div><div class="card"><h4 class="card-title">Prekeys + double ratchet</h4><p class="card-text">Signed prekeys start an async session while offline; the ratchet advances keys. Stretch goal after baseline works</p></div></div>
+
+<div class="card-grid"><div class="card"><h4 class="card-title">Server-side search</h4><p class="card-text">Gone; search moves to the client</p></div><div class="card"><h4 class="card-title">Previews and scans</h4><p class="card-text">Client-side only; the server cannot read content</p></div><div class="card"><h4 class="card-title">Notifications</h4><p class="card-text">Generic wake-up, or content decrypted on device</p></div><div class="card"><h4 class="card-title">Recovery and multi-device</h4><p class="card-text">Harder: a lost private key cannot be recovered by the server; each device needs its own keys</p></div></div>
+
+<div class="callout lab" role="note">
+
+<p class="callout-label">Design lab</p>
+
+<p><strong>Design lab.</strong> List what the server knows, what a malicious server can tamper with, and what breaks detection. Estimate key lookups for 10 million users and decide whether a directory cache is justified and how a rotated key invalidates it. Finish with three features you give up or make harder.</p>
+</div>
+
+<div class="callout warn" role="note">
+
+<p class="callout-label">Watch out</p>
+
+<p><strong>Common mistakes.</strong> Nonce reuse. Encrypting only the body while leaving sensitive data in routing fields. Trusting server-provided keys with no verification. Skipping key-change warnings. Logging plaintext or keys. Treating E2EE as protection from a compromised device.</p>
+</div>
+
 <h2 id="check-yourself">Check yourself</h2>
-<p>Tick each item when you can explain it without notes.</p>
 <ul class="task-list">
 <li class="task"><label><input type="checkbox" data-task="cac08f6c16" /><span class="task-text">I can describe who E2EE protects against, who it does not, and which metadata still leaks to the server.</span></label></li>
 <li class="task"><label><input type="checkbox" data-task="5b101bbb15" /><span class="task-text">I can explain why a nonce must never repeat with the same key, and what associated data is for.</span></label></li>
@@ -1063,16 +1425,19 @@ input:focus-visible {
 <li class="task"><label><input type="checkbox" data-task="e0039fcbe2" /><span class="task-text">I can explain forward secrecy and why static long-term keys do not provide it.</span></label></li>
 <li class="task"><label><input type="checkbox" data-task="ed7d540828" /><span class="task-text">I can name three product features that become harder after E2EE.</span></label></li>
 </ul>
-<h3 id="answer-guide">Answer guide</h3>
+<div class="callout answer" role="note">
+
+<p class="callout-label">Answer guide</p>
+
 <ol type="1">
-<li>It protects content from the server, database readers, and network eavesdroppers. It does not protect against a compromised endpoint. Metadata such as who talks to whom, when, message sizes, and IP addresses remains visible to the infrastructure.</li>
-<li>Reusing a nonce with the same key leaks relationships between plaintexts and can break authenticity. Associated data is authenticated but not encrypted, so changing routing fields such as recipient or message id makes decryption fail.</li>
-<li>Alice combines her private key with Bob's public key; Bob combines his private key with Alice's public key. Diffie-Hellman gives the same shared secret to both. A KDF turns it into a symmetric key, and the AEAD uses it with a fresh nonce.</li>
-<li>A malicious server gives Alice its own key while claiming it is Bob's. Alice encrypts to the wrong key, and the server can read and re-encrypt. Safety numbers are derived from both devices' real public keys; if a key was substituted, Alice and Bob compute different numbers and notice when they compare out of band.</li>
-<li>Forward secrecy means past messages stay safe if a long-term key is compromised later, because per-message keys were deleted. Static keys encrypt every offline message to the same public key forever, so a stolen private key plus recorded ciphertexts reveals the history.</li>
-<li>Server-side search, server-generated link previews or content scans, message content in push notifications, account recovery without the key, and easy multi-device support all become harder or move to the client.</li>
+<li>Protects content from the server, database readers, and network eavesdroppers. Does not protect a compromised endpoint. Metadata such as who, when, sizes, and IPs stays visible.</li>
+<li>Reusing a nonce with one key leaks plaintext relationships and breaks authenticity. Associated data is authenticated but not encrypted, so changing routing fields makes decryption fail.</li>
+<li>Alice combines her private key with Bob's public key; Bob combines his private with Alice's public. Diffie-Hellman gives both the same secret, which a KDF turns into the AEAD key.</li>
+<li>The server returns its own key for Bob. Alice encrypts to the wrong key; the server reads and re-encrypts. Safety numbers derive from the real keys, so the substituted key makes Alice's and Bob's digits differ.</li>
+<li>Forward secrecy keeps past messages safe after a key compromise because per-message keys were deleted. Static keys encrypt every offline message to the same public key forever.</li>
+<li>Server-side search, server-generated previews or content scans, message content in push payloads, account recovery without the key, and easy multi-device support.</li>
 </ol>
-<p>When these feel solid, return to the course and start the M4 build tasks.</p>
+</div>
 
       </article>
 

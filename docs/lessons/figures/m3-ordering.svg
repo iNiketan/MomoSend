@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 250">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow"/>
+    </marker>
+    <marker id="arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+  </defs>
+
+  <text x="24" y="30" class="dg-title">Alice sends, numbered per sender</text>
+
+  <rect x="60" y="46" width="96" height="48" rx="10" class="dg-box"/>
+  <text x="108" y="76" text-anchor="middle" class="dg-title dg-mono">seq 6</text>
+  <rect x="196" y="46" width="96" height="48" rx="10" class="dg-box"/>
+  <text x="244" y="76" text-anchor="middle" class="dg-title dg-mono">seq 7</text>
+  <rect x="332" y="46" width="96" height="48" rx="10" class="dg-box-accent"/>
+  <text x="380" y="76" text-anchor="middle" class="dg-title dg-mono">seq 8</text>
+  <rect x="468" y="46" width="96" height="48" rx="10" class="dg-box"/>
+  <text x="516" y="76" text-anchor="middle" class="dg-title dg-mono">seq 9</text>
+
+  <line x1="160" y1="70" x2="190" y2="70" class="dg-line" marker-end="url(#arrow)"/>
+  <line x1="296" y1="70" x2="326" y2="70" class="dg-line" marker-end="url(#arrow)"/>
+  <line x1="432" y1="70" x2="462" y2="70" class="dg-line" marker-end="url(#arrow)"/>
+
+  <text x="24" y="144" class="dg-title">Bob receives them in this order</text>
+
+  <rect x="60" y="164" width="96" height="48" rx="10" class="dg-box-accent"/>
+  <text x="108" y="194" text-anchor="middle" class="dg-title dg-mono">6</text>
+  <rect x="162" y="164" width="96" height="48" rx="10" class="dg-box-accent"/>
+  <text x="210" y="194" text-anchor="middle" class="dg-title dg-mono">7</text>
+  <rect x="264" y="164" width="150" height="48" rx="10" class="dg-box-warn"/>
+  <text x="339" y="184" text-anchor="middle" class="dg-title dg-mono">9 arrives early</text>
+  <text x="339" y="200" text-anchor="middle" class="dg-small">held in buffer, not shown yet</text>
+  <rect x="420" y="164" width="150" height="48" rx="10" class="dg-box-accent"/>
+  <text x="495" y="184" text-anchor="middle" class="dg-title dg-mono">8 arrives</text>
+  <text x="495" y="200" text-anchor="middle" class="dg-small">shows 8, then releases 9</text>
+
+  <text x="600" y="178" class="dg-title">Displayed: 6 → 7 → 8 → 9</text>
+  <text x="600" y="198" class="dg-small">A duplicate at or below the last</text>
+  <text x="600" y="214" class="dg-small">contiguous seq is ignored and acked.</text>
+  <text x="600" y="230" class="dg-small">A gap that stays open triggers retry or fetch.</text>
+</svg>

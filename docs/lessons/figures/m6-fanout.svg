@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow"/>
+    </marker>
+    <marker id="arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+  </defs>
+
+  <rect x="20" y="16" width="150" height="44" rx="12" class="dg-box-accent"/>
+  <text x="95" y="43" text-anchor="middle" class="dg-title">Alice's client</text>
+  <rect x="195" y="16" width="150" height="44" rx="12" class="dg-box"/>
+  <text x="270" y="43" text-anchor="middle" class="dg-title">app-1</text>
+  <rect x="375" y="16" width="150" height="44" rx="12" class="dg-box-accent"/>
+  <text x="450" y="43" text-anchor="middle" class="dg-title">Postgres</text>
+  <rect x="555" y="16" width="150" height="44" rx="12" class="dg-box-try"/>
+  <text x="630" y="43" text-anchor="middle" class="dg-title">Redis pub/sub</text>
+  <rect x="735" y="16" width="150" height="44" rx="12" class="dg-box-accent"/>
+  <text x="810" y="43" text-anchor="middle" class="dg-title">app-2 + Bob</text>
+
+  <line x1="95" y1="60" x2="95" y2="358" class="dg-line-dashed"/>
+  <line x1="270" y1="60" x2="270" y2="358" class="dg-line-dashed"/>
+  <line x1="450" y1="60" x2="450" y2="358" class="dg-line-dashed"/>
+  <line x1="630" y1="60" x2="630" y2="358" class="dg-line-dashed"/>
+  <line x1="810" y1="60" x2="810" y2="358" class="dg-line-dashed"/>
+
+  <text x="182" y="88" text-anchor="middle" class="dg-mono">1. POST /messages</text>
+  <text x="182" y="102" text-anchor="middle" class="dg-small">LB picks any instance</text>
+  <line x1="95" y1="112" x2="260" y2="112" class="dg-line-accent" marker-end="url(#arrow-acc)"/>
+
+  <rect x="168" y="128" width="204" height="46" rx="10" class="dg-box-accent"/>
+  <text x="270" y="148" text-anchor="middle" class="dg-small">2. INSERT row + commit</text>
+  <text x="270" y="164" text-anchor="middle" class="dg-small">assign server_seq, reply 201</text>
+
+  <line x1="278" y1="192" x2="620" y2="192" class="dg-line-accent" marker-end="url(#arrow-acc)"/>
+  <rect x="330" y="171" width="240" height="17" fill="var(--surface)"/>
+  <text x="450" y="184" text-anchor="middle" class="dg-small">3. PUBLISH notify:bob (after commit)</text>
+
+  <text x="720" y="226" text-anchor="middle" class="dg-small">4. doorbell rings</text>
+  <line x1="630" y1="240" x2="800" y2="240" class="dg-line-accent" marker-end="url(#arrow-acc)"/>
+
+  <rect x="702" y="256" width="184" height="46" rx="10" class="dg-box-accent"/>
+  <text x="794" y="276" text-anchor="middle" class="dg-small">5. push to Bob's socket,</text>
+  <text x="794" y="292" text-anchor="middle" class="dg-small">Bob saves and acks</text>
+
+  <line x1="802" y1="330" x2="460" y2="330" class="dg-line" marker-end="url(#arrow)"/>
+  <rect x="492" y="313" width="272" height="16" fill="var(--surface)"/>
+  <text x="630" y="326" text-anchor="middle" class="dg-small">6. ack via LB updates Postgres</text>
+
+  <text x="450" y="384" text-anchor="middle" class="dg-small">Any wake-up lost? Bob's next pending fetch reads the truth from Postgres. The doorbell only makes it fast.</text>
+</svg>

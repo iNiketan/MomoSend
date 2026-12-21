@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 320">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow"/>
+    </marker>
+  </defs>
+
+  <rect x="18" y="16" width="824" height="290" rx="14" class="dg-plain"/>
+  <text x="40" y="42" class="dg-title">What a load test looks like</text>
+  <text x="832" y="42" text-anchor="end" class="dg-small">ramp load until the tail breaks, then stop</text>
+
+  <rect x="584" y="54" width="222" height="200" rx="10" fill="var(--warn)" opacity="0.09"/>
+  <line x1="90" y1="254" x2="806" y2="254" class="dg-line"/>
+  <line x1="90" y1="62" x2="90" y2="254" class="dg-line"/>
+  <text x="58" y="160" text-anchor="middle" class="dg-small" transform="rotate(-90 58 160)">latency</text>
+  <text x="450" y="292" text-anchor="middle" class="dg-small">load (requests per second, or virtual users) →</text>
+
+  <path d="M 108 230 C 300 230, 500 228, 598 212 C 660 198, 706 146, 770 62" class="dg-line" stroke="var(--warn)" stroke-width="2.25"/>
+  <path d="M 108 236 C 300 236, 520 236, 610 230 C 676 222, 730 204, 792 184" class="dg-line-accent"/>
+
+  <text x="780" y="60" class="dg-small dg-warn-text">p99</text>
+  <text x="798" y="188" class="dg-small dg-accent-text">p50</text>
+
+  <line x1="584" y1="58" x2="584" y2="254" class="dg-line-dashed" stroke="var(--warn)"/>
+  <rect x="530" y="54" width="108" height="26" rx="13" class="dg-box-warn"/>
+  <text x="584" y="71" text-anchor="middle" class="dg-small dg-warn-text">saturation</text>
+
+  <text x="584" y="278" text-anchor="middle" class="dg-small">knee / practical capacity</text>
+  <text x="116" y="278" class="dg-small">comfortable</text>
+
+  <text x="384" y="162" text-anchor="middle" class="dg-small">p99 climbs first</text>
+  <text x="384" y="178" text-anchor="middle" class="dg-small">while averages still look fine</text>
+  <line x1="440" y1="170" x2="560" y2="170" class="dg-line-dashed" marker-end="url(#arrow)"/>
+</svg>

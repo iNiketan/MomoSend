@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 256">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow"/>
+    </marker>
+  </defs>
+
+  <rect x="14" y="14" width="194" height="204" rx="14" class="dg-plain"/>
+  <text x="30" y="44" class="dg-title">1 · Expand</text>
+  <text x="30" y="64" class="dg-small">add content, keep body</text>
+  <rect x="26" y="86" width="76" height="76" rx="10" class="dg-box"/>
+  <text x="64" y="120" text-anchor="middle" class="dg-mono">body</text>
+  <text x="64" y="140" text-anchor="middle" class="dg-small">still read</text>
+  <rect x="110" y="86" width="86" height="76" rx="10" class="dg-box-accent"/>
+  <text x="153" y="120" text-anchor="middle" class="dg-mono">content</text>
+  <text x="153" y="140" text-anchor="middle" class="dg-small">added</text>
+  <text x="111" y="190" text-anchor="middle" class="dg-small">old + new code both work</text>
+
+  <line x1="211" y1="112" x2="222" y2="112" class="dg-line" marker-end="url(#arrow)"/>
+
+  <rect x="226" y="14" width="194" height="204" rx="14" class="dg-plain"/>
+  <text x="242" y="44" class="dg-title">2 · Backfill</text>
+  <text x="242" y="64" class="dg-small">copy rows in batches</text>
+  <rect x="238" y="86" width="76" height="76" rx="10" class="dg-box"/>
+  <text x="276" y="120" text-anchor="middle" class="dg-mono">body</text>
+  <text x="276" y="140" text-anchor="middle" class="dg-small">kept</text>
+  <rect x="322" y="86" width="86" height="76" rx="10" class="dg-box-accent"/>
+  <text x="365" y="120" text-anchor="middle" class="dg-mono">content</text>
+  <text x="365" y="140" text-anchor="middle" class="dg-small">filled</text>
+  <text x="323" y="190" text-anchor="middle" class="dg-small">small batches, no long lock</text>
+
+  <line x1="423" y1="112" x2="434" y2="112" class="dg-line" marker-end="url(#arrow)"/>
+
+  <rect x="438" y="14" width="194" height="204" rx="14" class="dg-plain"/>
+  <text x="454" y="44" class="dg-title">3 · Switch</text>
+  <text x="454" y="64" class="dg-small">read new, write both</text>
+  <rect x="450" y="86" width="76" height="76" rx="10" class="dg-box"/>
+  <text x="488" y="120" text-anchor="middle" class="dg-mono">body</text>
+  <text x="488" y="140" text-anchor="middle" class="dg-small">still written</text>
+  <rect x="534" y="86" width="86" height="76" rx="10" class="dg-box-accent"/>
+  <text x="577" y="120" text-anchor="middle" class="dg-mono">content</text>
+  <text x="577" y="140" text-anchor="middle" class="dg-small">now read</text>
+  <text x="535" y="190" text-anchor="middle" class="dg-small">deploy, then drop old reads</text>
+
+  <line x1="635" y1="112" x2="646" y2="112" class="dg-line" marker-end="url(#arrow)"/>
+
+  <rect x="650" y="14" width="196" height="204" rx="14" class="dg-plain"/>
+  <text x="666" y="44" class="dg-title">4 · Contract</text>
+  <text x="666" y="64" class="dg-small">stop writing body</text>
+  <rect x="662" y="86" width="172" height="76" rx="10" class="dg-box-accent"/>
+  <text x="748" y="120" text-anchor="middle" class="dg-mono">content</text>
+  <text x="748" y="140" text-anchor="middle" class="dg-small">only column left</text>
+  <text x="748" y="190" text-anchor="middle" class="dg-small">drop body in a later deploy</text>
+
+  <text x="430" y="242" text-anchor="middle" class="dg-small">Old and new app instances run side by side during the rollout. Every step is compatible and has a rollback.</text>
+</svg>

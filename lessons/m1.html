@@ -25,6 +25,12 @@
   --accent-soft: #e2f1ee;
   --code-bg: #f3f0e8;
   --code-border: #e2dccd;
+  --warn: #a8550a;
+  --warn-bg: #fdf2e1;
+  --try: #3556c9;
+  --try-bg: #ecf0fe;
+  --answer: #6b46a3;
+  --answer-bg: #f3eefb;
   --topbar-bg: rgba(251, 250, 247, 0.86);
   --shadow: 0 1px 2px rgba(24, 30, 36, 0.04), 0 10px 28px rgba(24, 30, 36, 0.06);
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
@@ -47,6 +53,12 @@
   --accent-soft: #13312c;
   --code-bg: #1a2125;
   --code-border: #2a3238;
+  --warn: #f0b35e;
+  --warn-bg: #2a2014;
+  --try: #93aaff;
+  --try-bg: #17213a;
+  --answer: #c4a7f0;
+  --answer-bg: #241b33;
   --topbar-bg: rgba(16, 20, 22, 0.86);
   --shadow: none;
 }
@@ -631,6 +643,340 @@ input:focus-visible {
   opacity: 0.82;
 }
 
+/* Visual blocks: callouts, flows, cards, diagrams */
+
+.prose .callout {
+  margin: 1.6rem 0;
+  padding: 0.95rem 1.1rem 0.95rem 1.05rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 0.97em;
+}
+
+.prose .callout > :first-child {
+  margin-top: 0;
+}
+
+.prose .callout > :last-child {
+  margin-bottom: 0;
+}
+
+.prose .callout-label {
+  margin: 0 0 0.4rem;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.callout.key {
+  background: var(--accent-soft);
+  border-color: transparent;
+  border-left-color: var(--accent);
+}
+
+.callout.warn {
+  background: var(--warn-bg);
+  border-color: transparent;
+  border-left-color: var(--warn);
+}
+
+.prose .callout.warn .callout-label {
+  color: var(--warn);
+}
+
+.callout.try {
+  background: var(--try-bg);
+  border-color: transparent;
+  border-left-color: var(--try);
+}
+
+.prose .callout.try .callout-label {
+  color: var(--try);
+}
+
+.callout.answer {
+  background: var(--answer-bg);
+  border-color: transparent;
+  border-left-color: var(--answer);
+}
+
+.prose .callout.answer .callout-label {
+  color: var(--answer);
+}
+
+.callout.lab {
+  background: var(--surface-2);
+  border-left-color: var(--border-strong);
+}
+
+.prose .callout.lab .callout-label {
+  color: var(--muted);
+}
+
+.prose .callout p,
+.prose .callout ul,
+.prose .callout ol {
+  margin-bottom: 0.55em;
+}
+
+.prose .callout ul,
+.prose .callout ol {
+  padding-left: 1.25em;
+}
+
+.prose ol.flow {
+  display: flex;
+  align-items: stretch;
+  gap: 1.5rem;
+  list-style: none;
+  margin: 1.5rem 0;
+  padding: 0.15rem 0.15rem 0.8rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  counter-reset: flow;
+}
+
+.prose ol.flow > li {
+  counter-increment: flow;
+  flex: 1 1 0;
+  min-width: 128px;
+  max-width: 240px;
+  position: relative;
+  margin: 0;
+  padding: 0.7rem 0.8rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.prose ol.flow > li::before {
+  content: counter(flow);
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-bottom: 0.45rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .prose ol.flow > li::before {
+  color: #0c1413;
+}
+
+.prose ol.flow > li:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  right: -1.16rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.flow-title {
+  display: block;
+  margin-bottom: 0.18rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.flow-desc {
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.flow-title code,
+.flow-desc code {
+  font-size: 0.92em;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.85rem;
+  margin: 1.5rem 0;
+}
+
+.card {
+  padding: 0.85rem 0.95rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.prose .card-title {
+  margin: 0 0 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--accent);
+}
+
+.prose .card-text {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.card-text code {
+  font-size: 0.9em;
+}
+
+.prose .diagram {
+  margin: 1.7rem 0;
+  padding: 1rem 0.95rem 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.diagram-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.2rem;
+}
+
+.diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: var(--dg-min, 620px);
+  margin: 0 auto;
+}
+
+.prose .diagram figcaption {
+  margin-top: 0.65rem;
+  padding: 0 0.25rem;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Shared classes for inline SVG diagrams. Text and fills follow the theme. */
+.diagram svg text {
+  font-family: var(--sans);
+}
+
+.dg-box {
+  fill: var(--surface-2);
+  stroke: var(--border-strong);
+  stroke-width: 1.25;
+}
+
+.dg-plain {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 1.25;
+}
+
+.dg-box-accent {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.dg-box-warn {
+  fill: var(--warn-bg);
+  stroke: var(--warn);
+  stroke-width: 1.25;
+}
+
+.dg-box-try {
+  fill: var(--try-bg);
+  stroke: var(--try);
+  stroke-width: 1.25;
+}
+
+.dg-title {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+.dg-text {
+  font-size: 12px;
+  fill: var(--muted);
+}
+
+.dg-small {
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.dg-mono,
+.diagram svg text.dg-mono {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--text-soft);
+}
+
+.dg-accent-text {
+  fill: var(--accent);
+}
+
+.dg-warn-text {
+  fill: var(--warn);
+}
+
+.dg-line {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.dg-line-accent {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.75;
+}
+
+.dg-line-dashed {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.dg-arrow {
+  fill: var(--border-strong);
+}
+
+.dg-arrow-accent {
+  fill: var(--accent);
+}
+
+.dg-arrow-warn {
+  fill: var(--warn);
+}
+
+.dg-dot {
+  fill: var(--accent);
+}
+
 /* Mobile contents */
 
 .mobile-bar {
@@ -869,7 +1215,7 @@ input:focus-visible {
   <div class="layout">
     <aside class="sidebar" aria-label="On this page">
       <p class="sidebar-label">On this page</p>
-      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#what-you-are-building">What you are building</a></li><li><a class="toc-link toc-h2" href="#1-the-life-of-a-request">1. The life of a request</a></li><li><a class="toc-link toc-h2" href="#2-polling-first-websockets-later">2. Polling first, WebSockets later</a></li><li><a class="toc-link toc-h2" href="#3-the-database-table-by-table">3. The database, table by table</a></li><li><a class="toc-link toc-h2" href="#4-delivery-semantics-without-hand-waving">4. Delivery semantics without hand-waving</a></li><li><a class="toc-link toc-h2" href="#5-outbox-inbox-and-why-the-ack-comes-after-saving">5. Outbox, inbox, and why the ack comes after saving</a></li><li><a class="toc-link toc-h2" href="#6-fetching-with-a-cursor">6. Fetching with a cursor</a></li><li><a class="toc-link toc-h2" href="#7-device-identity-small-but-real">7. Device identity, small but real</a></li><li><a class="toc-link toc-h2" href="#8-the-offline-test-step-by-step">8. The offline test, step by step</a></li><li><a class="toc-link toc-h2" href="#common-mistakes">Common mistakes</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul>
+      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-the-three-endpoints">1. The three endpoints</a></li><li><a class="toc-link toc-h2" href="#2-tables-and-indexes">2. Tables and indexes</a></li><li><a class="toc-link toc-h2" href="#3-at-least-once-plus-dedupe">3. At-least-once plus dedupe</a></li><li><a class="toc-link toc-h2" href="#4-outbox-inbox-and-the-ack-rule">4. Outbox, inbox, and the ack rule</a></li><li><a class="toc-link toc-h2" href="#5-cursors-and-the-fetch-query">5. Cursors and the fetch query</a></li><li><a class="toc-link toc-h2" href="#6-device-identity-and-the-offline-test">6. Device identity and the offline test</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a></li></ul>
       <div class="tracker" data-unit="checks">
         <p class="tracker-title">Lesson check</p>
         <p class="tracker-count">0 of 0 checks done</p>
@@ -882,7 +1228,7 @@ input:focus-visible {
       <div class="mobile-bar">
         <details class="mobile-toc">
           <summary>Contents &amp; progress</summary>
-          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#what-you-are-building">What you are building</a></li><li><a class="toc-link toc-h2" href="#1-the-life-of-a-request">1. The life of a request</a></li><li><a class="toc-link toc-h2" href="#2-polling-first-websockets-later">2. Polling first, WebSockets later</a></li><li><a class="toc-link toc-h2" href="#3-the-database-table-by-table">3. The database, table by table</a></li><li><a class="toc-link toc-h2" href="#4-delivery-semantics-without-hand-waving">4. Delivery semantics without hand-waving</a></li><li><a class="toc-link toc-h2" href="#5-outbox-inbox-and-why-the-ack-comes-after-saving">5. Outbox, inbox, and why the ack comes after saving</a></li><li><a class="toc-link toc-h2" href="#6-fetching-with-a-cursor">6. Fetching with a cursor</a></li><li><a class="toc-link toc-h2" href="#7-device-identity-small-but-real">7. Device identity, small but real</a></li><li><a class="toc-link toc-h2" href="#8-the-offline-test-step-by-step">8. The offline test, step by step</a></li><li><a class="toc-link toc-h2" href="#common-mistakes">Common mistakes</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul></div>
+          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-the-three-endpoints">1. The three endpoints</a></li><li><a class="toc-link toc-h2" href="#2-tables-and-indexes">2. Tables and indexes</a></li><li><a class="toc-link toc-h2" href="#3-at-least-once-plus-dedupe">3. At-least-once plus dedupe</a></li><li><a class="toc-link toc-h2" href="#4-outbox-inbox-and-the-ack-rule">4. Outbox, inbox, and the ack rule</a></li><li><a class="toc-link toc-h2" href="#5-cursors-and-the-fetch-query">5. Cursors and the fetch query</a></li><li><a class="toc-link toc-h2" href="#6-device-identity-and-the-offline-test">6. Device identity and the offline test</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a></li></ul></div>
           <div class="tracker" data-unit="checks">
         <p class="tracker-title">Lesson check</p>
         <p class="tracker-count">0 of 0 checks done</p>
@@ -895,199 +1241,189 @@ input:focus-visible {
       <article class="prose">
 <p class="kicker">MomoSend · Lesson M1</p>
 <h1 id="m1-lesson-one-server-and-the-mailbox">M1 lesson: One server and the mailbox</h1>
-<p>M1 builds the fallback path first. Two clients talk through one Fastify server and one SQLite file. If Bob is offline, the server keeps the message until Bob comes back. When you can demonstrate that, you have the part of the system that must never lose a message.</p>
-<p>Read primer sections 2, 3, and 5 alongside this lesson.</p>
-<h2 id="what-you-are-building">What you are building</h2>
-<pre><code>Alice client                server: Fastify + SQLite                Bob client
-  |                                  |                                  |
-  |  outbox: save message locally    |                                  |
-  |-- POST /messages ---------------&gt;|                                  |
-  |                                  |  insert row, assign server_seq   |
-  |&lt;-- 201 { id, server_seq } -------|                                  |
-  |                                  |                                  |
-  |                                  |&lt;-- GET /messages?after=0 --------|  (poll)
-  |                                  |--- pending messages ------------&gt;|
-  |                                  |                                  |  save locally
-  |                                  |&lt;-- POST /messages/:id/ack -------|
-  |                                  |  set delivered_at                |
-  |                                  |--- 200 ok ----------------------&gt;|</code></pre>
-<p>Alice's client saves a copy before sending. The server stores the message once. Bob's client fetches pending messages, saves them locally, and only then acknowledges. Polling stands in for push until you add WebSockets. Everything else is the seed of the final design.</p>
-<h2 id="1-the-life-of-a-request">1. The life of a request</h2>
-<p>A request moves through a few stages:</p>
-<ol type="1">
-<li>The client serializes JSON and sends it over HTTP.</li>
-<li>Fastify matches the method and path, then parses and validates the body.</li>
-<li>The route handler runs your code: check auth, run SQL, build a response.</li>
-<li>The server sends a status code and JSON back.</li>
-</ol>
-<p>A send looks like this on the wire:</p>
-<pre><code>POST /messages
-Authorization: Bearer &lt;alice token&gt;
-Content-Type: application/json
+<p>M1 builds the fallback path first. Two clients talk through one Fastify server and one SQLite file. If Bob is offline, the server holds the message until he returns. That durable queue is the part of MomoSend that must never lose a message.</p>
+<figure class="diagram" style="--dg-min:720px"><div class="diagram-scroll"><svg role="img" aria-label="Sequence of one message: Alice posts, the server stores and assigns server_seq, Bob fetches, saves and acks" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 424">
+  <defs>
+    <marker id="dg-m1-roundtrip-1-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow"/>
+    </marker>
+    <marker id="dg-m1-roundtrip-1-arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+  </defs>
 
-{ &quot;id&quot;: &quot;msg-001&quot;, &quot;to&quot;: &quot;bob&quot;, &quot;sent_at&quot;: 1766000000000, &quot;body&quot;: &quot;hi&quot; }
+  <rect x="28" y="18" width="164" height="44" rx="12" class="dg-box-accent"/>
+  <text x="110" y="45" text-anchor="middle" class="dg-title">Alice's client</text>
 
-201 Created
-{ &quot;id&quot;: &quot;msg-001&quot;, &quot;server_seq&quot;: 42, &quot;stored_at&quot;: 1766000000123 }</code></pre>
-<p>Bob's fetch and ack look like this:</p>
-<pre><code>GET /messages?after=0
-Authorization: Bearer &lt;bob token&gt;
+  <rect x="348" y="18" width="164" height="44" rx="12" class="dg-box"/>
+  <text x="430" y="45" text-anchor="middle" class="dg-title">Server + SQLite</text>
 
-200 OK
-{ &quot;messages&quot;: [ { &quot;id&quot;: &quot;msg-001&quot;, &quot;from&quot;: &quot;alice&quot;, &quot;server_seq&quot;: 42, ... } ] }
+  <rect x="668" y="18" width="164" height="44" rx="12" class="dg-box"/>
+  <text x="750" y="45" text-anchor="middle" class="dg-title">Bob's client</text>
 
-POST /messages/msg-001/ack
-Authorization: Bearer &lt;bob token&gt;
+  <line x1="110" y1="62" x2="110" y2="402" class="dg-line-dashed"/>
+  <line x1="430" y1="62" x2="430" y2="402" class="dg-line-dashed"/>
+  <line x1="750" y1="62" x2="750" y2="402" class="dg-line-dashed"/>
 
-200 OK
-{ &quot;id&quot;: &quot;msg-001&quot;, &quot;delivered_at&quot;: 1766000005000 }</code></pre>
-<p>Two details matter more than the exact routes.</p>
-<p>The server confirms a send only after the row is committed to disk. If the server replies 201 before committing and then crashes, Alice stops retrying a message that no longer exists.</p>
-<p>Status codes should match meaning. A new message returns 201. A retry of an already stored message returns 200 or 201 with the same <code>server_seq</code>, not 409. The sender treats both as success and stops retrying.</p>
-<p>Validation belongs at the boundary. Reject a missing id, an unknown recipient, a body over the size limit, or a <code>kind</code> the server does not know, with a 400 and a clear error. Later tests depend on the server rejecting bad input rather than storing it.</p>
-<h2 id="2-polling-first-websockets-later">2. Polling first, WebSockets later</h2>
-<p>How does Bob learn that a message is waiting?</p>
-<p>With polling, Bob's client calls <code>GET /messages?after=&lt;cursor&gt;</code> every two seconds. If there is nothing new, the server returns an empty list. When Alice sends, the next poll returns the message.</p>
-<p>Polling is wasteful but visible. At 10,000 online users polling every two seconds, the server handles 5,000 requests per second that are mostly empty. That number is fine at small scale and silly at large scale. You can feel the cost with arithmetic instead of guessing.</p>
-<p>A WebSocket keeps one connection open per client and lets the server push a notice when a message arrives. That removes the empty polls and gives near-instant delivery. It also adds connection state: heartbeats, reconnect logic, presence, and load balancer concerns. M2 needs WebSockets for signaling anyway, and M5 covers heartbeats and reconnects properly.</p>
-<p>For M1, start with polling. You can swap in a WebSocket push for the "message stored" notice at the end of the module and keep the same fetch-and-ack logic underneath. The mailbox does not care how Bob was told to look.</p>
-<h2 id="3-the-database-table-by-table">3. The database, table by table</h2>
-<p>SQLite is a real relational database stored in one file. It supports transactions, indexes, constraints, and SQL. Write it in WAL mode so readers do not block the writer. Its main limit for this course is concurrency: one writer at a time. For one local server and modest traffic, that is fine, and it will make the move to Postgres in M6 feel earned.</p>
-<p>Here is a starting schema:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> devices (</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">id</span> TEXT <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  token_hash TEXT <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  created_at <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>);</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> messages (</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="kw">id</span> TEXT <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  sender TEXT <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">REFERENCES</span> devices(<span class="kw">id</span>),</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  recipient TEXT <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">REFERENCES</span> devices(<span class="kw">id</span>),</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="kw">body</span> TEXT <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  client_sent_at <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  server_seq <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">UNIQUE</span>,</span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  stored_at <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  delivered_at <span class="dt">INTEGER</span>,</span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  read_at <span class="dt">INTEGER</span></span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>);</span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">INDEX</span> idx_messages_recipient_seq</span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>  <span class="kw">ON</span> messages (recipient, server_seq);</span></code></pre></div>
-<p>Read every column and ask why it exists.</p>
-<ul>
-<li><code>messages.id</code> is the client-generated message id. Making it the primary key gives you deduplication for free: the database refuses a second row with the same id.</li>
-<li><code>sender</code> and <code>recipient</code> are device ids. Validate that both exist and that <code>sender</code> matches the authenticated device.</li>
-<li><code>body</code> holds plaintext in M1. In M4 this column holds ciphertext and a nonce, and nothing else changes for the server.</li>
-<li><code>client_sent_at</code> is for display. Never sort the mailbox by it.</li>
-<li><code>server_seq</code> is a monotonically increasing number assigned by the server inside the same transaction that inserts the row. In Postgres you can use a sequence or identity column. In SQLite, use a one-row counter table or an autoincrementing helper table, because the message table's primary key is the text id. The exact mechanism matters less than the guarantee: every stored message gets a unique, increasing number, and no two messages share it.</li>
-<li><code>stored_at</code> is the server's clock at insert time. The server's clock is the trusted time for mailbox ordering.</li>
-<li><code>delivered_at</code> and <code>read_at</code> start as null and are set by acks and receipts. Null delivered means the message is still waiting.</li>
-</ul>
-<p>The index on <code>(recipient, server_seq)</code> serves the fetch query: find one recipient's rows, already in sequence order. Without it, SQLite scans the whole table for every poll. In M7 you will look at the query plan and measure the difference yourself.</p>
-<p>SQLite types are flexible compared to Postgres. Store times as integer milliseconds consistently and write that choice down, because mixing seconds and milliseconds is a classic bug.</p>
-<h2 id="4-delivery-semantics-without-hand-waving">4. Delivery semantics without hand-waving</h2>
-<p>There are three ways a messaging layer can behave:</p>
-<ul>
-<li>At-most-once: the sender sends once and never retries. A lost message is lost forever.</li>
-<li>At-least-once: the sender retries until it gets an acknowledgement. A message can arrive twice if the acknowledgement is lost.</li>
-<li>Exactly-once delivery on an unreliable network is not something you can buy. What you can get is exactly-once effect: at-least-once delivery plus deduplication.</li>
-</ul>
-<p>MomoSend chooses at-least-once plus dedupe, and every retry path is designed around it. Walk through the failure cases:</p>
+  <text x="270" y="96" text-anchor="middle" class="dg-title">1. POST /messages</text>
+  <text x="270" y="112" text-anchor="middle" class="dg-small">same id on every retry</text>
+  <line x1="110" y1="122" x2="420" y2="122" class="dg-line-accent" marker-end="url(#dg-m1-roundtrip-1-arrow-acc)"/>
+
+  <rect x="310" y="138" width="240" height="44" rx="10" class="dg-box-accent"/>
+  <text x="430" y="156" text-anchor="middle" class="dg-small">2. INSERT ... ON CONFLICT DO NOTHING</text>
+  <text x="430" y="172" text-anchor="middle" class="dg-small">assign server_seq</text>
+
+  <text x="270" y="206" text-anchor="middle" class="dg-mono">3. 201 Created { server_seq }</text>
+  <line x1="430" y1="216" x2="120" y2="216" class="dg-line" marker-end="url(#dg-m1-roundtrip-1-arrow)"/>
+
+  <text x="590" y="252" text-anchor="middle" class="dg-mono">4. GET /messages?after=cursor</text>
+  <line x1="750" y1="262" x2="440" y2="262" class="dg-line-accent" marker-end="url(#dg-m1-roundtrip-1-arrow-acc)"/>
+
+  <text x="590" y="294" text-anchor="middle" class="dg-title">5. pending messages</text>
+  <line x1="430" y1="304" x2="740" y2="304" class="dg-line" marker-end="url(#dg-m1-roundtrip-1-arrow)"/>
+
+  <rect x="654" y="320" width="192" height="44" rx="10" class="dg-box-accent"/>
+  <text x="750" y="339" text-anchor="middle" class="dg-small">6. save locally by id,</text>
+  <text x="750" y="355" text-anchor="middle" class="dg-small">then send ack</text>
+
+  <text x="590" y="390" text-anchor="middle" class="dg-mono">7. POST /messages/:id/ack</text>
+  <line x1="750" y1="398" x2="440" y2="398" class="dg-line" marker-end="url(#dg-m1-roundtrip-1-arrow)"/>
+</svg></div><figcaption>Sequence of one message: Alice posts, the server stores and assigns server_seq, Bob fetches, saves and acks</figcaption></figure>
+<div class="callout key" role="note">
+
+<p class="callout-label">Key idea</p>
+
+<p><strong>The server is a durable queue, not a pipe.</strong> Save before ack, ack after local save, and deduplicate by message id. Those three rules give exactly-once effect.</p>
+</div>
+
+<h2 id="1-the-three-endpoints">1. The three endpoints</h2>
+<div class="card-grid"><div class="card"><h4 class="card-title"><code>POST /messages</code></h4><p class="card-text">Check auth, insert once, return <code>server_seq</code> only after commit</p></div><div class="card"><h4 class="card-title"><code>GET /messages?after=&lt;cursor&gt;</code></h4><p class="card-text">Pending messages for this device after the cursor, ordered by <code>server_seq</code></p></div><div class="card"><h4 class="card-title"><code>POST /messages/:id/ack</code></h4><p class="card-text">Recipient confirms local save; set <code>delivered_at</code> once</p></div></div>
+
+<p>Start with polling every two seconds. It is wasteful but visible. A WebSocket push removes empty polls later, but the fetch-and-ack logic underneath stays the same.</p>
+<h2 id="2-tables-and-indexes">2. Tables and indexes</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> devices (</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">id</span> TEXT <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  token_hash TEXT <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  created_at <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>);</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> messages (</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="kw">id</span> TEXT <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  sender TEXT <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">REFERENCES</span> devices(<span class="kw">id</span>),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  recipient TEXT <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">REFERENCES</span> devices(<span class="kw">id</span>),</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="kw">body</span> TEXT <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  client_sent_at <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  server_seq <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">UNIQUE</span>,</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  stored_at <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  delivered_at <span class="dt">INTEGER</span>,</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  read_at <span class="dt">INTEGER</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>);</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">INDEX</span> idx_messages_recipient_seq <span class="kw">ON</span> messages (recipient, server_seq);</span></code></pre></div>
+<div class="card-grid"><div class="card"><h4 class="card-title"><code>id</code></h4><p class="card-text">Client-generated primary key; also the idempotency key</p></div><div class="card"><h4 class="card-title"><code>server_seq</code></h4><p class="card-text">Server-assigned increasing number per message; defines fetch order</p></div><div class="card"><h4 class="card-title"><code>client_sent_at</code></h4><p class="card-text">Untrusted display hint; never used for sorting</p></div><div class="card"><h4 class="card-title"><code>delivered_at</code></h4><p class="card-text"><code>NULL</code> means the message is still waiting</p></div></div>
+
+<div class="callout warn" role="note">
+
+<p class="callout-label">Watch out</p>
+
+<p><strong>Assign <code>server_seq</code> inside the same transaction as the insert.</strong> Use a Postgres sequence later or a one-row counter in SQLite. A crash must not leave a committed message without its number.</p>
+</div>
+
+<h2 id="3-at-least-once-plus-dedupe">3. At-least-once plus dedupe</h2>
+<p>Exactly-once delivery on an unreliable network does not exist. What you can build is exactly-once effect: retry until acked, and make duplicates harmless.</p>
+<figure class="diagram" style="--dg-min:720px"><div class="diagram-scroll"><svg role="img" aria-label="Two copies with the same id converge into one row and one chat bubble" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 256">
+  <defs>
+    <marker id="dg-m1-dedupe-2-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow"/>
+    </marker>
+    <marker id="dg-m1-dedupe-2-arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+  </defs>
+
+  <text x="430" y="22" text-anchor="middle" class="dg-title">Same message id, two copies, one result</text>
+
+  <rect x="22" y="46" width="184" height="46" rx="10" class="dg-box-accent"/>
+  <text x="114" y="66" text-anchor="middle" class="dg-small">Copy 1 · direct P2P</text>
+  <text x="114" y="82" text-anchor="middle" class="dg-mono">id = msg-001</text>
+
+  <rect x="22" y="150" width="184" height="46" rx="10" class="dg-box-try"/>
+  <text x="114" y="170" text-anchor="middle" class="dg-small">Copy 2 · server path</text>
+  <text x="114" y="186" text-anchor="middle" class="dg-mono">id = msg-001</text>
+
+  <rect x="286" y="132" width="200" height="82" rx="12" class="dg-box"/>
+  <text x="386" y="158" text-anchor="middle" class="dg-title">messages table</text>
+  <text x="386" y="178" text-anchor="middle" class="dg-small">PRIMARY KEY (id)</text>
+  <text x="386" y="196" text-anchor="middle" class="dg-small">the retry changes nothing</text>
+
+  <rect x="590" y="72" width="248" height="112" rx="12" class="dg-box-accent"/>
+  <text x="714" y="100" text-anchor="middle" class="dg-title">Bob's inbox</text>
+  <text x="714" y="122" text-anchor="middle" class="dg-small">keyed by message id</text>
+  <text x="714" y="146" text-anchor="middle" class="dg-title">one chat bubble</text>
+  <text x="714" y="166" text-anchor="middle" class="dg-small">and Bob re-acks both copies</text>
+
+  <path d="M 206 62 C 360 34, 500 34, 592 84" class="dg-line-accent" marker-end="url(#dg-m1-dedupe-2-arrow-acc)"/>
+
+  <line x1="208" y1="173" x2="278" y2="173" class="dg-line" marker-end="url(#dg-m1-dedupe-2-arrow)"/>
+  <line x1="490" y1="173" x2="580" y2="160" class="dg-line" marker-end="url(#dg-m1-dedupe-2-arrow)"/>
+
+  <text x="386" y="238" text-anchor="middle" class="dg-small">one row on the server (server copy only)</text>
+</svg></div><figcaption>Two copies with the same id converge into one row and one chat bubble</figcaption></figure>
+<ol class="flow"><li><span class="flow-title">Sender retries</span><span class="flow-desc">Same message id on every attempt</span></li><li><span class="flow-title">Server dedupes</span><span class="flow-desc"><code>PRIMARY KEY (id)</code> + <code>ON CONFLICT DO NOTHING</code>, return the existing row</span></li><li><span class="flow-title">Receiver dedupes</span><span class="flow-desc">Inbox keyed by id; a second copy is ignored, then acked again</span></li><li><span class="flow-title">Result</span><span class="flow-desc">Network may deliver twice; the chat shows one message</span></li></ol>
+
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Failure</th>
-<th>What the sender does</th>
-<th>What the server does</th>
-<th>What the receiver does</th>
+<th>What happens</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Server stores the row, response is lost</td>
-<td>Retries POST with the same id</td>
-<td>Finds the existing row by id, returns the same <code>server_seq</code></td>
-<td>Nothing extra</td>
+<td>Server stored the row, response lost</td>
+<td>Sender retries; server returns the same <code>server_seq</code>; one row</td>
 </tr>
 <tr>
-<td>Bob fetches, saves, ack is lost</td>
-<td>Not involved</td>
-<td>Leaves <code>delivered_at</code> null, so the message is returned again</td>
-<td>Sees the same id again, ignores the duplicate, acks again</td>
+<td>Bob fetched and saved, ack lost</td>
+<td>Message is returned again; Bob ignores the duplicate and acks again</td>
 </tr>
 <tr>
-<td>Later, message goes over both direct P2P and server</td>
-<td>Both carry the same id</td>
-<td>Stores at most one row</td>
-<td>Ignores whichever copy arrives second</td>
+<td>Copy arrives over both P2P and server</td>
+<td>Same id; second copy is ignored; both are acked</td>
 </tr>
 </tbody>
 </table></div>
-<p>The sender's rule is simple: keep the message in the outbox and resend the same id until an ack arrives. The server's rule is: inserting an id that already exists succeeds and changes nothing. The receiver's rule is: save by id, ignore duplicates, and ack every copy you see.</p>
-<p>Idempotency is the property that repeating an operation has the same effect as doing it once. The client-generated message id is the idempotency key. On the server:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> messages (<span class="kw">id</span>, sender, recipient, <span class="kw">body</span>, client_sent_at, server_seq, stored_at)</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (?, ?, ?, ?, ?, ?, ?)</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">ON</span> CONFLICT(<span class="kw">id</span>) DO <span class="kw">NOTHING</span>;</span></code></pre></div>
-<p>Then read the row by id and return it. If the insert did nothing because the row existed, the caller still gets the original <code>server_seq</code>. Do the counter increment and the insert in one transaction, so a crash cannot leave a gap you care about or a duplicate sequence number.</p>
-<p>On the receiver, store incoming messages keyed by id. IndexedDB object stores with <code>keyPath: "id"</code> behave this way, and <code>put</code> on an existing key overwrites rather than duplicates. If you use SQLite or another table, an <code>INSERT OR IGNORE</code> works the same.</p>
-<h2 id="5-outbox-inbox-and-why-the-ack-comes-after-saving">5. Outbox, inbox, and why the ack comes after saving</h2>
-<p>Three local storage ideas make the guarantees real.</p>
-<p>The sender outbox is a local list of messages Alice wants to send. Each entry has the message id, recipient, body, state, attempt count, and next retry time. Alice writes to the outbox before the first network call. If the server is down or Alice closes the tab, the message is still in her outbox when she returns. When the ack arrives, the outbox entry is marked done.</p>
-<p>The recipient inbox is Bob's local store of messages he has accepted. When a fetched message arrives, Bob writes it to the inbox. Only after that write commits does he send the ack. If Bob crashes between receiving the HTTP response and saving the row, he never acked, so the server still has the message pending and will return it again. That is the system working as intended.</p>
-<p>The read state is Bob's cursor, the highest <code>server_seq</code> he has successfully saved and acked. He stores it with the inbox. On reload he sends <code>GET /messages?after=&lt;cursor&gt;</code>, and the server returns only undelivered messages after that point.</p>
-<p>Use IndexedDB for structured client data in a real browser app. <code>localStorage</code> is synchronous and string-only, which is fine for a device token or a theme but awkward for message rows and cursors. Whichever you pick, wrap writes and cursor updates so the cursor never moves ahead of a saved message. Ack after save, advance cursor after ack.</p>
-<h2 id="6-fetching-with-a-cursor">6. Fetching with a cursor</h2>
-<p>The fetch endpoint does not return "page 2" or "the last 50 messages". It returns pending messages after a sequence number.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="kw">id</span>, sender, recipient, <span class="kw">body</span>, client_sent_at, server_seq, stored_at</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> messages</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> recipient <span class="op">=</span> ? <span class="kw">AND</span> server_seq <span class="op">&gt;</span> ? <span class="kw">AND</span> delivered_at <span class="kw">IS</span> <span class="kw">NULL</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> server_seq</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="kw">LIMIT</span> <span class="dv">100</span>;</span></code></pre></div>
-<p>The cursor is the last <code>server_seq</code> Bob acked. The query sorts by the server's sequence, not by <code>sent_at</code>, so clock skew cannot reorder the mailbox. <code>delivered_at IS NULL</code> keeps unacked messages visible on redelivery. The limit caps how much one response can carry; if the result is exactly the limit, Bob polls again after advancing the cursor.</p>
-<p>Offsets are a poor fit here. If you ask for "rows 100 to 120", a deletion or an inserted row shifts every later offset, and the client can skip or repeat rows. A cursor names a position in an append-only sequence, which stays stable. You will see the same idea again with sync cursors and replication positions.</p>
-<p>When Bob acks message 42, the server sets <code>delivered_at</code> only if it is currently null:</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">UPDATE</span> messages</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SET</span> delivered_at <span class="op">=</span> <span class="fu">COALESCE</span>(delivered_at, ?)</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> <span class="kw">id</span> <span class="op">=</span> ? <span class="kw">AND</span> recipient <span class="op">=</span> ?;</span></code></pre></div>
-<p>Repeating the ack changes nothing and still returns 200. The <code>recipient = ?</code> check prevents one device from acking another device's mail. If no row matches, return 404 and do not leak whether the message exists for someone else.</p>
-<h2 id="7-device-identity-small-but-real">7. Device identity, small but real</h2>
-<p>Before any message can be stored, the server needs to know who is sending. M1 uses a simple scheme:</p>
-<ol type="1">
-<li>On first run, the client generates a random device id and a random secret token of at least 32 bytes, encoded so it can be sent in a header.</li>
-<li>The client calls <code>POST /devices</code> once to register, sending its device id and token.</li>
-<li>The server stores a hash of the token, never the token itself.</li>
-<li>Every later request sends <code>Authorization: Bearer &lt;token&gt;</code>. The server looks up the device, hashes the presented token, and compares.</li>
-<li>The send endpoint forces <code>sender</code> to be the authenticated device id. Do not trust a <code>from</code> field supplied by the caller.</li>
-</ol>
-<p>This is authentication, not encryption. In M1 through M3 the server can read message bodies, and that is fine while you debug locally. Write that limitation into <code>docs/architecture.md</code> so nobody mistakes it for private. M4 encrypts the body on the client. M6 and M8 harden tokens, TLS, rate limits, and authorization checks.</p>
-<p>The client stores its token in local storage for now. A real client should treat it as sensitive: any script running on the page can read it. The threat model in M8 covers what that implies.</p>
-<h2 id="8-the-offline-test-step-by-step">8. The offline test, step by step</h2>
-<p>Write the integration test before or alongside the code. The test starts the server against a temporary database, registers Alice and Bob, and then:</p>
-<ol type="1">
-<li>Alice sends message X while Bob has made no request at all.</li>
-<li>Assert the response is a success and includes a <code>server_seq</code>.</li>
-<li>Alice retries the same POST with the same id. Assert only one row exists and the <code>server_seq</code> is unchanged.</li>
-<li>Bob fetches after cursor 0. Assert he receives X exactly once.</li>
-<li>Bob fetches again before acking. Assert X is returned again. This shows redelivery is real.</li>
-<li>Bob saves X locally, deduplicating by id, and acks X.</li>
-<li>Bob fetches after the cursor and reconnects. Assert he receives nothing new.</li>
-<li>An unauthorized device tries to fetch Bob's messages or ack Bob's message. Assert it is rejected.</li>
-</ol>
-<p>In the browser, do the same by hand with two profiles. Open Alice in one profile and Bob in another, register both, close Bob's tab, send from Alice, then open Bob's tab and watch the message appear once.</p>
-<h2 id="common-mistakes">Common mistakes</h2>
-<ul>
-<li>Acking before saving locally. A crash then loses a message the server thinks was delivered.</li>
-<li>Generating a new message id on every retry. The server stores duplicates.</li>
-<li>Using the fetch endpoint as a destructive read that deletes rows before ack. Lost acks then lose messages.</li>
-<li>Sorting or paginating by <code>client_sent_at</code> or offsets.</li>
-<li>Returning 201 before the database commit finishes.</li>
-<li>Forgetting the composite index, then polling every two seconds and wondering why the disk is busy.</li>
-<li>Trusting <code>sender</code> from the request body instead of the authenticated device.</li>
-<li>Writing plaintext in logs while planning to encrypt in M4. Do not log message bodies now.</li>
-</ul>
+<h2 id="4-outbox-inbox-and-the-ack-rule">4. Outbox, inbox, and the ack rule</h2>
+<ol class="flow"><li><span class="flow-title">Save outbox</span><span class="flow-desc">Alice writes the message locally before any network call</span></li><li><span class="flow-title">Send</span><span class="flow-desc">POST with the message id; keep retrying until an ack</span></li><li><span class="flow-title">Save inbox</span><span class="flow-desc">Bob stores the message keyed by id, then advances his cursor</span></li><li><span class="flow-title">Ack</span><span class="flow-desc">Only after the local write commits; the server sets <code>delivered_at</code> once</span></li></ol>
+
+<div class="callout key" role="note">
+
+<p class="callout-label">Key idea</p>
+
+<p><strong>Ack means "I now hold this durably."</strong> If Bob crashes between receiving and saving, he never acked, so the server redelivers. Advancing the cursor only after save keeps the client's position honest.</p>
+</div>
+
+<h2 id="5-cursors-and-the-fetch-query">5. Cursors and the fetch query</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="kw">id</span>, sender, recipient, <span class="kw">body</span>, client_sent_at, server_seq, stored_at</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> messages</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> recipient <span class="op">=</span> ? <span class="kw">AND</span> server_seq <span class="op">&gt;</span> ? <span class="kw">AND</span> delivered_at <span class="kw">IS</span> <span class="kw">NULL</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> server_seq</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="kw">LIMIT</span> <span class="dv">100</span>;</span></code></pre></div>
+<div class="card-grid"><div class="card"><h4 class="card-title">Why a cursor</h4><p class="card-text"><code>after=server_seq</code> stays stable as rows arrive; offsets shift and can skip rows</p></div><div class="card"><h4 class="card-title">Why not timestamps</h4><p class="card-text">Device clocks drift; only the server sequence defines mailbox order</p></div><div class="card"><h4 class="card-title">Why the index</h4><p class="card-text"><code>(recipient, server_seq)</code> turns a full scan into a small range scan</p></div><div class="card"><h4 class="card-title">Redelivery</h4><p class="card-text"><code>delivered_at IS NULL</code> keeps unacked messages visible until the ack lands</p></div></div>
+
+<h2 id="6-device-identity-and-the-offline-test">6. Device identity and the offline test</h2>
+<div class="card-grid"><div class="card"><h4 class="card-title">Identity</h4><p class="card-text">On first run generate a random device id and 32-byte token; register once</p></div><div class="card"><h4 class="card-title">Server stores</h4><p class="card-text">Only a hash of the token, never the token itself</p></div><div class="card"><h4 class="card-title">Each request</h4><p class="card-text"><code>Authorization: Bearer &lt;token&gt;</code>; sender is forced to the authenticated device</p></div><div class="card"><h4 class="card-title">Not yet private</h4><p class="card-text">The server can read bodies until M4; write that limit in the architecture doc</p></div></div>
+
+<ol class="flow"><li><span class="flow-title">Alice sends while Bob is offline</span><span class="flow-desc">Server stores one row with a <code>server_seq</code></span></li><li><span class="flow-title">Alice retries the same POST</span><span class="flow-desc">One row, same <code>server_seq</code></span></li><li><span class="flow-title">Bob fetches before acking</span><span class="flow-desc">Gets the same message again: redelivery is real</span></li><li><span class="flow-title">Bob saves, acks, reconnects</span><span class="flow-desc">Cursor moves past it; nothing new arrives</span></li></ol>
+
+<div class="callout warn" role="note">
+
+<p class="callout-label">Watch out</p>
+
+<p><strong>Common mistakes.</strong> Acking before saving locally. Generating a new id on retry. Deleting rows on fetch before ack. Sorting by <code>client_sent_at</code> or using offsets. Replying 201 before the commit. Forgetting the composite index. Trusting the <code>from</code> field from the request body. Logging message bodies.</p>
+</div>
+
 <h2 id="check-yourself">Check yourself</h2>
-<p>Tick each item when you can explain it without notes.</p>
 <ul class="task-list">
 <li class="task"><label><input type="checkbox" data-task="2107dc7ae9" /><span class="task-text">I can trace one message from Alice's outbox through the server table to Bob's inbox and ack, including every place it is stored.</span></label></li>
 <li class="task"><label><input type="checkbox" data-task="b48399c07d" /><span class="task-text">I can explain at-most-once, at-least-once, and exactly-once effect, and why MomoSend chooses at-least-once plus dedupe.</span></label></li>
@@ -1096,16 +1432,19 @@ Authorization: Bearer &lt;bob token&gt;
 <li class="task"><label><input type="checkbox" data-task="e74db1a795" /><span class="task-text">I can say why the fetch cursor uses <code>server_seq</code> instead of client timestamps or offsets.</span></label></li>
 <li class="task"><label><input type="checkbox" data-task="34ec02e681" /><span class="task-text">I can name the index that makes the fetch query fast and explain what it costs on writes.</span></label></li>
 </ul>
-<h3 id="answer-guide">Answer guide</h3>
+<div class="callout answer" role="note">
+
+<p class="callout-label">Answer guide</p>
+
 <ol type="1">
-<li>Alice saves the message to her outbox, then POSTs it. The server validates, inserts the row and allocates <code>server_seq</code> in one transaction, and returns the sequence. The row is the second copy. Bob polls, receives the envelope, writes it to his inbox keyed by id, then acks. The server sets <code>delivered_at</code> once. Bob's cursor now points at the sequence. Copies exist in Alice's outbox and inbox, the server row, and Bob's inbox.</li>
-<li>At-most-once may lose a message. At-least-once retries until acked, so duplicates are possible when acks are lost. Exactly-once over the wire is not achievable; dedupe by message id on server and receiver turns at-least-once into exactly-once effect.</li>
-<li>The sender gets a timeout and retries with the same id. The server finds the existing row and returns the same <code>server_seq</code> without inserting again. The sender stops retrying once it sees the success.</li>
-<li>If Bob acked before saving and crashed, the server would mark the message delivered and never send it again. Acking after the local write commits means a crash before save leaves the message pending on the server, so it is redelivered.</li>
-<li>Client clocks drift and can be changed, so a timestamp cannot define a stable order or cursor. Offsets shift when rows are added or removed. A server-assigned monotonic sequence gives one total order per mailbox and a stable position.</li>
-<li><code>idx_messages_recipient_seq</code> on <code>(recipient, server_seq)</code>. It turns a full table scan into an index range scan for one recipient's pending rows. Every insert and update of those columns must also update the index, which costs some write work and disk space.</li>
+<li>Alice's outbox → POST → server validates and inserts row + <code>server_seq</code> in one transaction → 201 → Bob polls → saves in inbox keyed by id → acks → server sets <code>delivered_at</code> once. Copies live in Alice's outbox/inbox, the server row, and Bob's inbox.</li>
+<li>At-most-once may lose a message. At-least-once retries until acked but can duplicate. Exactly-once on the wire is impossible; dedupe by id on server and receiver turns at-least-once into exactly-once effect.</li>
+<li>Alice times out and retries with the same id. The server finds the existing row and returns the same <code>server_seq</code>. No second row.</li>
+<li>A crash after acking but before saving would lose the message forever, because the server would never redeliver it. Ack after commit means a crash before save leaves it pending.</li>
+<li>Clocks drift and users can change them; offsets shift when rows appear or disappear. A server-assigned monotonic sequence gives one stable order and cursor position.</li>
+<li><code>idx_messages_recipient_seq (recipient, server_seq)</code>. It replaces a full table scan with an index range scan. Every insert and update of those columns also updates the index, costing some write work and disk.</li>
 </ol>
-<p>When these feel solid, go back to the course and start the M1 build tasks.</p>
+</div>
 
       </article>
 

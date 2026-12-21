@@ -1,150 +1,81 @@
 # M5 lesson: Presence and live signals
 
-Presence is the feature that makes a chat feel alive: a green dot, "typing...", "last seen 10 minutes ago", an unread badge, a notification. All of it is optional information about the present moment. None of it should ever put a message at risk.
+Presence makes a chat feel alive: online dots, "typing...", unread badges, last seen. All of it is optional information about the present moment. None of it may ever put a message at risk.
 
-Read primer sections 2, 4, and 7 alongside this lesson.
+::: key
+**Split durable facts from ephemeral hints.** Messages, acks, and receipts are facts: persisted, retried, deduplicated. Presence and typing are hints: best effort, expiring, never allowed to change message state.
+:::
 
-## Durable facts and ephemeral hints
+## 1. Two lanes of data
 
-MomoSend now has two kinds of data.
+::: cards
+Durable facts | Messages, delivery acks, read receipts → outbox, retries, Postgres
+Ephemeral hints | Presence, typing, "recording" → direct or WebSocket only, expire, never stored
+Rule of thumb | If losing it only makes the UI briefly wrong, it is a hint
+Never | Queue a typing indicator for minutes, or fail a message because presence timed out
+:::
 
-Durable facts are messages, delivery acks, and receipts. They are stored in the mailbox, retried until acknowledged, deduplicated by id, and survive restarts. If a durable fact is lost, the user is harmed.
+## 2. Presence lifecycle
 
-Ephemeral hints are presence, typing indicators, and unread badges derived from local state. They describe right now. If a hint is lost, the worst outcome is a stale dot or a missing typing animation. They should never be queued in the mailbox, should never be retried for minutes, and should never be allowed to change a message state.
+Presence answers one question: does this device have a live connection right now? On one server that is a map in memory; later it becomes a Redis key with a time to live.
 
-This split gives a simple rule for every live signal:
+![Presence timeline: connect, heartbeats keep online, timeout sweep marks offline, reconnect registers again](figures/m5-presence-lifecycle.svg)
 
-- If losing it would confuse the user about what messages exist, it is durable and goes through the outbox.
-- If losing it only makes the UI briefly wrong, it is a hint, sent best effort and expired by a timer.
+::: cards
+Heartbeat | Client pings every ~30s; server refreshes last-seen; a sweep expires stale entries
+Why timeout needed | Phone asleep or a half-open socket never sends a TCP close
+Scale rule | 1M connections × one ping per 30s ≈ 33,000 pings/s → never write heartbeats to Postgres
+Values | Heartbeat interval shorter than TTL, e.g. 30s ping with a 90s expiry; UI typing expires in ~5s
+Last seen and privacy | Presence is metadata; if the user disables it, the server must not send it
+:::
 
-Typing "..." that stays forever because a durable queue retried it is a classic bug. So is marking a message failed because a presence update timed out.
+## 3. Typing indicators and other hints
 
-## How presence works
+::: cards
+Route | Direct channel when open, otherwise forwarded over the server WebSocket
+Storage | Never in the mailbox; never in the outbox; never retried
+Throttle | Send "started" at most every 2 to 3 seconds while typing; "stopped" when cleared
+Expire on receiver | Show "typing" for at most ~5 seconds after the last event
+Reconnect | Do not replay old typing events
+:::
 
-Presence answers a simple question: does this device currently have a live connection to the service?
+## 4. Reconnect without a stampede
 
-On a single server, the answer can live in memory. The signaling WebSocket from M2 is already a persistent connection per online device. Keep a map:
+![Two charts: without jitter clients retry at the same instants, with backoff and jitter attempts spread over time](figures/m5-reconnect-jitter.svg)
 
-```
-online: Map<deviceId, { socket, lastHeartbeatAt }>
-```
+::: flow
+1. Detect the drop | Socket close, missed pong, failed fetch, ICE failed
+2. Back off with jitter | 1s, 2s, 4s, 8s up to ~30s with randomness; retry now on browser `online`
+3. Re-register | New socket means a new session: register presence and subscribe again
+4. Recover in order | Fetch pending from the saved cursor → save → ack → resume the outbox
+5. Reset backoff | Only after a successful connection
+:::
 
-A device is online when its socket is open and its most recent heartbeat is within the timeout window. The basic lifecycle:
+::: cards
+Why jitter | After an outage, thousands of clients retry in lockstep without it
+Wrong assumption | "The server remembers my socket across reconnect." It does not
+Hints out of order | Typing-stopped can arrive before typing-started; timestamp and expire hints
+Never derive message state | A message sent just before Bob went offline stays sent and pending
+:::
 
-1. Device connects over WebSocket and authenticates.
-2. Register: server adds the device to the map and notifies devices that care, or lets them query.
-3. Heartbeat: client sends a small ping every interval, for example 25 seconds. Server replies with pong and updates `lastHeartbeatAt`. A server-side sweep marks entries stale after, say, 60 seconds without a heartbeat.
-4. Disconnect: socket closes, server removes the entry and broadcasts offline with a last-seen timestamp.
-5. Timeout without close: sometimes the TCP connection never closes. A phone goes through a tunnel, a laptop sleeps, a NAT expires the mapping silently. The heartbeat sweep catches these and marks the device offline.
+## 5. Unread counts and notifications
 
-Online means the server has a live socket. It does not mean the user is looking at the app, is not in a meeting, or has the chat open. Those are different signals and you should not fake them. "Typing" comes from the app, and "read" comes from the chat view.
+::: cards
+Unread count | Messages in the local inbox above the conversation's read cursor
+Read cursor | Advances when the chat is open and visible; that also triggers the read receipt
+Notifications | Ask permission after engagement; only for others when chat is not focused; dedupe by message id
+Honest UI | Show connecting, online, offline, queued; a stuck spinner with no state is worse
+:::
 
-Last seen is the time of the last heartbeat or disconnect. It is a hint and can be slightly wrong. Do not treat it as a timestamp with legal precision.
+::: lab
+**Design lab.** With 1M connections and a 30s heartbeat, heartbeats are ~33k/s. Decide where presence lives and what happens to those keys when an instance dies: TTL expiry versus deleting on graceful shutdown. Then design the five-minute outage: 50,000 clients reconnecting with backoff and jitter. What is the peak reconnect rate?
+:::
 
-### Choosing heartbeat and timeout values
-
-Two intervals matter: how often the client pings, and how long the server waits before declaring the device gone. They trade detection speed against traffic and battery.
-
-If the heartbeat is 30 seconds and the timeout is 90 seconds, a silent disconnect is noticed in 90 seconds. That is fine for chat presence. Typing indicators expire faster in the UI, around 5 seconds, because they come as events and the UI clears them on a timer.
-
-The key rule from the scale lab: heartbeats must never become database writes. One million online devices heartbeating every 30 seconds produce about 33,000 heartbeats per second. Writing each to Postgres would dwarf actual message traffic. Presence lives in memory on a single node, or in Redis with a time to live when there are several nodes. M6 makes that move.
-
-### Presence privacy
-
-Presence leaks activity patterns. Some users turn off last seen or online status. For v1, keep presence simple and local to your own devices. Note in the architecture doc that presence is metadata, just like message timing. If you later add privacy toggles, the server must not send what a user disabled.
-
-## Typing indicators and other ephemeral signals
-
-A typing indicator is one small ephemeral message:
-
-```json
-{ "kind": "typing", "from": "alice", "to": "bob", "state": "started", "at": 1766000010000 }
-```
-
-Rules that keep it harmless:
-
-- Send it over the direct channel when one is open, otherwise over the WebSocket to the server. The server forwards it if the recipient has a live socket and drops it otherwise.
-- Never store it in the mailbox. Never retry it. If it is lost, nobody cares.
-- Throttle. Send "started" at most once every two or three seconds while the user keeps typing, and send "stopped" when the input is cleared or after a few seconds of inactivity.
-- Expire on the receiver. The UI shows "typing" for at most five seconds after the last event, then clears it. Do not rely on a "stopped" event arriving.
-- Ignore typing from a device whose message channel is not authenticated. It is cosmetic, so a dropped or forged typing event is not a security incident, but do not let it carry data.
-- On reconnect, do not replay old typing events.
-
-The same pattern fits other live hints later: recording audio, dragging a file, or "Alice is on this chat". Treat them all as expiring, best-effort events. Your test for whether something is ephemeral: if the server restarts, is it fine to forget it? If yes, it is a hint.
-
-## Reconnect logic that does not stampede
-
-Networks drop. Tabs sleep. Servers deploy. The client needs a reconnect loop for both the WebSocket and the direct channels.
-
-A good loop has these parts:
-
-- Detect the drop. A WebSocket `close` or `error` event, a missed heartbeat pong, or a failed fetch. For direct channels, ICE connection state changes to `disconnected` or `failed`, or the data channel closes.
-- Back off. Retry immediately once, then wait with exponential backoff and jitter, just like M3. For example 1 second, 2, 4, 8, up to 30 seconds, with random jitter. Reset the delay after a successful connection.
-- React to real network changes. Browsers fire `online` and `offline` events, and some expose connection type changes. On `online`, try once right away instead of waiting out a long backoff.
-- Re-establish state in the right order after connecting: authenticate and register presence, re-subscribe to notifications, fetch pending messages from the saved cursor, send delivery acks for anything newly saved, and then resume sending the outbox.
-- Never assume the server remembers you across a reconnect. Your device id and token identify you; the new socket is a new session.
-
-Why jitter matters becomes obvious after a server restart. Suppose 10,000 clients were connected and the server comes back after five seconds. Without jitter and with a fixed one-second retry, all of them reconnect at the same instant, twice. With exponential backoff and jitter, reconnects spread over several seconds, and the server and database can keep up. You will see this directly in M6 Experiment E, but build the habit now.
-
-Presence must also recover. If the client reconnects to a different server process later, that process has never heard of this device until it registers again. Registering on every connect, not just on app start, is what keeps presence honest.
-
-## Event ordering for hints
-
-Hints can arrive out of order because they travel on different paths or are delayed. A "typing stopped" event sent after "typing started" can arrive before it. A presence offline event can arrive after the message that was sent before the disconnect.
-
-A few habits keep the UI sane:
-
-- Timestamp every hint with the sender's clock and treat it as a hint that expires. For typing, the receiver shows it only if the timestamp is recent.
-- Attach a short-lived sequence or version to presence transitions if the UI needs to ignore older ones. For v1, a simple rule such as "offline wins over a stale online event" is enough.
-- Never derive message state from presence. A message sent just before Bob went offline is still sent and pending, not failed.
-- When in doubt, recompute from durable state. On reconnect, the mailbox and local inbox are the truth. Hints are rebuilt from the new connection.
-
-## Unread counts and notifications
-
-Unread counts are local state. Store a read cursor per conversation on the device: the highest peer sequence number the user has seen in that chat. Unread count is the number of saved messages above that cursor. When the chat is open and visible, advance the cursor and send a read receipt. When it is closed, the count stays. This keeps unread badges correct without any server-side counter.
-
-Browser notifications are an ephemeral UI feature with a permission prompt. Good rules:
-
-- Ask for permission only after the user has engaged, not on first page load.
-- Notify only for messages from other people when the chat is not focused or the tab is hidden. Never notify for your own messages or for messages already visible.
-- Include the sender name and a generic "New message" if you want to avoid showing content on a lock screen. After M4, the notification is generated on the client after decryption anyway.
-- Clicking a notification focuses the tab and opens that chat, which is the natural moment to send the read receipt.
-- Deduplicate notifications by message id so a redelivered message does not notify twice.
-
-Unread counts and notifications should be derived from the inbox and read cursor. If they ever disagree with the message list, recompute them from durable data instead of adding another counter to keep in sync.
-
-## How M5 changes the pieces you already have
-
-The signaling WebSocket from M2 now carries three kinds of traffic: signaling messages, presence updates with heartbeats, and ephemeral hints like typing. Keep them distinguishable by a `kind` field and a small router on both ends. Durable messages still go through the outbox and the mailbox. Typing and presence never enter the outbox.
-
-The client gains a connection supervisor. It owns the WebSocket reconnect loop, presence registration, heartbeat timer, online/offline indicators, and a visible "connecting" state. A user who sees "connecting" understands why a message is still queued. A stuck spinner with no state is worse than an honest "offline, message will send when connected".
-
-The server gains a heartbeat sweep and a presence map. On a single node these are small. Write them so they can move to Redis later. The shape of the Redis version is the same: a key per device with a time to live, refreshed on heartbeat, and a publish when state changes.
-
-## Testing live behavior
-
-Test failures, not just the happy path:
-
-- Open two profiles, confirm online and typing appear and clear.
-- Stop the server process for ten seconds. Both clients should show offline, keep outbox messages queued, and reconnect with spread out attempts when it returns.
-- Disconnect only the signaling WebSocket and keep the direct channel. Existing direct messages should still flow, and presence should show reconnecting or offline until the socket returns.
-- Put a device to sleep or disable its network without closing the tab. Presence should expire after the timeout, not stay online forever. On wake, it should re-register and recover.
-- Open two tabs for the same device and confirm unread counts do not double count.
-- Throttle the network and confirm typing indicators time out instead of sticking.
-
-## Design lab guide
-
-The M5 lab asks you to reason about presence at a million connections before building for it.
-
-First, estimate heartbeat load: one million sockets pinging every 30 seconds is 33,333 pings per second. Thirty thousand small messages per second is cheap for a WebSocket server tier, but writing each to a relational database is not. So presence should be kept in process memory or Redis, with a time to live, and only state transitions published to interested devices.
-
-Second, think about what happens when an instance dies. If presence lives in one process's memory, its million keys vanish with it, and clients reconnect elsewhere and re-register. That is acceptable for hints. If presence lives in Redis with a 60-second time to live, dead entries expire naturally, with up to 60 seconds of ghost presence. On graceful shutdown, delete the keys belonging to the instance. Compare those two failure modes in a short paragraph.
-
-Third, design the five-minute outage. Fifty thousand clients are waiting to reconnect. What is the backoff curve? How is jitter added? What is the maximum reconnect rate the server pool can accept? Should presence registration be batched? You do not need exact numbers, but show that you understand the burst shape. M6 will let you test it with a load generator.
+::: warn
+**Common mistakes.** Writing heartbeats to the database. Expiring presence on one missed beat. Replaying typing events on reconnect. Relying on "stopped typing" arriving. Using a fixed reconnect delay after an outage. Keeping unread counts in a second counter that drifts from the inbox.
+:::
 
 ## Check yourself
-
-Tick each item when you can explain it without notes.
 
 - [ ] I can explain the difference between durable facts and ephemeral hints and give two examples of each.
 - [ ] I can describe the full lifecycle of presence from connect through heartbeat, timeout, and disconnect.
@@ -153,13 +84,11 @@ Tick each item when you can explain it without notes.
 - [ ] I can write a reconnect loop with exponential backoff and jitter and explain why jitter matters after an outage.
 - [ ] I can say where unread counts should come from and why.
 
-### Answer guide
-
-1. Durable facts are messages, delivery acks, and read receipts. They are persisted, retried, and deduplicated. Ephemeral hints are presence, typing indicators, and live connection state. Losing a hint only makes the UI briefly wrong, so hints are best effort, expire on the receiver, and never change message state.
-2. A device opens its socket, authenticates, and registers in the presence map. Heartbeats refresh its last-seen time. A sweep removes entries that miss their timeout, catching half-open connections. A close removes the entry immediately. Offline state records the last-seen time. Recovery means registering again on every reconnect.
-3. At one million connections and a 30-second interval, heartbeats are about 33,000 per second. Writing that to Postgres would compete with real message writes and disk. Presence belongs in memory or a key-value store with expiry.
-4. Typing goes direct when possible or over the server WebSocket for forwarding only. It is never stored in the mailbox, never retried, throttled on send, and expired on the receiver after a few seconds. On reconnect it is not replayed.
-5. On a drop, retry with exponential backoff and random jitter, reset on success, and attempt immediately when the browser reports the network is back. Jitter spreads many simultaneous reconnects over time so a recovering server is not hit by every client at once.
-6. Unread counts derive from messages in the local inbox above the conversation's read cursor. The read cursor advances when the chat is open and visible, which also triggers a read receipt. Recompute from the inbox if the badge ever disagrees.
-
-When these feel solid, return to the course and start the M5 build tasks.
+::: answer
+1. Durable facts: messages, delivery acks, read receipts. They are persisted, retried, and deduped. Hints: presence, typing, live connection state. They are best effort, expire, and never change message state.
+2. Socket opens and registers. Heartbeats refresh last-seen. A sweep removes entries past the timeout, catching half-open sockets. Close removes immediately and records last seen. Reconnect means registering again.
+3. 1M connections at 30s intervals is ~33k heartbeats/s, competing with real writes and disk. Presence belongs in memory or a TTL key-value store.
+4. Forward or send direct, never store in the mailbox, never retry, throttle sends, expire on the receiver, do not replay after reconnect.
+5. On drop, retry with growing randomized delays, reset on success, try immediately when the browser reports online. Jitter spreads many clients over time so a recovering server is not hit by all of them at once.
+6. From the local inbox above the conversation's read cursor. The cursor advances when the chat is visible, which also sends the read receipt. Recompute if the badge disagrees.
+:::

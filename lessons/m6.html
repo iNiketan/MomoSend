@@ -25,6 +25,12 @@
   --accent-soft: #e2f1ee;
   --code-bg: #f3f0e8;
   --code-border: #e2dccd;
+  --warn: #a8550a;
+  --warn-bg: #fdf2e1;
+  --try: #3556c9;
+  --try-bg: #ecf0fe;
+  --answer: #6b46a3;
+  --answer-bg: #f3eefb;
   --topbar-bg: rgba(251, 250, 247, 0.86);
   --shadow: 0 1px 2px rgba(24, 30, 36, 0.04), 0 10px 28px rgba(24, 30, 36, 0.06);
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
@@ -47,6 +53,12 @@
   --accent-soft: #13312c;
   --code-bg: #1a2125;
   --code-border: #2a3238;
+  --warn: #f0b35e;
+  --warn-bg: #2a2014;
+  --try: #93aaff;
+  --try-bg: #17213a;
+  --answer: #c4a7f0;
+  --answer-bg: #241b33;
   --topbar-bg: rgba(16, 20, 22, 0.86);
   --shadow: none;
 }
@@ -631,6 +643,340 @@ input:focus-visible {
   opacity: 0.82;
 }
 
+/* Visual blocks: callouts, flows, cards, diagrams */
+
+.prose .callout {
+  margin: 1.6rem 0;
+  padding: 0.95rem 1.1rem 0.95rem 1.05rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 0.97em;
+}
+
+.prose .callout > :first-child {
+  margin-top: 0;
+}
+
+.prose .callout > :last-child {
+  margin-bottom: 0;
+}
+
+.prose .callout-label {
+  margin: 0 0 0.4rem;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.callout.key {
+  background: var(--accent-soft);
+  border-color: transparent;
+  border-left-color: var(--accent);
+}
+
+.callout.warn {
+  background: var(--warn-bg);
+  border-color: transparent;
+  border-left-color: var(--warn);
+}
+
+.prose .callout.warn .callout-label {
+  color: var(--warn);
+}
+
+.callout.try {
+  background: var(--try-bg);
+  border-color: transparent;
+  border-left-color: var(--try);
+}
+
+.prose .callout.try .callout-label {
+  color: var(--try);
+}
+
+.callout.answer {
+  background: var(--answer-bg);
+  border-color: transparent;
+  border-left-color: var(--answer);
+}
+
+.prose .callout.answer .callout-label {
+  color: var(--answer);
+}
+
+.callout.lab {
+  background: var(--surface-2);
+  border-left-color: var(--border-strong);
+}
+
+.prose .callout.lab .callout-label {
+  color: var(--muted);
+}
+
+.prose .callout p,
+.prose .callout ul,
+.prose .callout ol {
+  margin-bottom: 0.55em;
+}
+
+.prose .callout ul,
+.prose .callout ol {
+  padding-left: 1.25em;
+}
+
+.prose ol.flow {
+  display: flex;
+  align-items: stretch;
+  gap: 1.5rem;
+  list-style: none;
+  margin: 1.5rem 0;
+  padding: 0.15rem 0.15rem 0.8rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  counter-reset: flow;
+}
+
+.prose ol.flow > li {
+  counter-increment: flow;
+  flex: 1 1 0;
+  min-width: 128px;
+  max-width: 240px;
+  position: relative;
+  margin: 0;
+  padding: 0.7rem 0.8rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.prose ol.flow > li::before {
+  content: counter(flow);
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-bottom: 0.45rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .prose ol.flow > li::before {
+  color: #0c1413;
+}
+
+.prose ol.flow > li:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  right: -1.16rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.flow-title {
+  display: block;
+  margin-bottom: 0.18rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.flow-desc {
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.flow-title code,
+.flow-desc code {
+  font-size: 0.92em;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.85rem;
+  margin: 1.5rem 0;
+}
+
+.card {
+  padding: 0.85rem 0.95rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.prose .card-title {
+  margin: 0 0 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--accent);
+}
+
+.prose .card-text {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.card-text code {
+  font-size: 0.9em;
+}
+
+.prose .diagram {
+  margin: 1.7rem 0;
+  padding: 1rem 0.95rem 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.diagram-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.2rem;
+}
+
+.diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: var(--dg-min, 620px);
+  margin: 0 auto;
+}
+
+.prose .diagram figcaption {
+  margin-top: 0.65rem;
+  padding: 0 0.25rem;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Shared classes for inline SVG diagrams. Text and fills follow the theme. */
+.diagram svg text {
+  font-family: var(--sans);
+}
+
+.dg-box {
+  fill: var(--surface-2);
+  stroke: var(--border-strong);
+  stroke-width: 1.25;
+}
+
+.dg-plain {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 1.25;
+}
+
+.dg-box-accent {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.dg-box-warn {
+  fill: var(--warn-bg);
+  stroke: var(--warn);
+  stroke-width: 1.25;
+}
+
+.dg-box-try {
+  fill: var(--try-bg);
+  stroke: var(--try);
+  stroke-width: 1.25;
+}
+
+.dg-title {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+.dg-text {
+  font-size: 12px;
+  fill: var(--muted);
+}
+
+.dg-small {
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.dg-mono,
+.diagram svg text.dg-mono {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--text-soft);
+}
+
+.dg-accent-text {
+  fill: var(--accent);
+}
+
+.dg-warn-text {
+  fill: var(--warn);
+}
+
+.dg-line {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.dg-line-accent {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.75;
+}
+
+.dg-line-dashed {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.dg-arrow {
+  fill: var(--border-strong);
+}
+
+.dg-arrow-accent {
+  fill: var(--accent);
+}
+
+.dg-arrow-warn {
+  fill: var(--warn);
+}
+
+.dg-dot {
+  fill: var(--accent);
+}
+
 /* Mobile contents */
 
 .mobile-bar {
@@ -869,7 +1215,7 @@ input:focus-visible {
   <div class="layout">
     <aside class="sidebar" aria-label="On this page">
       <p class="sidebar-label">On this page</p>
-      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-why-one-server-runs-out">1. Why one server runs out</a></li><li><a class="toc-link toc-h2" href="#2-the-load-balancer-in-front">2. The load balancer in front</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#layer-4-or-layer-7">Layer 4 or layer 7</a></li><li><a class="toc-link toc-h3" href="#algorithms-and-what-they-assume">Algorithms and what they assume</a></li><li><a class="toc-link toc-h3" href="#health-checks-and-readiness">Health checks and readiness</a></li><li><a class="toc-link toc-h3" href="#sticky-sessions-and-why-we-avoid-them">Sticky sessions and why we avoid them</a></li><li><a class="toc-link toc-h3" href="#websockets-behind-a-load-balancer">WebSockets behind a load balancer</a></li><li><a class="toc-link toc-h3" href="#example-haproxy-configuration">Example HAProxy configuration</a></li><li><a class="toc-link toc-h3" href="#the-balancer-is-itself-a-single-point-of-failure">The balancer is itself a single point of failure</a></li><li><a class="toc-link toc-h3" href="#tls-at-the-edge">TLS at the edge</a></li></ul></li><li><a class="toc-link toc-h2" href="#3-the-scaled-architecture">3. The scaled architecture</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#redis-pubsub-is-a-doorbell-not-a-mailbox">Redis pub/sub is a doorbell, not a mailbox</a></li><li><a class="toc-link toc-h3" href="#the-fan-out-path-step-by-step">The fan-out path, step by step</a></li><li><a class="toc-link toc-h3" href="#presence-in-redis">Presence in Redis</a></li><li><a class="toc-link toc-h3" href="#socket-subscription-lifecycle">Socket subscription lifecycle</a></li><li><a class="toc-link toc-h3" href="#moving-from-sqlite-to-postgres">Moving from SQLite to Postgres</a></li></ul></li><li><a class="toc-link toc-h2" href="#4-graceful-shutdown-and-rolling-restarts">4. Graceful shutdown and rolling restarts</a></li><li><a class="toc-link toc-h2" href="#5-load-testing">5. Load testing</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#what-to-measure">What to measure</a></li><li><a class="toc-link toc-h3" href="#tools-and-a-realistic-mix">Tools and a realistic mix</a></li></ul></li><li><a class="toc-link toc-h2" href="#6-the-five-experiments">6. The five experiments</a></li><li><a class="toc-link toc-h2" href="#7-failure-scenarios-at-rung-2">7. Failure scenarios at rung 2</a></li><li><a class="toc-link toc-h2" href="#8-sizing-the-tier-on-paper">8. Sizing the tier on paper</a></li><li><a class="toc-link toc-h2" href="#common-mistakes">Common mistakes</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul>
+      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-why-one-server-runs-out">1. Why one server runs out</a></li><li><a class="toc-link toc-h2" href="#2-the-load-balancer-in-front">2. The load balancer in front</a></li><li><a class="toc-link toc-h2" href="#3-shared-state-the-fan-out-path">3. Shared state: the fan-out path</a></li><li><a class="toc-link toc-h2" href="#4-postgres-and-connection-pools">4. Postgres and connection pools</a></li><li><a class="toc-link toc-h2" href="#5-graceful-shutdown-and-rolling-restarts">5. Graceful shutdown and rolling restarts</a></li><li><a class="toc-link toc-h2" href="#6-load-testing-and-the-five-experiments">6. Load testing and the five experiments</a></li><li><a class="toc-link toc-h2" href="#7-failure-scenarios-and-sizing">7. Failure scenarios and sizing</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a></li></ul>
       <div class="tracker" data-unit="checks">
         <p class="tracker-title">Lesson check</p>
         <p class="tracker-count">0 of 0 checks done</p>
@@ -882,7 +1228,7 @@ input:focus-visible {
       <div class="mobile-bar">
         <details class="mobile-toc">
           <summary>Contents &amp; progress</summary>
-          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-why-one-server-runs-out">1. Why one server runs out</a></li><li><a class="toc-link toc-h2" href="#2-the-load-balancer-in-front">2. The load balancer in front</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#layer-4-or-layer-7">Layer 4 or layer 7</a></li><li><a class="toc-link toc-h3" href="#algorithms-and-what-they-assume">Algorithms and what they assume</a></li><li><a class="toc-link toc-h3" href="#health-checks-and-readiness">Health checks and readiness</a></li><li><a class="toc-link toc-h3" href="#sticky-sessions-and-why-we-avoid-them">Sticky sessions and why we avoid them</a></li><li><a class="toc-link toc-h3" href="#websockets-behind-a-load-balancer">WebSockets behind a load balancer</a></li><li><a class="toc-link toc-h3" href="#example-haproxy-configuration">Example HAProxy configuration</a></li><li><a class="toc-link toc-h3" href="#the-balancer-is-itself-a-single-point-of-failure">The balancer is itself a single point of failure</a></li><li><a class="toc-link toc-h3" href="#tls-at-the-edge">TLS at the edge</a></li></ul></li><li><a class="toc-link toc-h2" href="#3-the-scaled-architecture">3. The scaled architecture</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#redis-pubsub-is-a-doorbell-not-a-mailbox">Redis pub/sub is a doorbell, not a mailbox</a></li><li><a class="toc-link toc-h3" href="#the-fan-out-path-step-by-step">The fan-out path, step by step</a></li><li><a class="toc-link toc-h3" href="#presence-in-redis">Presence in Redis</a></li><li><a class="toc-link toc-h3" href="#socket-subscription-lifecycle">Socket subscription lifecycle</a></li><li><a class="toc-link toc-h3" href="#moving-from-sqlite-to-postgres">Moving from SQLite to Postgres</a></li></ul></li><li><a class="toc-link toc-h2" href="#4-graceful-shutdown-and-rolling-restarts">4. Graceful shutdown and rolling restarts</a></li><li><a class="toc-link toc-h2" href="#5-load-testing">5. Load testing</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#what-to-measure">What to measure</a></li><li><a class="toc-link toc-h3" href="#tools-and-a-realistic-mix">Tools and a realistic mix</a></li></ul></li><li><a class="toc-link toc-h2" href="#6-the-five-experiments">6. The five experiments</a></li><li><a class="toc-link toc-h2" href="#7-failure-scenarios-at-rung-2">7. Failure scenarios at rung 2</a></li><li><a class="toc-link toc-h2" href="#8-sizing-the-tier-on-paper">8. Sizing the tier on paper</a></li><li><a class="toc-link toc-h2" href="#common-mistakes">Common mistakes</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul></div>
+          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-why-one-server-runs-out">1. Why one server runs out</a></li><li><a class="toc-link toc-h2" href="#2-the-load-balancer-in-front">2. The load balancer in front</a></li><li><a class="toc-link toc-h2" href="#3-shared-state-the-fan-out-path">3. Shared state: the fan-out path</a></li><li><a class="toc-link toc-h2" href="#4-postgres-and-connection-pools">4. Postgres and connection pools</a></li><li><a class="toc-link toc-h2" href="#5-graceful-shutdown-and-rolling-restarts">5. Graceful shutdown and rolling restarts</a></li><li><a class="toc-link toc-h2" href="#6-load-testing-and-the-five-experiments">6. Load testing and the five experiments</a></li><li><a class="toc-link toc-h2" href="#7-failure-scenarios-and-sizing">7. Failure scenarios and sizing</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a></li></ul></div>
           <div class="tracker" data-unit="checks">
         <p class="tracker-title">Lesson check</p>
         <p class="tracker-count">0 of 0 checks done</p>
@@ -895,100 +1241,119 @@ input:focus-visible {
       <article class="prose">
 <p class="kicker">MomoSend · Lesson M6</p>
 <h1 id="m6-lesson-load-balancing-and-the-realtime-tier">M6 lesson: Load balancing and the realtime tier</h1>
-<p>This is the heart of the system design part of the course. Up to M5 you built a reliable messenger on one server. M6 turns that one server into several app servers behind a load balancer, moves shared state into Postgres and Redis, and proves with a load test and a kill test that messages still are not lost when an instance dies.</p>
-<p>You do not need to have load balanced anything before this lesson. The primer's section 4 gives the vocabulary. Here we apply it to a realtime chat system, where the hard part is not distributing HTTP requests. It is handling long-lived WebSocket connections and state that used to live inside one process.</p>
+<p>This is the heart of the system design part of the course. One server becomes several app servers behind a load balancer, shared state moves to Postgres and Redis, and a kill test proves messages still are not lost when an instance dies.</p>
+<figure class="diagram" style="--dg-min:720px"><div class="diagram-scroll"><svg role="img" aria-label="Scaled architecture: clients, load balancer, three app servers, shared Postgres and Redis, and app-local socket maps" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 412">
+  <defs>
+    <marker id="dg-m6-scale-arch-1-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow"/>
+    </marker>
+    <marker id="dg-m6-scale-arch-1-arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+  </defs>
+
+  <rect x="330" y="14" width="240" height="46" rx="12" class="dg-box-accent"/>
+  <text x="450" y="34" text-anchor="middle" class="dg-title">Clients</text>
+  <text x="450" y="50" text-anchor="middle" class="dg-small">HTTPS + WSS, plus direct P2P when possible</text>
+
+  <line x1="450" y1="62" x2="450" y2="80" class="dg-line" marker-end="url(#dg-m6-scale-arch-1-arrow)"/>
+
+  <rect x="290" y="84" width="320" height="52" rx="12" class="dg-box-try"/>
+  <text x="450" y="106" text-anchor="middle" class="dg-title">Load balancer</text>
+  <text x="450" y="124" text-anchor="middle" class="dg-small">least connections · /ready health checks · TLS</text>
+
+  <line x1="362" y1="138" x2="190" y2="174" class="dg-line" marker-end="url(#dg-m6-scale-arch-1-arrow)"/>
+  <line x1="450" y1="138" x2="460" y2="174" class="dg-line" marker-end="url(#dg-m6-scale-arch-1-arrow)"/>
+  <line x1="538" y1="138" x2="710" y2="174" class="dg-line" marker-end="url(#dg-m6-scale-arch-1-arrow)"/>
+
+  <rect x="118" y="180" width="144" height="56" rx="12" class="dg-box"/>
+  <text x="190" y="204" text-anchor="middle" class="dg-title">app-1</text>
+  <text x="190" y="222" text-anchor="middle" class="dg-small">sockets + handlers</text>
+
+  <rect x="388" y="180" width="144" height="56" rx="12" class="dg-box"/>
+  <text x="460" y="204" text-anchor="middle" class="dg-title">app-2</text>
+  <text x="460" y="222" text-anchor="middle" class="dg-small">sockets + handlers</text>
+
+  <rect x="638" y="180" width="144" height="56" rx="12" class="dg-box"/>
+  <text x="710" y="204" text-anchor="middle" class="dg-title">app-3</text>
+  <text x="710" y="222" text-anchor="middle" class="dg-small">sockets + handlers</text>
+
+  <line x1="190" y1="238" x2="165" y2="296" class="dg-line" marker-end="url(#dg-m6-scale-arch-1-arrow)"/>
+  <line x1="450" y1="238" x2="285" y2="296" class="dg-line" marker-end="url(#dg-m6-scale-arch-1-arrow)"/>
+  <line x1="470" y1="238" x2="470" y2="296" class="dg-line" marker-end="url(#dg-m6-scale-arch-1-arrow)"/>
+  <line x1="700" y1="238" x2="560" y2="296" class="dg-line" marker-end="url(#dg-m6-scale-arch-1-arrow)"/>
+  <line x1="722" y1="238" x2="742" y2="296" class="dg-line-dashed" marker-end="url(#dg-m6-scale-arch-1-arrow)"/>
+
+  <rect x="62" y="302" width="246" height="84" rx="12" class="dg-box-accent"/>
+  <text x="185" y="328" text-anchor="middle" class="dg-title">Postgres · source of truth</text>
+  <text x="185" y="348" text-anchor="middle" class="dg-small">devices · messages · receipts</text>
+  <text x="185" y="366" text-anchor="middle" class="dg-small">the mailbox every instance shares</text>
+
+  <rect x="348" y="302" width="244" height="84" rx="12" class="dg-box-try"/>
+  <text x="470" y="328" text-anchor="middle" class="dg-title">Redis · doorbell</text>
+  <text x="470" y="348" text-anchor="middle" class="dg-small">presence keys with TTL</text>
+  <text x="470" y="366" text-anchor="middle" class="dg-small">pub/sub wake-ups between instances</text>
+
+  <rect x="628" y="302" width="244" height="84" rx="12" class="dg-box"/>
+  <text x="750" y="328" text-anchor="middle" class="dg-title">App-local socket maps</text>
+  <text x="750" y="348" text-anchor="middle" class="dg-small">each process knows only its own sockets</text>
+  <text x="750" y="366" text-anchor="middle" class="dg-small">lost if the instance dies</text>
+</svg></div><figcaption>Scaled architecture: clients, load balancer, three app servers, shared Postgres and Redis, and app-local socket maps</figcaption></figure>
+<div class="callout key" role="note">
+
+<p class="callout-label">Key idea</p>
+
+<p><strong>Postgres is the parcel locker. Redis is the doorbell. Sockets live on one app instance.</strong> The mailbox holds the truth; Redis only wakes up the instance holding the recipient's socket.</p>
+</div>
+
 <h2 id="1-why-one-server-runs-out">1. Why one server runs out</h2>
-<p>One Fastify process with SQLite can go surprisingly far. For this course it stops being enough for reasons that are not only CPU:</p>
-<ul>
-<li>Memory per connection. Every open WebSocket holds buffers and JavaScript objects. A few thousand are fine; a million are not.</li>
-<li>One writer. SQLite allows one writer at a time. The first wave of concurrent ack writes will serialize behind it.</li>
-<li>State that cannot move. The signaling map and presence map from M2 and M5 live in process memory. If a second server starts, Alice can be registered on server one while Bob is on server two, and neither knows about the other.</li>
-<li>One point of failure. The process crashes or the machine reboots, and everyone is offline until it returns.</li>
-</ul>
-<p>You can buy a bigger machine for a while. That is vertical scaling and it has a ceiling. Scaling horizontally means running several identical app processes behind a single entry point.</p>
-<p>To scale horizontally, most of the state has to live somewhere every instance can reach. HTTP handlers that read and write shared Postgres are stateless and can run anywhere. WebSocket connections are inherently stateful: a socket lives in one process. So the design has to separate the connection itself from the shared facts about it.</p>
+<div class="card-grid"><div class="card"><h4 class="card-title">Connection memory</h4><p class="card-text">Every WebSocket holds buffers and objects; thousands are fine, millions are not</p></div><div class="card"><h4 class="card-title">One writer</h4><p class="card-text">SQLite allows one writer at a time; concurrent ack writes queue up</p></div><div class="card"><h4 class="card-title">State cannot move</h4><p class="card-text">Signaling and presence maps live inside one process; a second server cannot see them</p></div><div class="card"><h4 class="card-title">Single point of failure</h4><p class="card-text">The process or machine dies and everyone is offline</p></div></div>
+
+<p>Scaling horizontally needs most state to live where every instance can reach it. HTTP handlers that read and write Postgres are stateless. WebSockets are stateful: the socket lives in one process, so only the shared facts move out.</p>
 <h2 id="2-the-load-balancer-in-front">2. The load balancer in front</h2>
-<p>A load balancer is the one address clients know. It accepts connections, picks a healthy backend, and forwards. In MomoSend it sits in front of both HTTP endpoints and the signaling and push WebSocket.</p>
-<h3 id="layer-4-or-layer-7">Layer 4 or layer 7</h3>
-<p>A layer 4 balancer forwards TCP connections by address and port. It is fast and blind: it does not understand HTTP paths, headers, cookies, or WebSocket upgrades. A layer 7 balancer terminates or parses HTTP, so it can route by path, rewrite headers, set sticky cookies, run HTTP health checks, and handle the HTTP Upgrade that starts a WebSocket.</p>
-<p>MomoSend needs layer 7. HAProxy and Caddy both work and are easy to run in Docker. HAProxy makes the balancing algorithm explicit, which is useful while learning. Caddy is simpler to configure and can also obtain TLS certificates automatically when you expose the server.</p>
-<h3 id="algorithms-and-what-they-assume">Algorithms and what they assume</h3>
+<p>Clients know one address: the load balancer. It forwards HTTP and WebSocket traffic to healthy app instances.</p>
+<div class="card-grid"><div class="card"><h4 class="card-title">Layer 4</h4><p class="card-text">Routes TCP/UDP by address and port; fast but blind to paths, headers, cookies, upgrades</p></div><div class="card"><h4 class="card-title">Layer 7</h4><p class="card-text">Understands HTTP and WebSocket upgrades, health endpoints, cookies; use HAProxy or Caddy here</p></div><div class="card"><h4 class="card-title">Health checks</h4><p class="card-text"><code>/ready</code> fails while starting or draining; the balancer stops sending new traffic</p></div><div class="card"><h4 class="card-title">Readiness caution</h4><p class="card-text">Do not fail readiness just because Redis blipped; Redis is optional, Postgres is core</p></div><div class="card"><h4 class="card-title">Sticky sessions</h4><p class="card-text">Avoid them: keep shared state in Redis and Postgres so any instance can serve any request</p></div><div class="card"><h4 class="card-title">LB is a SPOF</h4><p class="card-text">One balancer is one more single point of failure; options are paired LBs, DNS, or a managed LB</p></div></div>
+
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Algorithm</th>
-<th>How it chooses</th>
-<th>Fits when</th>
-<th>Fails when</th>
+<th>Best for</th>
+<th>Watch out for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Round robin</td>
-<td>Backends take turns</td>
-<td>Requests are short and cost about the same</td>
-<td>A few slow requests or long-lived sockets pile up on unlucky backends</td>
-</tr>
-<tr>
-<td>Weighted round robin</td>
-<td>Turns are proportional to weights</td>
-<td>Machines differ in capacity</td>
-<td>Weights ignore real-time load</td>
+<td>Short, similar HTTP requests</td>
+<td>Slow requests or long-lived sockets pile up</td>
 </tr>
 <tr>
 <td>Least connections</td>
-<td>Backend with the fewest open connections</td>
-<td>Mixed request durations and WebSockets</td>
-<td>Connections differ wildly in how much traffic they carry</td>
+<td>Mixed durations and WebSockets</td>
+<td>Busy sockets and idle sockets look alike</td>
+</tr>
+<tr>
+<td>Weighted round robin</td>
+<td>Different machine sizes</td>
+<td>Weights ignore real-time load</td>
 </tr>
 <tr>
 <td>IP hash</td>
-<td>Hash of client IP</td>
-<td>You need weak affinity without shared state</td>
-<td>Clients behind one NAT all land on one backend; mobile IPs change</td>
+<td>Weak affinity without shared state</td>
+<td>Clients behind one NAT share a backend</td>
 </tr>
 <tr>
 <td>Consistent hashing</td>
-<td>Hash of a key on a ring of backends</td>
-<td>Stable placement of users or data across a changing pool</td>
-<td>Hot keys still concentrate; uneven hashes need virtual nodes</td>
-</tr>
-<tr>
-<td>Random, two choices</td>
-<td>Pick two at random, take the less loaded</td>
-<td>Large pools with many identical servers</td>
-<td>You need a shared view of load</td>
+<td>Stable placement of users or data</td>
+<td>Hot keys still concentrate</td>
 </tr>
 </tbody>
 </table></div>
-<p>For MomoSend's HTTP API, round robin or least connections both work. For WebSockets, start with least connections: each WebSocket is one long-lived connection, and least connections naturally sends new sockets to the instance holding fewer of them. Even then, a server full of idle sockets and a server full of chatty sockets look similar by connection count. At larger scale you would measure per-backend active load or introduce connection limits per instance. For this course, least connections plus monitoring is enough.</p>
-<h3 id="health-checks-and-readiness">Health checks and readiness</h3>
-<p>The balancer should stop sending traffic to a backend that cannot serve. Two different questions exist:</p>
-<ul>
-<li>Liveness: is the process alive and not wedged?</li>
-<li>Readiness: can this process serve traffic right now?</li>
-</ul>
-<p>Expose both if you can: <code>/health</code> for liveness and <code>/ready</code> for readiness. The load balancer checks <code>/ready</code>. During startup and during graceful shutdown, <code>/ready</code> returns 503 while the process is still alive. The balancer takes it out of rotation without killing it.</p>
-<p>Be careful what readiness checks. If <code>/ready</code> fails whenever Redis is slow, then a Redis hiccup marks every app server unready at once, and the whole service goes down because of an optional notifier. For MomoSend, readiness should require what core traffic needs: the process can accept requests and Postgres is reachable. Redis is a realtime optimization; if it is down, sends should still be stored and delivered on reconnect. Make that choice on purpose and write it down.</p>
-<p>Active health checks probe on a schedule. Passive checks react to real errors and timeouts. Both help, and both need sane thresholds: one failed probe should not eject a server if the network blipped once.</p>
-<h3 id="sticky-sessions-and-why-we-avoid-them">Sticky sessions and why we avoid them</h3>
-<p>Sticky sessions pin a client to one backend, usually with a cookie, so in-memory state on that backend remains reachable. The cost is uneven load, fragile state after a reconnect lands elsewhere, and losing every pinned user when a backend dies.</p>
-<p>MomoSend avoids needing stickiness by moving shared state out of process memory: message data in Postgres, presence and notifications in Redis, auth tokens checked against the database. With that in place, any instance can serve any HTTP request, and a WebSocket can reconnect to whichever instance the balancer picks.</p>
-<h3 id="websockets-behind-a-load-balancer">WebSockets behind a load balancer</h3>
-<p>WebSockets add specific requirements:</p>
-<ul>
-<li>The balancer must forward the HTTP Upgrade and keep the connection open. HAProxy and Caddy in HTTP mode do.</li>
-<li>Any idle timeout must be longer than the heartbeat interval. If HAProxy or Caddy closes a connection idle for 60 seconds and the client heartbeats every 30 seconds, you are fine. If the client heartbeat is 60 seconds and the proxy timeout is 30, connections drop constantly. Set the tunnel timeout generously, for example one hour with 25-second heartbeats.</li>
-<li>A WebSocket stays on one backend for its lifetime. Sending from Alice does not use Alice's WebSocket for HTTP; her POST and her WebSocket can land on different backends. That is fine if nothing depends on them sharing a process.</li>
-<li>When a client reconnects, it may land on a different backend. The client must re-register its presence and subscriptions on every connect, and the new backend must not assume it has seen that device before.</li>
-<li>During a deploy or crash, all sockets on a backend close together. Clients need jittered reconnect backoff, or the remaining backends get a thundering herd.</li>
-</ul>
-<h3 id="example-haproxy-configuration">Example HAProxy configuration</h3>
-<p>Here is the shape of a HAProxy config for the scaled stack. Exact syntax may need small adjustments for your version; the concepts matter.</p>
-<pre><code>global
-    maxconn 5000
+<div class="card-grid"><div class="card"><h4 class="card-title">WebSocket lifetime</h4><p class="card-text">Upgraded connection stays on one backend; distribution happens at connect time</p></div><div class="card"><h4 class="card-title">Proxy timeouts</h4><p class="card-text">Idle timeout must exceed heartbeat interval; e.g. tunnel timeout 1h with 25s pings</p></div><div class="card"><h4 class="card-title">Reconnect</h4><p class="card-text">Client may land on a different backend; it re-registers presence and subscriptions every connect</p></div><div class="card"><h4 class="card-title">Draining</h4><p class="card-text">On deploy, stop new connections, tell clients to reconnect, let in-flight work finish</p></div></div>
 
-defaults
+<p>HAProxy's shape for this stack:</p>
+<pre><code>defaults
     mode http
     timeout connect 5s
     timeout client 60s
@@ -1006,221 +1371,245 @@ backend app_servers
     server app1 app1:3000 check
     server app2 app2:3000 check
     server app3 app3:3000 check</code></pre>
-<p><code>timeout tunnel</code> applies once a connection upgrades to a WebSocket. <code>balance leastconn</code> is the algorithm. <code>option httpchk GET /ready</code> with <code>http-check expect status 200</code> ejects a backend that is not ready. <code>check</code> on each server line enables health checking.</p>
-<p>Caddy can do the same job with a reverse proxy block:</p>
-<pre><code>:8080 {
-    reverse_proxy app1:3000 app2:3000 app3:3000 {
-        lb_policy least_conn
-        health_uri /ready
-        health_interval 5s
-    }
-}</code></pre>
-<h3 id="the-balancer-is-itself-a-single-point-of-failure">The balancer is itself a single point of failure</h3>
-<p>One HAProxy container means one more thing that must be up. For the local lab, accept that and list it in your failure table. Know the real options: two balancers sharing a virtual IP through VRRP tools like keepalived, DNS with multiple addresses and short time to live, or a managed cloud load balancer. Each has its own failure behavior. DNS failover is slow because clients cache answers. Virtual IP failover is faster but needs a working network between the two balancers.</p>
-<h3 id="tls-at-the-edge">TLS at the edge</h3>
-<p>In a real deployment clients talk HTTPS and WSS to the balancer, which terminates TLS and forwards plain HTTP inside a private network or Docker network to the app servers. That keeps certificates and handshake CPU in one place. For local learning, HTTP on localhost is fine. When you expose the server to devices outside your LAN, enable TLS at the proxy or reach the server through Tailscale and document what protects the wire.</p>
-<h2 id="3-the-scaled-architecture">3. The scaled architecture</h2>
-<p>Here is rung 2.</p>
-<pre><code>                         +-------------------------------+
-   clients --HTTPS/WSS-&gt; |  load balancer (HAProxy)      |  leastconn, /ready checks
-                         +-------+---------------+-------+
-                                 |               |
-                         +-------v---+     +-----v-----+
-                         |  app-1    |     |  app-2    |   (and app-3)
-                         +---+---+---+     +---+---+---+
-                             |   |             |   |
-              +--------------+   |             |   +--------------+
-              |                  |             |                  |
-      +-------v--------+   +-----v-------------v-----+   +--------v--------+
-      |  Postgres      |   |  Redis                  |   |  app-local      |
-      |  mailbox,      |   |  presence keys (TTL)    |   |  socket map     |
-      |  devices,      |   |  pub/sub notification   |   |  (only for      |
-      |  receipts      |   |  channels               |   |  this process)  |
-      |  source of     |   +-------------------------+   +-----------------+
-      |  truth         |
-      +----------------+</code></pre>
-<p>Three kinds of state, three homes:</p>
-<ul>
-<li>Durable facts go in Postgres: devices, messages, delivery and read times, and the token hashes. All instances share it. The mailbox is still the source of truth.</li>
-<li>Shared ephemeral hints go in Redis: who is online, with expiry, and a pub/sub channel used to wake up the instance that holds a recipient's socket.</li>
-<li>Per-connection state stays in each app process: the map from device id to the actual WebSocket object. It cannot move to another process because the socket lives here.</li>
-</ul>
-<p>There is no shared auth session in memory. Every request authenticates by token against Postgres or a cache of validated tokens, so any instance can serve it.</p>
-<h3 id="redis-pubsub-is-a-doorbell-not-a-mailbox">Redis pub/sub is a doorbell, not a mailbox</h3>
-<p>This is the most important sentence in M6. Picture a parcel locker and a doorbell. The locker holds every parcel until you pick it up and sign for it. The doorbell just tells you something arrived. If you miss the doorbell, the parcel is still in the locker. If the doorbell rings twice, no harm; you pick up the parcel once.</p>
-<p>Postgres is the locker. Redis pub/sub is the doorbell.</p>
-<p>Redis pub/sub forwards a published message to whoever is subscribed at that instant. It does not store the message. If Bob is offline, the wake-up event is dropped, and that is fine because the message row waits in Postgres and Bob fetches it when he connects. If Redis restarts, the wake-up events in flight are lost, and that is fine too as long as clients have a way to catch up: fetch on reconnect, plus a slow periodic pending fetch as a safety net.</p>
-<p>This split is what lets you scale realtime delivery without weakening the M1 through M3 guarantees. The guarantee comes from the mailbox and client retries. Redis only makes delivery feel instant when everything is up.</p>
-<h3 id="the-fan-out-path-step-by-step">The fan-out path, step by step</h3>
-<p>Alice is connected to app-1. Bob is connected to app-2. Watch a message travel.</p>
-<ol type="1">
-<li>Alice's client sends <code>POST /messages</code> with the envelope. The load balancer picks app-1, app-3, or any instance, because the request is stateless.</li>
-<li>Whichever app handles it authenticates Alice, inserts the message into Postgres in one transaction with the next <code>server_seq</code>, and returns the server storage ack. The send is now safe.</li>
-<li>That app publishes a small event to Redis on Bob's channel, for example channel <code>notify:bob</code> with <code>{ "type": "pending", "to": "bob" }</code>. After the commit, never before.</li>
-<li>Every app server that holds a socket for Bob is subscribed to <code>notify:bob</code>. In this example that is app-2. app-2 receives the event, looks up Bob's socket in its local connection map, and pushes a notice to Bob over the WebSocket. The notice can be just "fetch pending", or app-2 can fetch the row from Postgres and push the envelope itself. The first keeps push payloads tiny; the second saves Bob a round trip. Either works.</li>
-<li>Bob's client receives the notice, saves the message locally, and sends the delivery ack with <code>POST /messages/:id/ack</code>. That request goes through the load balancer and may land on app-2 or app-3. Whichever instance gets it updates Postgres.</li>
-<li>For Alice to see the delivery tick immediately, the ack handler publishes another small event on Alice's channel, <code>notify:alice</code>. Whichever instance holds Alice's socket pushes it to her. Her client updates the message state. If that wake-up is lost, the next fetch or reconnect shows the state from Postgres.</li>
-</ol>
-<p>Notice that no app server ever opens a connection to another app server. Redis pub/sub decouples them. The send request could land on any instance, the WebSocket could live on any other, and the ack could land on a third. Nothing breaks, because the facts are in Postgres and the doorbells go through Redis.</p>
-<p>The price is one extra hop through Redis on the happy path, plus a new dependency to monitor. That is a fair trade in exchange for horizontal scale.</p>
-<h3 id="presence-in-redis">Presence in Redis</h3>
-<p>Presence moves from a local map to Redis keys with expiry:</p>
-<pre class="text"><code>SET presence:device-bob app-2 EX 60</code></pre>
-<p>On every heartbeat, refresh the key with a new time to live. To ask whether Bob is online, check whether the key exists. When app-2 shuts down gracefully, delete the keys it owns so presence does not linger. If app-2 crashes, the keys expire on their own within the time to live, which means a ghost online dot for up to a minute. That is acceptable for a hint.</p>
-<p>Two details make this work well. First, keep the heartbeat interval shorter than the time to live, for example 30-second heartbeats with a 60- or 90-second time to live, so one slow packet does not expire a live session. Second, only publish presence transitions, not every heartbeat, to devices that care. Do not scan all presence keys on every query. A direct <code>EXISTS</code> for the one device whose chat is open is cheap.</p>
-<p>At larger scale, presence keys are partitioned across Redis memory and heartbeat refreshes are high write traffic. Estimate before optimizing: one million keys with 30-second refreshes is 33,000 Redis writes per second, which is real but manageable for Redis; a single Redis instance is still a single point of failure. Sharded or clustered Redis is beyond this course, but you should mention it as the next step in the design doc.</p>
-<h3 id="socket-subscription-lifecycle">Socket subscription lifecycle</h3>
-<p>Each app instance needs a clean local lifecycle for every connection:</p>
-<ul>
-<li>On WebSocket connect and authentication: add the socket to its local map, subscribe in Redis to that device's notification channel, set the presence key, start or refresh heartbeats.</li>
-<li>On disconnect: remove from the local map, unsubscribe when no local socket remains for that device, delete the presence key if the instance owned it. Do not leave stale subscriptions; a leaked subscription is a slow memory leak.</li>
-<li>On Redis reconnect: re-subscribe all channels for the local map, then fetch pending messages from Postgres for the connected devices so nothing published during the outage is missed. This is the catch-up that makes a Redis restart invisible to users beyond a short delay.</li>
-<li>On shutdown: stop accepting new connections, close sockets with a reconnectable close code, delete owned presence keys, unsubscribe, close Redis and database pools.</li>
-</ul>
-<p>The client should also do a slow periodic fetch, say every 30 or 60 seconds, even while connected. It costs little and covers every case where a wake-up was lost while the socket stayed open, including a Redis restart you have not handled perfectly yet. Think of it as a cheap insurance policy, not a substitute for the push path.</p>
-<h3 id="moving-from-sqlite-to-postgres">Moving from SQLite to Postgres</h3>
-<p>Postgres replaces SQLite because it accepts concurrent writers from several app servers, has real replication, and runs easily in Docker. The logical schema stays the same. Things to get right in the migration:</p>
-<ul>
-<li>Use <code>BIGSERIAL</code> or an identity column, or a sequence, for <code>server_seq</code>, and use <code>RETURNING</code> to get the assigned value. In Postgres you can allocate the sequence inside the insert and return it atomically.</li>
-<li>Keep <code>ON CONFLICT (id) DO NOTHING</code> for idempotent sends. Then select the row by id and return its <code>server_seq</code>.</li>
-<li>Times can be <code>BIGINT</code> milliseconds, matching the SQLite choice, as long as you keep the unit consistent everywhere. <code>TIMESTAMPTZ</code> is also fine if you prefer real timestamps. Pick one and write it down.</li>
-<li>Wrap insert and sequence allocation in one transaction. Use a transaction timeout so a stuck handler cannot hold a lock forever.</li>
-<li>Move any SQLite-specific syntax, such as autoincrement idioms, to Postgres equivalents. Run your M1 and M3 tests against Postgres in CI or locally.</li>
-<li>Configure a connection pool per app instance. Postgres creates a process for every connection and costs memory, and <code>max_connections</code> defaults to around 100. Three app instances with pools of ten use thirty connections, which is fine. Twenty instances with pools of twenty request four hundred and will fail. Size pools as a deliberate calculation, and remember PgBouncer as a tool that multiplexes many client connections onto fewer server connections when you get there.</li>
-</ul>
-<p>For the M6 build, import data or start fresh; there is no production data to preserve. The migration is a learning exercise in changing one dependency without changing the guarantees.</p>
-<h2 id="4-graceful-shutdown-and-rolling-restarts">4. Graceful shutdown and rolling restarts</h2>
-<p>An instance will stop, either because you deploy new code or because it crashes. Make stopping a normal event.</p>
-<p>For an intentional stop, the sequence is:</p>
-<ol type="1">
-<li>Receive SIGTERM. Set a <code>shuttingDown</code> flag so <code>/ready</code> returns 503 from now on. The load balancer's next health check removes this instance from rotation for new connections. HTTP requests already in flight continue.</li>
-<li>Notify connected WebSocket clients. Send a close frame with a code that means restart, such as 1012, or simply close the socket. Clients treat it as a disconnect and reconnect with jitter through the load balancer, landing on healthy instances.</li>
-<li>Wait out a drain period, longer than the health check interval, so the balancer has time to stop sending new traffic.</li>
-<li>Finish in-flight HTTP requests, then close the HTTP server. Any request that cannot finish fails on the client and is retried there with the same message id.</li>
-<li>Unsubscribe, delete presence keys owned by this instance, close Redis, end the Postgres pool, and exit.</li>
-<li>Docker or systemd must allow enough time for all of this, for example a 20- or 30-second stop grace period. The default ten seconds is sometimes too short once clients are connected.</li>
-</ol>
-<p>During a rolling deploy, update or restart instances one at a time and wait for each one to be ready before touching the next. With three instances, two are serving while one drains.</p>
-<p>For an unplanned crash, none of this runs. Sockets drop abruptly, clients reconnect elsewhere, presence keys owned by the dead instance expire, and any in-flight request is retried by the client. The guarantees hold because the outbox and mailbox are on the client and in Postgres, not in the dead process.</p>
-<h2 id="5-load-testing">5. Load testing</h2>
-<p>Before optimizing anything, measure. A load test answers a specific question: with this traffic mix, at what request rate does the system start to fail or slow down, and which resource saturates first?</p>
-<h3 id="what-to-measure">What to measure</h3>
-<ul>
-<li>Throughput: requests per second, HTTP and WebSocket messages.</li>
-<li>Latency percentiles: p50, p95, p99 for sends, fetches, acks, and end-to-end message delivery. Averages hide the slow tail users actually notice.</li>
-<li>Error rate: failed requests, timeouts, dropped sockets, messages stuck queued past a threshold.</li>
-<li>Resource saturation: CPU, memory, event loop lag on each app instance, active Postgres connections and writes, Redis operations, network on the balancer.</li>
-<li>Correctness under load: every message sent with a known id either arrives once or is still pending in the outbox. No silent losses.</li>
-</ul>
-<p>A useful sanity formula is Little's law: average concurrency equals throughput times average time in the system. To serve 1,000 requests per second at 50 ms average each, you need about 50 requests in flight. It helps size worker pools and see when a queue is inevitable.</p>
-<h3 id="tools-and-a-realistic-mix">Tools and a realistic mix</h3>
-<p>k6 handles HTTP and WebSocket protocols in one script. autocannon is a quick HTTP-only option. Whichever you use, model the real mix rather than only one endpoint:</p>
-<ul>
-<li>A pool of virtual users that register once and then keep a WebSocket connected.</li>
-<li>Periodic <code>POST /messages</code> with acknowledge flow, so each send produces a Postgres write and a pub/sub event.</li>
-<li>Polling or ack requests from recipients.</li>
-<li>Occasional reconnects.</li>
-</ul>
-<p>A k6 shape to start from:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> http <span class="im">from</span> <span class="st">&quot;k6/http&quot;</span><span class="op">;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> { check<span class="op">,</span> sleep } <span class="im">from</span> <span class="st">&quot;k6&quot;</span><span class="op">;</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">const</span> options <span class="op">=</span> {</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">stages</span><span class="op">:</span> [</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    { <span class="dt">duration</span><span class="op">:</span> <span class="st">&quot;30s&quot;</span><span class="op">,</span> <span class="dt">target</span><span class="op">:</span> <span class="dv">100</span> }<span class="op">,</span>   <span class="co">// ramp virtual users</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    { <span class="dt">duration</span><span class="op">:</span> <span class="st">&quot;2m&quot;</span><span class="op">,</span>  <span class="dt">target</span><span class="op">:</span> <span class="dv">100</span> }<span class="op">,</span>   <span class="co">// hold</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    { <span class="dt">duration</span><span class="op">:</span> <span class="st">&quot;30s&quot;</span><span class="op">,</span> <span class="dt">target</span><span class="op">:</span> <span class="dv">0</span> }<span class="op">,</span>     <span class="co">// ramp down</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  ]<span class="op">,</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="dt">thresholds</span><span class="op">:</span> {</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">http_req_failed</span><span class="op">:</span> [<span class="st">&quot;rate&lt;0.01&quot;</span>]<span class="op">,</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">http_req_duration</span><span class="op">:</span> [<span class="st">&quot;p(99)&lt;300&quot;</span>]<span class="op">,</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  }<span class="op">,</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>}<span class="op">;</span></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="im">default</span> <span class="kw">function</span> () {</span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> res <span class="op">=</span> http<span class="op">.</span><span class="fu">get</span>(<span class="st">&quot;http://localhost:8080/health&quot;</span>)<span class="op">;</span></span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">check</span>(res<span class="op">,</span> { <span class="st">&quot;status is 200&quot;</span><span class="op">:</span> (r) <span class="kw">=&gt;</span> r<span class="op">.</span><span class="at">status</span> <span class="op">===</span> <span class="dv">200</span> })<span class="op">;</span></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Mix in sends, fetches, acks, and WebSocket sessions.</span></span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sleep</span>(<span class="dv">1</span>)<span class="op">;</span></span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
-<p>Ramp up in steps until latency or errors start rising faster than throughput. That knee is the practical capacity of this setup. Record the config, the mix, and the numbers in <code>docs/notes/</code>, with the date and machine specs, because a number without context is useless.</p>
-<p>Do not start load testing with a million virtual users. Start with a few hundred and find the first bottleneck. It will almost certainly be something small: too few database connections, an unindexed query, a synchronous log call, or a container memory limit.</p>
-<h2 id="6-the-five-experiments">6. The five experiments</h2>
-<p>PLAN.md lists five experiments. Here is what each one is for and what to look for.</p>
-<p>Experiment A, round robin versus least connections. Run the same mix of short HTTP requests and long-lived WebSocket connections against both algorithms. Watch per-instance production, not just totals. Round robin distributes connections evenly at connect time; least connections adapts as long-lived sockets accumulate. Write down which algorithm gave a more even distribution and why.</p>
-<p>Experiment B, kill one app instance under load. While k6 is running, stop or kill app-2. Expect its WebSocket clients to disconnect and reconnect through the balancer to app-1 or app-3, with jittered delays. Messages sent during the gap must either be stored before the kill or remain in the sender outbox and succeed on retry. Assert that every message id sent exists exactly once in Postgres or is still pending in a client outbox. Record reconnect time and error rate during the event.</p>
-<p>Experiment C, kill the instance holding a WebSocket while a message is in flight. This isolates the layer that saved the message. If the send was an HTTP request that had committed, the row is safe and the ack is retried. If the send was going over the direct WebRTC channel, the channel closes and the connection manager falls back to the server path. The mailbox and dedupe are what turn the failure into a delay rather than a loss.</p>
-<p>Experiment D, two users on different instances. Connect Alice to app-1 and Bob to app-2, either by luck or by opening sockets and checking which instance logs them. Send a message, and confirm Bob receives it in near real time through Redis pub/sub. Then stop Redis for a few seconds and repeat. The message should still be stored, and Bob should receive it when Redis returns and the catch-up runs, or when his periodic fetch runs. This experiment is the direct proof that the doorbell is not the locker.</p>
-<p>Experiment E, reconnect storm. Run many WebSocket clients, restart the server tier or the balancer, and watch reconnect traffic. First with no jitter and a fixed reconnect delay, then with exponential backoff and jitter. Compare connection attempts per second on the servers and the time until all clients are back. This is the experiment that makes jitter click.</p>
-<p>Write each experiment up with a few lines: setup, what you measured, what surprised you, and what you would change. That is the design lab's evidence.</p>
-<h2 id="7-failure-scenarios-at-rung-2">7. Failure scenarios at rung 2</h2>
+<h2 id="3-shared-state-the-fan-out-path">3. Shared state: the fan-out path</h2>
+<figure class="diagram" style="--dg-min:720px"><div class="diagram-scroll"><svg role="img" aria-label="Redis pub/sub is a doorbell and Postgres is a parcel locker that holds messages until fetched" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 288">
+  <defs>
+    <marker id="dg-m6-doorbell-2-arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+  </defs>
+
+  <text x="430" y="26" text-anchor="middle" class="dg-title">Redis pub/sub is a doorbell. Postgres is the parcel locker.</text>
+
+  <rect x="28" y="48" width="236" height="188" rx="14" class="dg-box-accent"/>
+  <text x="146" y="76" text-anchor="middle" class="dg-title">Postgres</text>
+  <text x="146" y="94" text-anchor="middle" class="dg-small">parcel locker · source of truth</text>
+  <rect x="48" y="108" width="196" height="34" rx="8" class="dg-plain"/>
+  <text x="146" y="130" text-anchor="middle" class="dg-mono">msg-001 · for Bob</text>
+  <rect x="48" y="150" width="196" height="34" rx="8" class="dg-plain"/>
+  <text x="146" y="172" text-anchor="middle" class="dg-mono">msg-002 · for Bob</text>
+  <text x="146" y="210" text-anchor="middle" class="dg-small">kept until Bob fetches and acks</text>
+
+  <rect x="312" y="54" width="226" height="176" rx="14" class="dg-box-try"/>
+  <text x="425" y="82" text-anchor="middle" class="dg-title">Redis pub/sub</text>
+  <text x="425" y="100" text-anchor="middle" class="dg-small">doorbell · best effort</text>
+  <path d="M 404 150 C 404 128, 419 122, 425 108 C 431 122, 446 128, 446 150 L 453 158 L 397 158 Z" fill="none" stroke="var(--try)" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="425" cy="164" r="4" fill="var(--try)"/>
+  <text x="425" y="190" text-anchor="middle" class="dg-small">"something arrived for Bob"</text>
+  <text x="425" y="210" text-anchor="middle" class="dg-small">not stored · missed ring is lost</text>
+
+  <rect x="600" y="78" width="232" height="84" rx="14" class="dg-box-accent"/>
+  <text x="716" y="106" text-anchor="middle" class="dg-title">app-2 holds Bob's socket</text>
+  <text x="716" y="128" text-anchor="middle" class="dg-small">subscribed to notify:bob</text>
+  <text x="716" y="146" text-anchor="middle" class="dg-small">pushes the message to Bob</text>
+
+  <line x1="542" y1="116" x2="592" y2="116" class="dg-line-accent" marker-end="url(#dg-m6-doorbell-2-arrow-acc)"/>
+  <text x="567" y="102" text-anchor="middle" class="dg-small">ring</text>
+
+  <path d="M 146 236 L 146 258 L 716 258 L 716 242" class="dg-line-dashed" stroke="var(--accent)"/>
+  <text x="430" y="276" text-anchor="middle" class="dg-small">Missed the ring? The parcel still waits in the locker. Bob fetches pending on reconnect or a slow periodic poll.</text>
+</svg></div><figcaption>Redis pub/sub is a doorbell and Postgres is a parcel locker that holds messages until fetched</figcaption></figure>
+<p>Watch Alice on app-1 send to Bob on app-2. The send may land on any instance; the ack may land on another.</p>
+<figure class="diagram" style="--dg-min:720px"><div class="diagram-scroll"><svg role="img" aria-label="Fan-out sequence: POST to app-1, Postgres commit, Redis publish, wake-up to app-2, push to Bob, ack back to Postgres" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400">
+  <defs>
+    <marker id="dg-m6-fanout-3-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow"/>
+    </marker>
+    <marker id="dg-m6-fanout-3-arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+  </defs>
+
+  <rect x="20" y="16" width="150" height="44" rx="12" class="dg-box-accent"/>
+  <text x="95" y="43" text-anchor="middle" class="dg-title">Alice's client</text>
+  <rect x="195" y="16" width="150" height="44" rx="12" class="dg-box"/>
+  <text x="270" y="43" text-anchor="middle" class="dg-title">app-1</text>
+  <rect x="375" y="16" width="150" height="44" rx="12" class="dg-box-accent"/>
+  <text x="450" y="43" text-anchor="middle" class="dg-title">Postgres</text>
+  <rect x="555" y="16" width="150" height="44" rx="12" class="dg-box-try"/>
+  <text x="630" y="43" text-anchor="middle" class="dg-title">Redis pub/sub</text>
+  <rect x="735" y="16" width="150" height="44" rx="12" class="dg-box-accent"/>
+  <text x="810" y="43" text-anchor="middle" class="dg-title">app-2 + Bob</text>
+
+  <line x1="95" y1="60" x2="95" y2="358" class="dg-line-dashed"/>
+  <line x1="270" y1="60" x2="270" y2="358" class="dg-line-dashed"/>
+  <line x1="450" y1="60" x2="450" y2="358" class="dg-line-dashed"/>
+  <line x1="630" y1="60" x2="630" y2="358" class="dg-line-dashed"/>
+  <line x1="810" y1="60" x2="810" y2="358" class="dg-line-dashed"/>
+
+  <text x="182" y="88" text-anchor="middle" class="dg-mono">1. POST /messages</text>
+  <text x="182" y="102" text-anchor="middle" class="dg-small">LB picks any instance</text>
+  <line x1="95" y1="112" x2="260" y2="112" class="dg-line-accent" marker-end="url(#dg-m6-fanout-3-arrow-acc)"/>
+
+  <rect x="168" y="128" width="204" height="46" rx="10" class="dg-box-accent"/>
+  <text x="270" y="148" text-anchor="middle" class="dg-small">2. INSERT row + commit</text>
+  <text x="270" y="164" text-anchor="middle" class="dg-small">assign server_seq, reply 201</text>
+
+  <line x1="278" y1="192" x2="620" y2="192" class="dg-line-accent" marker-end="url(#dg-m6-fanout-3-arrow-acc)"/>
+  <rect x="330" y="171" width="240" height="17" fill="var(--surface)"/>
+  <text x="450" y="184" text-anchor="middle" class="dg-small">3. PUBLISH notify:bob (after commit)</text>
+
+  <text x="720" y="226" text-anchor="middle" class="dg-small">4. doorbell rings</text>
+  <line x1="630" y1="240" x2="800" y2="240" class="dg-line-accent" marker-end="url(#dg-m6-fanout-3-arrow-acc)"/>
+
+  <rect x="702" y="256" width="184" height="46" rx="10" class="dg-box-accent"/>
+  <text x="794" y="276" text-anchor="middle" class="dg-small">5. push to Bob's socket,</text>
+  <text x="794" y="292" text-anchor="middle" class="dg-small">Bob saves and acks</text>
+
+  <line x1="802" y1="330" x2="460" y2="330" class="dg-line" marker-end="url(#dg-m6-fanout-3-arrow)"/>
+  <rect x="492" y="313" width="272" height="16" fill="var(--surface)"/>
+  <text x="630" y="326" text-anchor="middle" class="dg-small">6. ack via LB updates Postgres</text>
+
+  <text x="450" y="384" text-anchor="middle" class="dg-small">Any wake-up lost? Bob's next pending fetch reads the truth from Postgres. The doorbell only makes it fast.</text>
+</svg></div><figcaption>Fan-out sequence: POST to app-1, Postgres commit, Redis publish, wake-up to app-2, push to Bob, ack back to Postgres</figcaption></figure>
+<div class="card-grid"><div class="card"><h4 class="card-title">Postgres</h4><p class="card-text">Source of truth: devices, messages, receipts; shared by every instance</p></div><div class="card"><h4 class="card-title">Redis presence</h4><p class="card-text"><code>SET presence:&lt;device&gt; &lt;instance&gt; EX 60</code>; heartbeats refresh TTL; dead keys expire</p></div><div class="card"><h4 class="card-title">Redis pub/sub</h4><p class="card-text">Channel per device, e.g. <code>notify:bob</code>; each instance subscribes for its local sockets</p></div><div class="card"><h4 class="card-title">App-local map</h4><p class="card-text"><code>deviceId → WebSocket</code>; only this process can push to its own sockets</p></div><div class="card"><h4 class="card-title">Missing the ring</h4><p class="card-text">Pub/sub drops events for offline subscribers; reconnect fetch and a slow periodic poll recover them</p></div></div>
+
+<ol class="flow"><li><span class="flow-title">Connect</span><span class="flow-desc">Authenticate socket, add to local map, subscribe to <code>notify:&lt;device&gt;</code>, set presence key</span></li><li><span class="flow-title">Send</span><span class="flow-desc">Any instance commits the row to Postgres and returns 201</span></li><li><span class="flow-title">Ring</span><span class="flow-desc">That instance publishes a small event to the recipient channel, only after commit</span></li><li><span class="flow-title">Push</span><span class="flow-desc">The instance holding Bob's socket receives it and pushes a notice</span></li><li><span class="flow-title">Ack</span><span class="flow-desc">Bob saves, acks through the LB; Postgres updates; an event wakes Alice's socket</span></li></ol>
+
+<p>On disconnect, the instance removes the socket from its local map, unsubscribes when no local socket remains for that device, and deletes the presence key it owns.</p>
+<div class="callout key" role="note">
+
+<p class="callout-label">Key idea</p>
+
+<p><strong>Redis only makes delivery fast.</strong> If a wake-up is lost while Bob stays connected, his next pending fetch from Postgres finds the message. Never let a failed Redis publish turn a successful send into a 500.</p>
+</div>
+
+<h2 id="4-postgres-and-connection-pools">4. Postgres and connection pools</h2>
+<ol class="flow"><li><span class="flow-title">Keep the schema</span><span class="flow-desc">Same devices and messages tables, now in Postgres</span></li><li><span class="flow-title">Allocate sequence</span><span class="flow-desc">Use an identity column or sequence and <code>RETURNING</code> inside the insert</span></li><li><span class="flow-title">Stay idempotent</span><span class="flow-desc"><code>ON CONFLICT (id) DO NOTHING</code>, then select and return the row</span></li><li><span class="flow-title">Pool per instance</span><span class="flow-desc">A modest pool per app server; release connections before slow work</span></li><li><span class="flow-title">Run old tests</span><span class="flow-desc">M1 and M3 suites must pass against Postgres unchanged</span></li></ol>
+
+<div class="callout warn" role="note">
+
+<p class="callout-label">Watch out</p>
+
+<p><strong>Pool math.</strong> Postgres creates a process per connection and defaults to about 100 connections. Three instances × pool of 10 = 30, fine. Twenty instances × pool of 20 = 400, refused. Add PgBouncer only when many instances need multiplexing.</p>
+</div>
+
+<h2 id="5-graceful-shutdown-and-rolling-restarts">5. Graceful shutdown and rolling restarts</h2>
+<ol class="flow"><li><span class="flow-title">SIGTERM</span><span class="flow-desc">Mark <code>shuttingDown</code>; <code>/ready</code> returns 503 so the LB stops new traffic</span></li><li><span class="flow-title">Tell sockets</span><span class="flow-desc">Close WebSockets with a restart code so clients reconnect elsewhere</span></li><li><span class="flow-title">Drain</span><span class="flow-desc">Wait out the balancer's drain window; let in-flight HTTP requests finish</span></li><li><span class="flow-title">Close</span><span class="flow-desc">Unsubscribe, delete owned presence keys, close Redis and the Postgres pool</span></li><li><span class="flow-title">Exit</span><span class="flow-desc">Give Docker a 20 to 30s stop grace period so none of this is cut short</span></li></ol>
+
+<div class="card-grid"><div class="card"><h4 class="card-title">Rolling deploy</h4><p class="card-text">Restart one instance at a time; wait until it is ready before touching the next</p></div><div class="card"><h4 class="card-title">Unplanned crash</h4><p class="card-text">Sockets drop abruptly; clients reconnect with jitter; presence keys expire by TTL</p></div><div class="card"><h4 class="card-title">Why safe</h4><p class="card-text">Outbox and mailbox live on clients and in Postgres, not in the dead process</p></div></div>
+
+<h2 id="6-load-testing-and-the-five-experiments">6. Load testing and the five experiments</h2>
+<figure class="diagram" style="--dg-min:720px"><div class="diagram-scroll"><svg role="img" aria-label="Load test chart: p99 latency climbs while p50 still looks fine, until the saturation knee" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 320">
+  <defs>
+    <marker id="dg-m6-loadtest-4-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow"/>
+    </marker>
+  </defs>
+
+  <rect x="18" y="16" width="824" height="290" rx="14" class="dg-plain"/>
+  <text x="40" y="42" class="dg-title">What a load test looks like</text>
+  <text x="832" y="42" text-anchor="end" class="dg-small">ramp load until the tail breaks, then stop</text>
+
+  <rect x="584" y="54" width="222" height="200" rx="10" fill="var(--warn)" opacity="0.09"/>
+  <line x1="90" y1="254" x2="806" y2="254" class="dg-line"/>
+  <line x1="90" y1="62" x2="90" y2="254" class="dg-line"/>
+  <text x="58" y="160" text-anchor="middle" class="dg-small" transform="rotate(-90 58 160)">latency</text>
+  <text x="450" y="292" text-anchor="middle" class="dg-small">load (requests per second, or virtual users) →</text>
+
+  <path d="M 108 230 C 300 230, 500 228, 598 212 C 660 198, 706 146, 770 62" class="dg-line" stroke="var(--warn)" stroke-width="2.25"/>
+  <path d="M 108 236 C 300 236, 520 236, 610 230 C 676 222, 730 204, 792 184" class="dg-line-accent"/>
+
+  <text x="780" y="60" class="dg-small dg-warn-text">p99</text>
+  <text x="798" y="188" class="dg-small dg-accent-text">p50</text>
+
+  <line x1="584" y1="58" x2="584" y2="254" class="dg-line-dashed" stroke="var(--warn)"/>
+  <rect x="530" y="54" width="108" height="26" rx="13" class="dg-box-warn"/>
+  <text x="584" y="71" text-anchor="middle" class="dg-small dg-warn-text">saturation</text>
+
+  <text x="584" y="278" text-anchor="middle" class="dg-small">knee / practical capacity</text>
+  <text x="116" y="278" class="dg-small">comfortable</text>
+
+  <text x="384" y="162" text-anchor="middle" class="dg-small">p99 climbs first</text>
+  <text x="384" y="178" text-anchor="middle" class="dg-small">while averages still look fine</text>
+  <line x1="440" y1="170" x2="560" y2="170" class="dg-line-dashed" marker-end="url(#dg-m6-loadtest-4-arrow)"/>
+</svg></div><figcaption>Load test chart: p99 latency climbs while p50 still looks fine, until the saturation knee</figcaption></figure>
+<div class="card-grid"><div class="card"><h4 class="card-title">Measure</h4><p class="card-text">Throughput, p50/p95/p99 for send/ack/delivery, error rate, CPU, memory, event-loop lag, DB connections, outbox age</p></div><div class="card"><h4 class="card-title">Realistic mix</h4><p class="card-text">Many idle and active WebSockets, sends, fetches, acks, occasional reconnects</p></div><div class="card"><h4 class="card-title">Method</h4><p class="card-text">Ramp until latency or errors rise faster than throughput; that knee is practical capacity</p></div><div class="card"><h4 class="card-title">Correctness</h4><p class="card-text">Every message id either exists once in Postgres and the inbox or is still pending in an outbox</p></div></div>
+
+<div class="sourceCode" id="cb2"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">// k6 shape: ramp virtual users, hold, ramp down, fail on errors or slow p99</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">const</span> options <span class="op">=</span> {</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">stages</span><span class="op">:</span> [{ <span class="dt">duration</span><span class="op">:</span> <span class="st">&quot;30s&quot;</span><span class="op">,</span> <span class="dt">target</span><span class="op">:</span> <span class="dv">100</span> }<span class="op">,</span> { <span class="dt">duration</span><span class="op">:</span> <span class="st">&quot;2m&quot;</span><span class="op">,</span> <span class="dt">target</span><span class="op">:</span> <span class="dv">100</span> }<span class="op">,</span> { <span class="dt">duration</span><span class="op">:</span> <span class="st">&quot;30s&quot;</span><span class="op">,</span> <span class="dt">target</span><span class="op">:</span> <span class="dv">0</span> }]<span class="op">,</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">thresholds</span><span class="op">:</span> { <span class="dt">http_req_failed</span><span class="op">:</span> [<span class="st">&quot;rate&lt;0.01&quot;</span>]<span class="op">,</span> <span class="dt">http_req_duration</span><span class="op">:</span> [<span class="st">&quot;p(99)&lt;300&quot;</span>] }<span class="op">,</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>}<span class="op">;</span></span></code></pre></div>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Component fails</th>
+<th>Experiment</th>
+<th>What to observe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A · round robin vs least connections</td>
+<td>Per-instance load under mixed short HTTP and long WebSockets</td>
+</tr>
+<tr>
+<td>B · kill an app instance under load</td>
+<td>Reconnect time, error rate, zero lost message ids</td>
+</tr>
+<tr>
+<td>C · kill the instance holding a socket mid-send</td>
+<td>Which layer saved the message: Postgres commit or client outbox</td>
+</tr>
+<tr>
+<td>D · two users on different instances, stop Redis</td>
+<td>Message still stored; delivered on catch-up or periodic poll</td>
+</tr>
+<tr>
+<td>E · restart all clients, with and without jitter</td>
+<td>Connection attempts per second; how fast clients return</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="7-failure-scenarios-and-sizing">7. Failure scenarios and sizing</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What fails</th>
 <th>What users see</th>
 <th>What protects the data</th>
-<th>What you should notice</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>One app instance</td>
-<td>Sockets on it drop, clients reconnect with jitter; brief delay</td>
-<td>Outbox retries; Postgres rows; dedupe</td>
-<td>Reconnect burst size, drain behavior if intentional</td>
+<td>Sockets drop briefly, clients reconnect elsewhere</td>
+<td>Outbox retries, Postgres rows, dedupe</td>
 </tr>
 <tr>
 <td>Redis</td>
-<td>Presence stale, realtime push pauses; sends and acks still work</td>
-<td>Mailbox plus catch-up fetch and periodic poll</td>
-<td>Whether any feature crashes on Redis errors</td>
+<td>Presence stale, push pauses; sends and acks still work</td>
+<td>Mailbox, reconnect fetch, periodic poll</td>
 </tr>
 <tr>
 <td>Load balancer</td>
-<td>Total outage; no client can reach any app server</td>
+<td>Total outage until it returns</td>
 <td>Nothing at this tier; LB is a SPOF</td>
-<td>Time to restore; plan for redundant LBs</td>
 </tr>
 <tr>
 <td>Postgres primary</td>
-<td>Sends and acks fail; clients retry with backoff</td>
-<td>Outbox on clients; failover or restore in M7 and M8</td>
-<td>Error responses should be 503, not silent hangs</td>
-</tr>
-<tr>
-<td>Network between LB and apps</td>
-<td>Partial errors, health checks flap</td>
-<td>Client retries; health checks stop routing to unreachable backends</td>
-<td>Thresholds too aggressive can eject healthy servers</td>
-</tr>
-<tr>
-<td>Client loses network</td>
-<td>Message stays queued</td>
-<td>Outbox plus retry</td>
-<td>UI honesty about state</td>
+<td>Sends and acks fail; clients queue and retry</td>
+<td>Client outbox, backups, failover in M7/M8</td>
 </tr>
 </tbody>
 </table></div>
-<p>The Redis row deserves emphasis. "Redis is down" is not an outage of the messenger. It is an outage of immediacy and presence. Sends still land in Postgres, acks still update state, and delivery happens on the next catch-up. If your code throws 500 on a failed publish or blocks the ack flow on Redis being available, fix that before adding more infrastructure.</p>
-<h2 id="8-sizing-the-tier-on-paper">8. Sizing the tier on paper</h2>
-<p>For the design lab, work the numbers for two scales and name the weakest component in each.</p>
-<p>At 10,000 concurrent connections and 1,000 messages per second, with a few KB of memory per connection and roughly 50 KB per connection including runtime overhead, connection memory is about 500 MB, spread across two or three app instances. The HTTP send path writes 1,000 rows plus acks per second to Postgres, which one primary handles comfortably. Redis handles 1,000 publishes plus heartbeats, easy. One load balancer is fine until availability matters. The likely first limits are Postgres connection count and the single balancer, not CPU.</p>
-<p>At 1,000,000 concurrent connections and the large-size estimate from M0, the picture changes. A million sockets at 50 KB each is 50 GB of connection state before anything else, so you need a fleet of app servers with connection limits and enough file descriptors per process. A million presence keys and 33,000 heartbeat refreshes per second are a real Redis workload. Peak user messages around 14,000 per second, times the control message multiplier, is a database that needs replicas, partitioning, and probably several nodes. The load balancer layer needs multiple balancers and possibly connection limits per instance. Every number here is an estimate with assumptions; write yours down and show which resource runs out first.</p>
-<h2 id="common-mistakes">Common mistakes</h2>
-<ul>
-<li>Storing presence or signaling state in process memory and expecting it to work behind a load balancer.</li>
-<li>Treating Redis pub/sub as a durable queue. If Redis is the only place a notification exists, a restart loses it.</li>
-<li>Publishing to Redis before the Postgres transaction commits, so the recipient is woken for a message that does not exist.</li>
-<li>Marking all instances unready when Redis blips, turning an optional dependency into a total outage.</li>
-<li>Forgetting to re-subscribe and catch up after a Redis reconnect.</li>
-<li>Setting load balancer idle timeouts shorter than the WebSocket heartbeat interval.</li>
-<li>Shutting down with default grace periods that kill clients before they receive a close frame.</li>
-<li>Reporting only average latency from a load test and missing a p99 that is ten times worse.</li>
-<li>Adding Redis, Postgres, and a load balancer without first proving where the single server actually hurts. Measure the bottleneck before and after each change.</li>
-</ul>
+<div class="card-grid"><div class="card"><h4 class="card-title">10k connections · 1k msg/s</h4><p class="card-text">~500 MB connection state on 2 or 3 apps; one Postgres handles writes; Redis easy; LB is the weak spot</p></div><div class="card"><h4 class="card-title">1M connections · ~14k msg/s peak</h4><p class="card-text">~50 GB socket state across a fleet; 33k heartbeats/s in Redis; DB needs replicas, partitions, more nodes</p></div><div class="card"><h4 class="card-title">Every number needs assumptions</h4><p class="card-text">Include runtime overhead and control messages; write them down</p></div></div>
+
+<div class="callout lab" role="note">
+
+<p class="callout-label">Design lab</p>
+
+<p><strong>Design lab.</strong> Size the tier on paper for 10,000 connections at 1,000 msg/s and for 1,000,000 connections. Pick LB count, app pool size, Postgres sizing, Redis usage, and memory per connection. Then draw the failure sequence for one app instance dying, Redis restarting, and Postgres going read-only: user impact, data loss, detection, recovery.</p>
+</div>
+
+<div class="callout warn" role="note">
+
+<p class="callout-label">Watch out</p>
+
+<p><strong>Common mistakes.</strong> Keeping presence or subscriptions in process memory behind an LB. Treating Redis pub/sub as a queue. Publishing before the Postgres commit. Failing readiness when Redis blips. Forgetting to re-subscribe after a Redis reconnect. Proxy idle timeout shorter than the heartbeat. Shutdown grace period too short. Reporting only average latency from a load test.</p>
+</div>
+
 <h2 id="check-yourself">Check yourself</h2>
-<p>Tick each item when you can explain it without notes.</p>
 <ul class="task-list">
 <li class="task"><label><input type="checkbox" data-task="d9e29e6080" /><span class="task-text">I can explain why a stateless HTTP tier scales behind a load balancer while WebSockets need extra care.</span></label></li>
 <li class="task"><label><input type="checkbox" data-task="90fd614a8c" /><span class="task-text">I can choose between round robin and least connections for this workload and defend the choice.</span></label></li>
@@ -1230,17 +1619,20 @@ backend app_servers
 <li class="task"><label><input type="checkbox" data-task="bf7d02fdaa" /><span class="task-text">I can name the metrics I would record in a load test and why p99 and error rate matter more than averages.</span></label></li>
 <li class="task"><label><input type="checkbox" data-task="aff75896bb" /><span class="task-text">I can explain the result of killing one app instance under load and why no message is lost.</span></label></li>
 </ul>
-<h3 id="answer-guide">Answer guide</h3>
+<div class="callout answer" role="note">
+
+<p class="callout-label">Answer guide</p>
+
 <ol type="1">
-<li>Stateless HTTP handlers keep no request-specific state between calls, so any instance can serve any request. A WebSocket is pinned to the process holding the socket, and any state kept only in that process, like presence or subscriptions, is invisible to the other instances. Those facts move to Redis and Postgres, and the local map holds only the socket itself.</li>
-<li>Least connections fits better for WebSockets because each connection is long-lived and clients connect at different times. Round robin is fine for short HTTP requests. With least connections, new sockets go to the instance with the fewest open connections; watch per-instance load because connection count is not the same as traffic.</li>
-<li>Send lands through the LB on any instance. That instance authenticates Alice, inserts the message in Postgres and gets <code>server_seq</code> in one transaction, returns the ack, then publishes a pending event on Bob's Redis channel. The instance subscribed to Bob's channel receives it and pushes to Bob's socket. Bob saves locally and acks through the LB, which updates Postgres. A Redis event on Alice's channel updates her tick; if any wake-up is lost, a fetch recovers the truth.</li>
-<li>Pub/sub delivers only to current subscribers and stores nothing. The message row in Postgres is durable and is fetched on reconnect. A periodic pending fetch catches wake-ups lost while a socket stayed open. Redis restart or missed publish only delays delivery, it does not lose the message.</li>
-<li>The instance marks itself not ready, so the balancer stops routing new connections. It closes WebSocket clients with a reconnectable close, lets in-flight HTTP requests finish, waits for the drain window, then closes Redis and Postgres and exits. Clients reconnect with jitter to healthy instances and retry unacked messages from their outboxes.</li>
-<li>Record throughput, p50/p95/p99 latency for sends, acks, and delivery, error rate, CPU, memory, event loop lag, database connections, and queue or outbox backlog. Averages hide slow tails; p99 shows what the slowest users feel, and error rate shows when the system has started failing rather than just slowing.</li>
-<li>Sockets on the dead instance close and clients reconnect to survivors. Any message already committed is safe in Postgres. Any message not yet acknowledged stays in the sender's outbox and is retried with the same id. Duplicates that result from ambiguous outcomes are removed by dedupe. Presence keys for the dead instance expire.</li>
+<li>Stateless handlers keep no request state, so any instance serves any request. A WebSocket stays on the process holding it; presence and subscriptions move to Redis so other instances can reach it through pub/sub.</li>
+<li>Least connections fits long-lived sockets better; round robin is fine for short HTTP requests. Connection count is not traffic, so watch per-instance load too.</li>
+<li>The LB sends the POST to any instance. It commits the row and <code>server_seq</code> in Postgres, returns 201, then publishes a pending event on Bob's Redis channel. The instance subscribed to that channel pushes to Bob's socket. Bob saves and acks via the LB; Postgres updates; another event updates Alice.</li>
+<li>Pub/sub delivers only to current subscribers and stores nothing. The row stays in Postgres and is fetched on reconnect or by a slow periodic poll. Losing a ring delays delivery, it does not lose the message.</li>
+<li><code>/ready</code> fails first so the balancer stops new traffic. The instance closes sockets with a reconnect hint, lets in-flight requests finish, waits the drain window, then closes Redis and Postgres and exits. Clients reconnect to survivors and retry unacked messages.</li>
+<li>Throughput, p50/p95/p99, error rate, CPU, memory, event-loop lag, DB connections, outbox age. Averages hide slow tails; p99 shows what slow users feel and error rate shows when the system starts failing.</li>
+<li>Sockets on the dead instance close; clients reconnect with jitter. Committed messages are already in Postgres. Unacked messages stay in sender outboxes and retry with the same id. Dedupe removes duplicates. Presence keys expire.</li>
 </ol>
-<p>When these make sense, return to the course and start the M6 build tasks and experiments.</p>
+</div>
 
       </article>
 

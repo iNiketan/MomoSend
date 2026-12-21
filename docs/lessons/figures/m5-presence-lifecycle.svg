@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 238">
+  <defs>
+    <marker id="arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-accent"/>
+    </marker>
+    <marker id="arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="dg-arrow-warn"/>
+    </marker>
+  </defs>
+
+  <rect x="40" y="34" width="196" height="42" rx="10" class="dg-box"/>
+  <text x="138" y="60" text-anchor="middle" class="dg-title">Socket connects</text>
+  <line x1="138" y1="76" x2="138" y2="92" class="dg-line" marker-end="url(#arrow)"/>
+
+  <rect x="40" y="96" width="452" height="72" rx="14" class="dg-box-accent"/>
+  <text x="58" y="120" class="dg-title">ONLINE</text>
+  <text x="58" y="139" class="dg-small">socket open + heartbeat every 30s · expires after 90s</text>
+  <circle cx="140" cy="155" r="4" class="dg-dot"/>
+  <circle cx="210" cy="155" r="4" class="dg-dot"/>
+  <circle cx="280" cy="155" r="4" class="dg-dot"/>
+  <circle cx="350" cy="155" r="4" class="dg-dot"/>
+  <circle cx="420" cy="155" r="4" class="dg-dot"/>
+
+  <rect x="520" y="34" width="184" height="42" rx="10" class="dg-box-warn"/>
+  <text x="612" y="60" text-anchor="middle" class="dg-title">Sweep after timeout</text>
+  <line x1="612" y1="76" x2="612" y2="92" class="dg-line" marker-end="url(#arrow-warn)"/>
+
+  <rect x="512" y="96" width="196" height="72" rx="14" class="dg-box-warn"/>
+  <text x="528" y="122" class="dg-title">NO HEARTBEAT</text>
+  <text x="528" y="142" class="dg-small">phone asleep or half-open socket</text>
+  <text x="528" y="158" class="dg-small">TCP close may never arrive</text>
+
+  <rect x="728" y="96" width="112" height="72" rx="14" class="dg-box"/>
+  <text x="784" y="126" text-anchor="middle" class="dg-title">OFFLINE</text>
+  <text x="784" y="148" text-anchor="middle" class="dg-small">last seen set</text>
+
+  <path d="M 784 172 L 784 214 L 138 214 L 138 178" class="dg-line-dashed" stroke="var(--accent)" marker-end="url(#arrow-acc)"/>
+  <rect x="262" y="200" width="420" height="28" rx="14" class="dg-plain"/>
+  <text x="472" y="219" text-anchor="middle" class="dg-small dg-accent-text">reconnect: register again · subscribe · fetch pending</text>
+</svg>
