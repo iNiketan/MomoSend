@@ -1,0 +1,1292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>M2 lesson: Direct P2P and the server's role · MomoSend</title>
+  <meta name="description" content="Lesson M2: NAT, STUN, TURN, WebRTC signaling, the client connection manager, and fallback triggers." />
+  <meta name="color-scheme" content="light dark" />
+  <script>(function(){try{var t=localStorage.getItem("momosend-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="light";}})();</script>
+  <style>
+/* MomoSend reading theme. Inlined into generated HTML pages. */
+
+:root {
+  color-scheme: light;
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --surface-2: #f4f1ea;
+  --text: #1d2329;
+  --text-soft: #3c4650;
+  --muted: #66717c;
+  --border: #e4dfd2;
+  --border-strong: #d3ccba;
+  --accent: #0c6b60;
+  --accent-strong: #084f47;
+  --accent-soft: #e2f1ee;
+  --code-bg: #f3f0e8;
+  --code-border: #e2dccd;
+  --topbar-bg: rgba(251, 250, 247, 0.86);
+  --shadow: 0 1px 2px rgba(24, 30, 36, 0.04), 0 10px 28px rgba(24, 30, 36, 0.06);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101416;
+  --surface: #171c1f;
+  --surface-2: #1d2327;
+  --text: #e8e4dc;
+  --text-soft: #c9c4ba;
+  --muted: #96a1aa;
+  --border: #2a3238;
+  --border-strong: #3a444c;
+  --accent: #62cdbb;
+  --accent-strong: #8fe0d2;
+  --accent-soft: #13312c;
+  --code-bg: #1a2125;
+  --code-border: #2a3238;
+  --topbar-bg: rgba(16, 20, 22, 0.86);
+  --shadow: none;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 86px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.68;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--accent-strong);
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.5rem 0.9rem;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.5rem;
+}
+
+/* Reading progress bar */
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.reading-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* Top bar */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem clamp(1rem, 3vw, 2rem);
+  background: var(--topbar-bg);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--text);
+}
+
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .brand-mark {
+  color: #0c1413;
+}
+
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+}
+
+.topnav a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.42rem 0.7rem;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.topnav a:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.topnav a.is-active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin-left: 0.25rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.icon-btn svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.icon-sun {
+  display: none;
+}
+
+.icon-moon {
+  display: block;
+}
+
+:root[data-theme="dark"] .icon-sun {
+  display: block;
+}
+
+:root[data-theme="dark"] .icon-moon {
+  display: none;
+}
+
+/* Layout */
+
+.layout {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 2.2rem clamp(1.25rem, 3vw, 2.5rem) 5rem;
+}
+
+.sidebar {
+  position: sticky;
+  top: 5.2rem;
+  align-self: start;
+  max-height: calc(100vh - 6.2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 0.35rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.sidebar-label {
+  margin: 0 0 0.6rem 0.6rem;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.toc-list,
+.toc-sublist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc-list > li {
+  margin: 0.05rem 0;
+}
+
+.toc-link {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  line-height: 1.35;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.36rem 0.6rem;
+  border-left: 2px solid transparent;
+  border-radius: 0 7px 7px 0;
+}
+
+.toc-link:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.toc-link.is-active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.toc-sublist {
+  margin: 0.1rem 0 0.35rem;
+}
+
+.toc-h3 {
+  padding-left: 1.15rem;
+  font-size: 0.79rem;
+}
+
+/* Progress tracker */
+
+.tracker {
+  margin-top: 1.5rem;
+  padding: 1rem 1.05rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.tracker-title {
+  margin: 0 0 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.tracker-count {
+  margin: 0 0 0.55rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.tracker-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.tracker-bar-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.25s ease;
+}
+
+.tracker-reset {
+  margin-top: 0.7rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.78rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.tracker-reset:hover {
+  color: var(--accent);
+}
+
+/* Article */
+
+.content {
+  min-width: 0;
+}
+
+.prose {
+  max-width: 780px;
+}
+
+.kicker {
+  margin: 0 0 0.8rem;
+  font-family: var(--sans);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.prose h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.05rem, 4.4vw, 2.8rem);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.prose > h1 + p {
+  font-size: 1.14rem;
+  line-height: 1.6;
+  color: var(--text-soft);
+  margin-bottom: 1.2em;
+}
+
+.prose h2,
+.prose h3 {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.prose h2 {
+  margin: 3rem 0 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  font-size: clamp(1.5rem, 2.4vw, 1.8rem);
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 86px;
+}
+
+.prose h3 {
+  margin: 2rem 0 0.75rem;
+  font-family: var(--sans);
+  font-size: 1.08rem;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  scroll-margin-top: 86px;
+}
+
+.prose p {
+  margin: 0 0 1.1em;
+}
+
+.prose strong {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 1.15em;
+  padding-left: 1.35em;
+}
+
+.prose li {
+  margin: 0.32em 0;
+  padding-left: 0.15em;
+}
+
+.prose li > ul,
+.prose li > ol {
+  margin-top: 0.3em;
+  margin-bottom: 0.3em;
+}
+
+.prose li::marker {
+  color: var(--muted);
+}
+
+.prose code {
+  font-family: var(--mono);
+  font-size: 0.84em;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 5px;
+  padding: 0.1em 0.36em;
+  overflow-wrap: anywhere;
+}
+
+.prose pre {
+  margin: 1.4rem 0;
+  padding: 1rem 1.15rem;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 10px;
+  overflow-x: auto;
+  font-size: 0.83rem;
+  line-height: 1.55;
+  tab-size: 2;
+}
+
+.prose pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+
+.prose hr {
+  margin: 2.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.prose blockquote {
+  margin: 1.4rem 0;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--accent);
+  color: var(--text-soft);
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Tables */
+
+.table-wrap {
+  margin: 1.4rem 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.prose th,
+.prose td {
+  padding: 0.62rem 0.85rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.prose th {
+  background: var(--surface-2);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.prose tr:last-child td {
+  border-bottom: 0;
+}
+
+.prose td code {
+  font-size: 0.82em;
+}
+
+/* Task checklists */
+
+.prose ul.task-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 1rem 0 1.4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+}
+
+.prose ul.task-list li.task {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.prose ul.task-list li.task label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  min-width: 0;
+  padding: 0.62rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 0.97em;
+  line-height: 1.55;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.prose ul.task-list li.task label:hover {
+  border-color: var(--accent);
+}
+
+.prose ul.task-list .task-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.prose ul.task-list input[type="checkbox"] {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0.28rem 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.prose ul.task-list li.task.is-done label {
+  background: var(--surface-2);
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.prose ul.task-list li.task.is-done label code {
+  opacity: 0.82;
+}
+
+/* Mobile contents */
+
+.mobile-bar {
+  display: none;
+}
+
+.mobile-toc {
+  font-family: var(--sans);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.5rem 0.9rem;
+  margin-bottom: 1.8rem;
+  box-shadow: var(--shadow);
+}
+
+.mobile-toc summary {
+  cursor: pointer;
+  padding: 0.4rem 0;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.mobile-toc[open] summary {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.5rem;
+}
+
+.mobile-toc .toc-wrap {
+  max-height: 55vh;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.mobile-toc .toc-link {
+  padding: 0.45rem 0.55rem;
+  font-size: 0.88rem;
+}
+
+.mobile-toc .tracker {
+  box-shadow: none;
+  margin: 0.75rem 0 0.25rem;
+}
+
+/* Footer */
+
+.page-footer {
+  max-width: 780px;
+  margin-top: 3.2rem;
+  padding-top: 1.3rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.page-footer p {
+  margin: 0;
+}
+
+.page-footer code {
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+
+.page-footer a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.page-footer a:hover {
+  text-decoration: underline;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+}
+
+.footer-sep {
+  color: var(--border-strong);
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    max-width: 860px;
+    padding-top: 1.4rem;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .mobile-bar {
+    display: block;
+  }
+
+  .prose {
+    max-width: none;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    font-size: 17px;
+  }
+
+  .topbar {
+    padding: 0.6rem 0.85rem;
+  }
+
+  .topnav {
+    gap: 0.05rem;
+    font-size: 0.84rem;
+  }
+
+  .topnav a {
+    padding: 0.4rem 0.5rem;
+  }
+
+  .layout {
+    padding-left: 1.05rem;
+    padding-right: 1.05rem;
+    padding-bottom: 4rem;
+  }
+
+  .prose h2 {
+    margin-top: 2.4rem;
+    padding-top: 1.25rem;
+  }
+
+  .prose pre {
+    font-size: 0.78rem;
+    padding: 0.85rem 0.9rem;
+  }
+
+  .prose ul.task-list li.task label {
+    padding: 0.58rem 0.65rem;
+  }
+}
+
+@media (max-width: 440px) {
+  .brand-text {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .tracker-bar-fill,
+  .prose ul.task-list li.task label {
+    transition: none;
+  }
+}
+
+@media print {
+  .reading-progress,
+  .topbar,
+  .sidebar,
+  .mobile-bar,
+  .tracker,
+  .page-footer {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+    font-size: 11pt;
+  }
+
+  .layout {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+
+  .prose {
+    max-width: none;
+  }
+
+  .prose pre,
+  .table-wrap {
+    break-inside: avoid;
+  }
+
+  .prose h2,
+  .prose h3 {
+    break-after: avoid;
+  }
+
+  a {
+    color: #000000;
+  }
+}
+
+  </style>
+</head>
+<body data-page="lesson">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="reading-progress" aria-hidden="true"><div class="reading-progress-fill" id="reading-progress-fill"></div></div>
+
+  <header class="topbar">
+    <a class="brand" href="../index.html" aria-label="MomoSend home">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="brand-text">MomoSend</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../index.html">Course</a>
+      <a href="../index.html#lessons" class="is-active" aria-current="page">Lessons</a>
+      <a href="../primer.html">Primer</a>
+      <a href="https://github.com/iNiketan/MomoSend" rel="noopener">GitHub</a>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="On this page">
+      <p class="sidebar-label">On this page</p>
+      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#why-peers-cannot-simply-connect-to-each-other">Why peers cannot simply connect to each other</a></li><li><a class="toc-link toc-h2" href="#the-signaling-channel">The signaling channel</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#glare-and-roles">Glare and roles</a></li><li><a class="toc-link toc-h3" href="#security-is-not-finished-here">Security is not finished here</a></li></ul></li><li><a class="toc-link toc-h2" href="#the-client-connection-manager">The client connection manager</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#fallback-triggers">Fallback triggers</a></li><li><a class="toc-link toc-h3" href="#when-does-the-connection-close">When does the connection close?</a></li></ul></li><li><a class="toc-link toc-h2" href="#what-p2p-saves-and-what-it-costs">What P2P saves and what it costs</a></li><li><a class="toc-link toc-h2" href="#signaling-and-the-servers-connection-state">Signaling and the server's connection state</a></li><li><a class="toc-link toc-h2" href="#measuring-direct-versus-relayed">Measuring direct versus relayed</a></li><li><a class="toc-link toc-h2" href="#debugging-checklist">Debugging checklist</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul>
+      <div class="tracker" data-unit="checks">
+        <p class="tracker-title">Lesson check</p>
+        <p class="tracker-count">0 of 0 checks done</p>
+        <div class="tracker-bar" role="progressbar" aria-label="Lesson checks completed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="tracker-bar-fill"></span></div>
+        <button class="tracker-reset" type="button">Reset progress</button>
+      </div>
+    </aside>
+
+    <main class="content" id="content">
+      <div class="mobile-bar">
+        <details class="mobile-toc">
+          <summary>Contents &amp; progress</summary>
+          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#why-peers-cannot-simply-connect-to-each-other">Why peers cannot simply connect to each other</a></li><li><a class="toc-link toc-h2" href="#the-signaling-channel">The signaling channel</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#glare-and-roles">Glare and roles</a></li><li><a class="toc-link toc-h3" href="#security-is-not-finished-here">Security is not finished here</a></li></ul></li><li><a class="toc-link toc-h2" href="#the-client-connection-manager">The client connection manager</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#fallback-triggers">Fallback triggers</a></li><li><a class="toc-link toc-h3" href="#when-does-the-connection-close">When does the connection close?</a></li></ul></li><li><a class="toc-link toc-h2" href="#what-p2p-saves-and-what-it-costs">What P2P saves and what it costs</a></li><li><a class="toc-link toc-h2" href="#signaling-and-the-servers-connection-state">Signaling and the server's connection state</a></li><li><a class="toc-link toc-h2" href="#measuring-direct-versus-relayed">Measuring direct versus relayed</a></li><li><a class="toc-link toc-h2" href="#debugging-checklist">Debugging checklist</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul></div>
+          <div class="tracker" data-unit="checks">
+        <p class="tracker-title">Lesson check</p>
+        <p class="tracker-count">0 of 0 checks done</p>
+        <div class="tracker-bar" role="progressbar" aria-label="Lesson checks completed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="tracker-bar-fill"></span></div>
+        <button class="tracker-reset" type="button">Reset progress</button>
+      </div>
+        </details>
+      </div>
+
+      <article class="prose">
+<p class="kicker">MomoSend · Lesson M2</p>
+<h1 id="m2-lesson-direct-p2p-and-the-servers-role">M2 lesson: Direct P2P and the server's role</h1>
+<p>In M1 every message went through your server. M2 adds the path that skips it: when Alice and Bob are both online, their browsers open a direct WebRTC data channel and send messages across it. The server stays, but it changes jobs. It becomes the introduction service and the safety net.</p>
+<p>Read primer sections 3, 4, and 7 alongside this lesson.</p>
+<h2 id="why-peers-cannot-simply-connect-to-each-other">Why peers cannot simply connect to each other</h2>
+<p>If both devices were on the same wired LAN with no firewall, Alice could open a TCP connection straight to Bob's address. The real internet is less friendly.</p>
+<p>Most devices sit behind NAT on a home router or mobile carrier network. They do not have a public address. The router keeps a table that maps an internal connection, such as <code>192.168.1.20:51234</code>, to a public address and port for a short time. Unsolicited traffic from the internet gets dropped because the router has no table entry for it.</p>
+<p>Two problems follow:</p>
+<ul>
+<li>Alice does not know Bob's current public address and port.</li>
+<li>Even if she did, Bob's NAT may drop her packet unless Bob's device has already sent something to Alice's address.</li>
+</ul>
+<p>There are several NAT behaviors, and they matter for how hard hole punching is:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>NAT behavior, simplified</th>
+<th>What it allows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full cone</td>
+<td>Once one internal address opens a port, any outside sender can reach it</td>
+</tr>
+<tr>
+<td>Address-restricted cone</td>
+<td>An outside address can reach it if the internal host has sent to that address</td>
+</tr>
+<tr>
+<td>Port-restricted cone</td>
+<td>Same, but only to the exact outside address and port that was contacted</td>
+</tr>
+<tr>
+<td>Symmetric</td>
+<td>Every new destination gets a different public port, and only that destination can reply</td>
+</tr>
+</tbody>
+</table></div>
+<p>Hole punching is the trick that makes direct connections work often enough: both sides discover their public addresses, exchange them through a third party, and send packets at the same time. Alice's outbound packet opens her NAT entry toward Bob's public address, and Bob's outbound packet opens his toward Alice's. With friendly enough NATs, the packets get through. With symmetric NAT on both sides, or a firewall that blocks unknown UDP, they usually do not.</p>
+<p>Three tools help WebRTC deal with this:</p>
+<ul>
+<li>STUN is a server that tells a device what its public address and port look like from the outside. It is cheap and stateless per request. Free and public STUN servers exist, and running one is not your job in this course.</li>
+<li>TURN is a relay server that forwards every packet between two peers when direct fails. It costs bandwidth and CPU because every byte goes in and out of it. You can run coturn on your local server as an optional M2 task.</li>
+<li>ICE is the framework inside WebRTC that gathers candidates and tests pairs until one works.</li>
+</ul>
+<p>WebRTC handles the hard parts: candidate gathering, connectivity checks, encryption with DTLS, congestion control, and ordering. Your job is signaling, fallback, and deciding what to send when.</p>
+<h2 id="the-signaling-channel">The signaling channel</h2>
+<p>WebRTC deliberately does not define how two peers exchange connection information. That exchange is signaling, and you build it on the WebSocket the server already knows how to hold.</p>
+<p>The pieces of a connection:</p>
+<ul>
+<li>An offer is an SDP blob describing what Alice wants to send: media or data channels, codecs, and security fingerprints.</li>
+<li>An answer is Bob's SDP reply accepting the session.</li>
+<li>ICE candidates are possible network paths. A candidate can be a local address, a public address discovered through STUN, or a TURN relay address. Candidates arrive a few at a time while gathering is still running, which is called trickle ICE.</li>
+</ul>
+<p>A full flow looks like this:</p>
+<pre><code>Alice                    Server                    Bob
+  |                        |                        |
+  |-- WS: register -------&gt;|                        |
+  |                        |&lt;------- WS: register --|
+  |-- WS: offer(to Bob) --&gt;|                        |
+  |                        |-- WS: offer(from A) --&gt;|  create RTCPeerConnection,
+  |                        |                        |  set remote description
+  |                        |&lt;-- WS: answer ----------|  create answer
+  |&lt;-- WS: answer ---------|                        |
+  |-- WS: ice candidate --&gt;|-- WS: ice candidate --&gt;|
+  |&lt;-- WS: ice candidate --|&lt;-- WS: ice candidate ---|
+  |                        |                        |
+  |======== direct DTLS + data channel ============&gt;|</code></pre>
+<p>Notice what the server did. It forwarded a handful of small text messages by device id, and then it stepped out of the data path. Once the data channel opens, Alice and Bob exchange envelopes directly.</p>
+<p>Design the signaling messages explicitly, for example:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>signal.register</code></td>
+<td>Tell the server this device's socket is online now</td>
+</tr>
+<tr>
+<td><code>signal.offer</code></td>
+<td>Deliver an offer to a target device id</td>
+</tr>
+<tr>
+<td><code>signal.answer</code></td>
+<td>Deliver an answer back</td>
+</tr>
+<tr>
+<td><code>signal.ice</code></td>
+<td>Deliver one ICE candidate</td>
+</tr>
+<tr>
+<td><code>signal.bye</code></td>
+<td>Tell the peer the channel is closing so it can clean up timers</td>
+</tr>
+</tbody>
+</table></div>
+<p>The signaling WebSocket is also the natural place for presence in M5, so keep that in mind when shaping its events.</p>
+<h3 id="glare-and-roles">Glare and roles</h3>
+<p>If both Alice and Bob try to start a connection to each other at the same moment, both create offers and both get confused, a situation called glare. Pick a simple rule for v1: only the device with the lexicographically smaller device id creates the offer when both are online, or the sender initiates and ignores an incoming offer from the peer it is already calling. Whichever rule you pick, write it down and test the simultaneous-send case. A one-line tiebreak prevents an afternoon of debugging.</p>
+<h3 id="security-is-not-finished-here">Security is not finished here</h3>
+<p>WebRTC encrypts the data channel with DTLS, so nobody on the network path can read it. But the DTLS fingerprints were exchanged through your signaling server. A malicious signaling server could substitute fingerprints and sit in the middle by pairing Alice with one connection and Bob with another. WebRTC protects against eavesdroppers on the wire, not against the service that introduced the peers.</p>
+<p>M4 fixes that at the message layer with device identity keys verified by safety numbers. For M2, note the limit honestly in <code>docs/architecture.md</code>.</p>
+<h2 id="the-client-connection-manager">The client connection manager</h2>
+<p>The most important design decision in M2 is to have one place that decides how a message leaves the device. Call it the connection manager. UI code and chat logic call <code>send(envelope)</code> on it and never think about WebRTC.</p>
+<p>Its state for one peer can be simple:</p>
+<ul>
+<li>idle: no connection attempt in progress.</li>
+<li>connecting: signaling sent, waiting for the data channel to open.</li>
+<li>direct: data channel is open and healthy.</li>
+<li>server: direct is unavailable or unhealthy, so sends go through the mailbox.</li>
+</ul>
+<p>When <code>send(envelope)</code> is called:</p>
+<ol type="1">
+<li>Save the envelope to the outbox first. Nothing leaves the device before it exists on disk.</li>
+<li>If a direct channel is open and healthy, try sending it over the channel and start a delivery ack timer.</li>
+<li>If there is no channel and the peer might be online, start a connection attempt and wait a short time, a few seconds at most.</li>
+<li>If the channel opens and the peer acks before the timer, mark the outbox entry delivered.</li>
+<li>If the attempt fails, times out, or the channel closes, send the same envelope with the same id through the server mailbox.</li>
+<li>Keep retrying and waiting for acks as in M1. The message leaves the outbox only when a delivery ack arrives, not when the transport says "sent".</li>
+</ol>
+<p>Step 5 is a small lie in the usual case and a lifesaver in the bad case. Sending through the server after a failed direct attempt may create a duplicate if the direct copy actually arrived. M1 already made duplicates harmless: Bob dedupes by id and re-acks every copy. That is why reliability work and idempotency were placed before this feature.</p>
+<h3 id="fallback-triggers">Fallback triggers</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>What the manager does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Peer is not registered on the signaling server</td>
+<td>Send via server mailbox immediately</td>
+</tr>
+<tr>
+<td>Peer is registered, no data channel within the connect timeout</td>
+<td>Abandon the attempt, send via server mailbox</td>
+</tr>
+<tr>
+<td>ICE fails or stays <code>disconnected</code> or <code>failed</code></td>
+<td>Close the peer connection, send via server mailbox</td>
+</tr>
+<tr>
+<td>Data channel open, but no delivery ack within the ack timeout</td>
+<td>Keep waiting for the direct ack, and also send via server mailbox</td>
+</tr>
+<tr>
+<td>Data channel closes mid-session</td>
+<td>Switch state to server, resend any unacked messages via mailbox</td>
+</tr>
+<tr>
+<td>Server itself is unreachable</td>
+<td>Existing direct channels keep working. No new connections and no offline delivery until it returns</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last row is worth dwelling on. Once ICE has finished, the data channel is peer to peer and does not need the signaling WebSocket. If the server goes down, two peers who already have an open channel can keep exchanging messages. They cannot establish new channels or recover offline messages. That is graceful degradation, and it is worth demonstrating in the lab.</p>
+<p>The "keep waiting and also send via server" rule is a deliberate belt-and-braces choice. It costs a duplicate envelope in the rare lost-ack case and removes a whole class of stuck-message bugs. You can tune the timers after measuring, but start simple.</p>
+<h3 id="when-does-the-connection-close">When does the connection close?</h3>
+<p>Keep a direct channel open while the chat is active or the app is in the foreground. Close it after a period with no traffic and no typing, or when the page is hidden for a while, so mobile devices can sleep and so idle connections do not pile up on peers and TURN servers. When the user sends again, reconnect through signaling. This is a product choice, not a protocol requirement. Write down the idle timeout you choose.</p>
+<p>Also set a maximum time for <code>connecting</code> so the UI does not show a spinner forever. After the timeout the message goes through the server, and the UI can still say "delivered" without telling the user which path it took.</p>
+<h2 id="what-p2p-saves-and-what-it-costs">What P2P saves and what it costs</h2>
+<p>Direct delivery saves the server from storing and forwarding bytes between two online devices. It can also lower latency because the path is shorter, and it means the server never sees message content even before M4 if the message never touches the mailbox. In a future with attachments or calls, those savings grow.</p>
+<p>It costs complexity. You now have two transports, two kinds of acknowledgements, connection setup time, NAT failures, and mobile devices that suspend in the middle of a handshake. You still need the mailbox for every message that fails. In real products, a large share of connections may end up relayed through TURN, so P2P removes some server load rather than all of it.</p>
+<p>A good engineering posture is: P2P is an optimization for delivery latency and server bandwidth. The mailbox is the guarantee.</p>
+<h2 id="signaling-and-the-servers-connection-state">Signaling and the server's connection state</h2>
+<p>On a single server in M2, the signaling registry is a plain map in memory:</p>
+<pre><code>Map&lt;deviceId, WebSocket&gt;</code></pre>
+<p>When a device registers its WebSocket, store the mapping. When the socket closes, remove the mapping if it still points to that socket. When forwarding an offer to Bob, look up his socket and send; if no socket exists, tell Alice the peer is offline so her manager goes straight to the server path.</p>
+<p>This map is stateful and tied to one process. Remember it in M5 and M6: behind a load balancer, Alice's offer may land on app-1 while Bob's socket lives on app-2. That is exactly the problem Redis pub/sub solves in M6. For now a map is enough and easy to debug.</p>
+<h2 id="measuring-direct-versus-relayed">Measuring direct versus relayed</h2>
+<p>You will want to know how often traffic actually goes direct.</p>
+<p>In Chrome, open <code>chrome://webrtc-internals</code> while connected and look at the selected candidate pair. Its local and remote candidate types tell you whether traffic is using host, server-reflexive, or relay candidates. In Firefox the equivalent is <code>about:webrtc</code>.</p>
+<p>Log one line when a channel opens: peer id, time to open, selected candidate pair types. Do not log candidate IP addresses in production, because they are personal network information.</p>
+<p>For the design lab, take pessimistic numbers. If 30 percent of 10,000 concurrent users need TURN, and each sends one 1 KB message every 10 seconds plus receipts, that is about 1,000 user messages per second, 300 of them relayed. Each relayed message crosses TURN twice, once in and once out, so about 600 KB per second before protocol overhead and control messages. At this toy scale that is nothing. At millions of users, or with voice and video, relay bandwidth becomes a real cost line. Write down your assumptions and the result.</p>
+<h2 id="debugging-checklist">Debugging checklist</h2>
+<p>When a direct channel will not open, check in this order:</p>
+<ol type="1">
+<li>Are both devices registered in the signaling map? Log the map size and lookups.</li>
+<li>Did the offer reach the peer and did an answer come back? Log each signaling message type and id, not its full SDP.</li>
+<li>Did both sides call <code>setRemoteDescription</code> before adding candidates that arrived early? Queue early candidates until the remote description is set.</li>
+<li>Did ICE gathering complete? Look at candidate types in the browser's internals page.</li>
+<li>Is one side waiting for the other to create a data channel? Agree in advance who creates it. With negotiated channels, both sides can create it; without negotiation, the offerer creates it and the answerer listens for <code>ondatachannel</code>.</li>
+<li>Did ICE go to <code>failed</code> or stay <code>disconnected</code>? That is the cue to fall back and, if curious, to try TURN.</li>
+<li>Did the channel open but messages stall? Check your ack timer and whether the channel's <code>bufferedAmount</code> is draining.</li>
+</ol>
+<p>Add one timeout log at each fallback decision so you can see which trigger fired. This is the first place where debugging needs logs more than a debugger.</p>
+<h2 id="check-yourself">Check yourself</h2>
+<p>Tick each item when you can explain it without notes.</p>
+<ul class="task-list">
+<li class="task"><label><input type="checkbox" data-task="aba80b87c5" /><span class="task-text">I can explain why two devices behind NAT usually cannot connect without signaling, STUN, and sometimes TURN.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="a37a6c7240" /><span class="task-text">I can describe what the server does during signaling and what it stops doing once the data channel opens.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="a6d10e9104" /><span class="task-text">I can name the fallback triggers in the connection manager and what happens to the message in each case.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="d6d305d892" /><span class="task-text">I can explain why sending the same message over both direct and server paths is safe.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="71f89ed573" /><span class="task-text">I can say what still works and what breaks when the server goes down while a direct channel is already open.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="3f62ddb12c" /><span class="task-text">I can explain why WebRTC's built-in encryption does not yet protect against a malicious signaling server.</span></label></li>
+</ul>
+<h3 id="answer-guide">Answer guide</h3>
+<ol type="1">
+<li>Devices behind NAT do not have a public, reachable address, and NATs drop unsolicited inbound packets. Signaling lets them exchange connection descriptions, STUN discovers public addresses, and hole punching opens NAT mappings when the NAT types allow it. Symmetric NAT or strict firewalls often require TURN relaying.</li>
+<li>During signaling the server forwards offer, answer, and ICE candidates between devices by id. Once connected, messages travel over the direct data channel and bypass the server. The server remains for new connections, presence, and fallback delivery.</li>
+<li>No registered peer, connect timeout, ICE failure, lost delivery ack, or channel close all lead to the server mailbox path with the same message id. The outbox keeps the message until a delivery ack arrives.</li>
+<li>Both copies share the same message id. The recipient has already stored messages keyed by id in M1, so the second copy is ignored, and the recipient re-acks every copy so the sender can clear its outbox.</li>
+<li>Existing data channels keep working because their connection is already established and only the signaling WebSocket was lost. New direct connections and mailbox sends or fetches stop until the server returns.</li>
+<li>WebRTC DTLS fingerprints were exchanged through the signaling server. A malicious server could substitute fingerprints and place itself in the middle. Binding messages to device identity keys verified out of band, which M4 adds, closes that gap.</li>
+</ol>
+<p>When these make sense, return to the course and start the M2 build tasks.</p>
+
+      </article>
+
+      <footer class="page-footer">
+        <p>Built from <code>docs/lessons/m2-p2p.md</code> with <code>scripts/build-reading.mjs</code>.</p>
+        <div class="footer-links"><a href="m1.html">← M1 lesson</a><span class="footer-sep" aria-hidden="true">·</span><a href="m3.html">M3 lesson →</a></div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+/* MomoSend reading theme behaviour. Inlined into generated HTML pages. */
+
+(function () {
+  "use strict";
+
+  var doc = document.documentElement;
+
+  /* Theme toggle */
+
+  var themeBtn = document.getElementById("theme-toggle");
+
+  function syncThemeButton() {
+    if (!themeBtn) return;
+    var dark = doc.dataset.theme === "dark";
+    var label = dark ? "Switch to light theme" : "Switch to dark theme";
+    themeBtn.setAttribute("aria-label", label);
+    themeBtn.setAttribute("title", label);
+  }
+
+  syncThemeButton();
+
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var next = doc.dataset.theme === "dark" ? "light" : "dark";
+      doc.dataset.theme = next;
+      try {
+        localStorage.setItem("momosend-theme", next);
+      } catch (e) {
+        /* Storage can be blocked; the toggle still works for this page. */
+      }
+      syncThemeButton();
+    });
+  }
+
+  /* Reading progress and active table of contents entry */
+
+  var progressFill = document.getElementById("reading-progress-fill");
+  var headings = Array.prototype.slice.call(
+    document.querySelectorAll(".prose h2[id], .prose h3[id]")
+  );
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc-link[href^='#']"));
+  var activeId = null;
+  var ticking = false;
+
+  function updateActiveToc() {
+    if (!headings.length) return;
+    var current = headings[0].id;
+    for (var i = 0; i < headings.length; i++) {
+      if (headings[i].getBoundingClientRect().top <= 110) {
+        current = headings[i].id;
+      } else {
+        break;
+      }
+    }
+    if (current === activeId) return;
+    activeId = current;
+    tocLinks.forEach(function (link) {
+      var on = link.getAttribute("href") === "#" + current;
+      link.classList.toggle("is-active", on);
+      if (on) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  }
+
+  function onScroll() {
+    ticking = false;
+    if (progressFill) {
+      var max = doc.scrollHeight - window.innerHeight;
+      var ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      progressFill.style.transform = "scaleX(" + ratio + ")";
+    }
+    updateActiveToc();
+  }
+
+  function requestScrollUpdate() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(onScroll);
+    }
+  }
+
+  window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+  window.addEventListener("resize", requestScrollUpdate, { passive: true });
+
+  /* Task checkboxes with saved progress */
+
+  var TASK_KEY = "momosend-progress-v1";
+  var stored = {};
+  try {
+    stored = JSON.parse(localStorage.getItem(TASK_KEY) || "{}") || {};
+  } catch (e) {
+    stored = {};
+  }
+
+  var boxes = Array.prototype.slice.call(
+    document.querySelectorAll("input[type='checkbox'][data-task]")
+  );
+
+  function saveTasks() {
+    try {
+      localStorage.setItem(TASK_KEY, JSON.stringify(stored));
+    } catch (e) {
+      /* Progress still updates on this page. */
+    }
+  }
+
+  function refreshTasks() {
+    var done = 0;
+    boxes.forEach(function (box) {
+      var on = Boolean(stored[box.dataset.task]);
+      box.checked = on;
+      var li = box.closest("li");
+      if (li) li.classList.toggle("is-done", on);
+      if (on) done++;
+    });
+
+    var total = boxes.length;
+    var trackers = Array.prototype.slice.call(document.querySelectorAll(".tracker"));
+    trackers.forEach(function (tracker) {
+      tracker.hidden = total === 0;
+      var unit = tracker.dataset.unit || "tasks";
+      tracker.querySelectorAll(".tracker-count").forEach(function (el) {
+        el.textContent = done + " of " + total + " " + unit + " done";
+      });
+      tracker.querySelectorAll(".tracker-bar-fill").forEach(function (el) {
+        el.style.transform = "scaleX(" + (total ? done / total : 0) + ")";
+      });
+      tracker.querySelectorAll(".tracker-bar").forEach(function (el) {
+        el.setAttribute("aria-valuemax", String(total));
+        el.setAttribute("aria-valuenow", String(done));
+      });
+    });
+  }
+
+  boxes.forEach(function (box) {
+    box.addEventListener("change", function () {
+      if (box.checked) {
+        stored[box.dataset.task] = true;
+      } else {
+        delete stored[box.dataset.task];
+      }
+      saveTasks();
+      refreshTasks();
+    });
+  });
+
+  document.querySelectorAll(".tracker-reset").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      stored = {};
+      saveTasks();
+      refreshTasks();
+    });
+  });
+
+  refreshTasks();
+
+  /* Close the mobile contents panel after jumping to a section */
+
+  document.querySelectorAll(".mobile-toc a[href^='#']").forEach(function (link) {
+    link.addEventListener("click", function () {
+      var details = link.closest("details");
+      if (details) details.open = false;
+    });
+  });
+
+  onScroll();
+})();
+
+  </script>
+</body>
+</html>

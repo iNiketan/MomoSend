@@ -121,8 +121,9 @@
     var trackers = Array.prototype.slice.call(document.querySelectorAll(".tracker"));
     trackers.forEach(function (tracker) {
       tracker.hidden = total === 0;
+      var unit = tracker.dataset.unit || "tasks";
       tracker.querySelectorAll(".tracker-count").forEach(function (el) {
-        el.textContent = done + " of " + total + " tasks done";
+        el.textContent = done + " of " + total + " " + unit + " done";
       });
       tracker.querySelectorAll(".tracker-bar-fill").forEach(function (el) {
         el.style.transform = "scaleX(" + (total ? done / total : 0) + ")";

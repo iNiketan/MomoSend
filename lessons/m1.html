@@ -1,0 +1,1293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>M1 lesson: One server and the mailbox · MomoSend</title>
+  <meta name="description" content="Lesson M1: HTTP request flow, SQLite schema, at-least-once delivery, idempotency, cursors, and the offline delivery test." />
+  <meta name="color-scheme" content="light dark" />
+  <script>(function(){try{var t=localStorage.getItem("momosend-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="light";}})();</script>
+  <style>
+/* MomoSend reading theme. Inlined into generated HTML pages. */
+
+:root {
+  color-scheme: light;
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --surface-2: #f4f1ea;
+  --text: #1d2329;
+  --text-soft: #3c4650;
+  --muted: #66717c;
+  --border: #e4dfd2;
+  --border-strong: #d3ccba;
+  --accent: #0c6b60;
+  --accent-strong: #084f47;
+  --accent-soft: #e2f1ee;
+  --code-bg: #f3f0e8;
+  --code-border: #e2dccd;
+  --topbar-bg: rgba(251, 250, 247, 0.86);
+  --shadow: 0 1px 2px rgba(24, 30, 36, 0.04), 0 10px 28px rgba(24, 30, 36, 0.06);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101416;
+  --surface: #171c1f;
+  --surface-2: #1d2327;
+  --text: #e8e4dc;
+  --text-soft: #c9c4ba;
+  --muted: #96a1aa;
+  --border: #2a3238;
+  --border-strong: #3a444c;
+  --accent: #62cdbb;
+  --accent-strong: #8fe0d2;
+  --accent-soft: #13312c;
+  --code-bg: #1a2125;
+  --code-border: #2a3238;
+  --topbar-bg: rgba(16, 20, 22, 0.86);
+  --shadow: none;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 86px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.68;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--accent-strong);
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.5rem 0.9rem;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.5rem;
+}
+
+/* Reading progress bar */
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.reading-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* Top bar */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem clamp(1rem, 3vw, 2rem);
+  background: var(--topbar-bg);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--text);
+}
+
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .brand-mark {
+  color: #0c1413;
+}
+
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+}
+
+.topnav a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.42rem 0.7rem;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.topnav a:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.topnav a.is-active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin-left: 0.25rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.icon-btn svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.icon-sun {
+  display: none;
+}
+
+.icon-moon {
+  display: block;
+}
+
+:root[data-theme="dark"] .icon-sun {
+  display: block;
+}
+
+:root[data-theme="dark"] .icon-moon {
+  display: none;
+}
+
+/* Layout */
+
+.layout {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 2.2rem clamp(1.25rem, 3vw, 2.5rem) 5rem;
+}
+
+.sidebar {
+  position: sticky;
+  top: 5.2rem;
+  align-self: start;
+  max-height: calc(100vh - 6.2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 0.35rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.sidebar-label {
+  margin: 0 0 0.6rem 0.6rem;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.toc-list,
+.toc-sublist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc-list > li {
+  margin: 0.05rem 0;
+}
+
+.toc-link {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  line-height: 1.35;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.36rem 0.6rem;
+  border-left: 2px solid transparent;
+  border-radius: 0 7px 7px 0;
+}
+
+.toc-link:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.toc-link.is-active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.toc-sublist {
+  margin: 0.1rem 0 0.35rem;
+}
+
+.toc-h3 {
+  padding-left: 1.15rem;
+  font-size: 0.79rem;
+}
+
+/* Progress tracker */
+
+.tracker {
+  margin-top: 1.5rem;
+  padding: 1rem 1.05rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.tracker-title {
+  margin: 0 0 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.tracker-count {
+  margin: 0 0 0.55rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.tracker-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.tracker-bar-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.25s ease;
+}
+
+.tracker-reset {
+  margin-top: 0.7rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.78rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.tracker-reset:hover {
+  color: var(--accent);
+}
+
+/* Article */
+
+.content {
+  min-width: 0;
+}
+
+.prose {
+  max-width: 780px;
+}
+
+.kicker {
+  margin: 0 0 0.8rem;
+  font-family: var(--sans);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.prose h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.05rem, 4.4vw, 2.8rem);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.prose > h1 + p {
+  font-size: 1.14rem;
+  line-height: 1.6;
+  color: var(--text-soft);
+  margin-bottom: 1.2em;
+}
+
+.prose h2,
+.prose h3 {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.prose h2 {
+  margin: 3rem 0 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  font-size: clamp(1.5rem, 2.4vw, 1.8rem);
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 86px;
+}
+
+.prose h3 {
+  margin: 2rem 0 0.75rem;
+  font-family: var(--sans);
+  font-size: 1.08rem;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  scroll-margin-top: 86px;
+}
+
+.prose p {
+  margin: 0 0 1.1em;
+}
+
+.prose strong {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 1.15em;
+  padding-left: 1.35em;
+}
+
+.prose li {
+  margin: 0.32em 0;
+  padding-left: 0.15em;
+}
+
+.prose li > ul,
+.prose li > ol {
+  margin-top: 0.3em;
+  margin-bottom: 0.3em;
+}
+
+.prose li::marker {
+  color: var(--muted);
+}
+
+.prose code {
+  font-family: var(--mono);
+  font-size: 0.84em;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 5px;
+  padding: 0.1em 0.36em;
+  overflow-wrap: anywhere;
+}
+
+.prose pre {
+  margin: 1.4rem 0;
+  padding: 1rem 1.15rem;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 10px;
+  overflow-x: auto;
+  font-size: 0.83rem;
+  line-height: 1.55;
+  tab-size: 2;
+}
+
+.prose pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+
+.prose hr {
+  margin: 2.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.prose blockquote {
+  margin: 1.4rem 0;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--accent);
+  color: var(--text-soft);
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Tables */
+
+.table-wrap {
+  margin: 1.4rem 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.prose th,
+.prose td {
+  padding: 0.62rem 0.85rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.prose th {
+  background: var(--surface-2);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.prose tr:last-child td {
+  border-bottom: 0;
+}
+
+.prose td code {
+  font-size: 0.82em;
+}
+
+/* Task checklists */
+
+.prose ul.task-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 1rem 0 1.4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+}
+
+.prose ul.task-list li.task {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.prose ul.task-list li.task label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  min-width: 0;
+  padding: 0.62rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 0.97em;
+  line-height: 1.55;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.prose ul.task-list li.task label:hover {
+  border-color: var(--accent);
+}
+
+.prose ul.task-list .task-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.prose ul.task-list input[type="checkbox"] {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0.28rem 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.prose ul.task-list li.task.is-done label {
+  background: var(--surface-2);
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.prose ul.task-list li.task.is-done label code {
+  opacity: 0.82;
+}
+
+/* Mobile contents */
+
+.mobile-bar {
+  display: none;
+}
+
+.mobile-toc {
+  font-family: var(--sans);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.5rem 0.9rem;
+  margin-bottom: 1.8rem;
+  box-shadow: var(--shadow);
+}
+
+.mobile-toc summary {
+  cursor: pointer;
+  padding: 0.4rem 0;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.mobile-toc[open] summary {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.5rem;
+}
+
+.mobile-toc .toc-wrap {
+  max-height: 55vh;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.mobile-toc .toc-link {
+  padding: 0.45rem 0.55rem;
+  font-size: 0.88rem;
+}
+
+.mobile-toc .tracker {
+  box-shadow: none;
+  margin: 0.75rem 0 0.25rem;
+}
+
+/* Footer */
+
+.page-footer {
+  max-width: 780px;
+  margin-top: 3.2rem;
+  padding-top: 1.3rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.page-footer p {
+  margin: 0;
+}
+
+.page-footer code {
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+
+.page-footer a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.page-footer a:hover {
+  text-decoration: underline;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+}
+
+.footer-sep {
+  color: var(--border-strong);
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    max-width: 860px;
+    padding-top: 1.4rem;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .mobile-bar {
+    display: block;
+  }
+
+  .prose {
+    max-width: none;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    font-size: 17px;
+  }
+
+  .topbar {
+    padding: 0.6rem 0.85rem;
+  }
+
+  .topnav {
+    gap: 0.05rem;
+    font-size: 0.84rem;
+  }
+
+  .topnav a {
+    padding: 0.4rem 0.5rem;
+  }
+
+  .layout {
+    padding-left: 1.05rem;
+    padding-right: 1.05rem;
+    padding-bottom: 4rem;
+  }
+
+  .prose h2 {
+    margin-top: 2.4rem;
+    padding-top: 1.25rem;
+  }
+
+  .prose pre {
+    font-size: 0.78rem;
+    padding: 0.85rem 0.9rem;
+  }
+
+  .prose ul.task-list li.task label {
+    padding: 0.58rem 0.65rem;
+  }
+}
+
+@media (max-width: 440px) {
+  .brand-text {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .tracker-bar-fill,
+  .prose ul.task-list li.task label {
+    transition: none;
+  }
+}
+
+@media print {
+  .reading-progress,
+  .topbar,
+  .sidebar,
+  .mobile-bar,
+  .tracker,
+  .page-footer {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+    font-size: 11pt;
+  }
+
+  .layout {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+
+  .prose {
+    max-width: none;
+  }
+
+  .prose pre,
+  .table-wrap {
+    break-inside: avoid;
+  }
+
+  .prose h2,
+  .prose h3 {
+    break-after: avoid;
+  }
+
+  a {
+    color: #000000;
+  }
+}
+
+  </style>
+</head>
+<body data-page="lesson">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="reading-progress" aria-hidden="true"><div class="reading-progress-fill" id="reading-progress-fill"></div></div>
+
+  <header class="topbar">
+    <a class="brand" href="../index.html" aria-label="MomoSend home">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="brand-text">MomoSend</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../index.html">Course</a>
+      <a href="../index.html#lessons" class="is-active" aria-current="page">Lessons</a>
+      <a href="../primer.html">Primer</a>
+      <a href="https://github.com/iNiketan/MomoSend" rel="noopener">GitHub</a>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="On this page">
+      <p class="sidebar-label">On this page</p>
+      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#what-you-are-building">What you are building</a></li><li><a class="toc-link toc-h2" href="#1-the-life-of-a-request">1. The life of a request</a></li><li><a class="toc-link toc-h2" href="#2-polling-first-websockets-later">2. Polling first, WebSockets later</a></li><li><a class="toc-link toc-h2" href="#3-the-database-table-by-table">3. The database, table by table</a></li><li><a class="toc-link toc-h2" href="#4-delivery-semantics-without-hand-waving">4. Delivery semantics without hand-waving</a></li><li><a class="toc-link toc-h2" href="#5-outbox-inbox-and-why-the-ack-comes-after-saving">5. Outbox, inbox, and why the ack comes after saving</a></li><li><a class="toc-link toc-h2" href="#6-fetching-with-a-cursor">6. Fetching with a cursor</a></li><li><a class="toc-link toc-h2" href="#7-device-identity-small-but-real">7. Device identity, small but real</a></li><li><a class="toc-link toc-h2" href="#8-the-offline-test-step-by-step">8. The offline test, step by step</a></li><li><a class="toc-link toc-h2" href="#common-mistakes">Common mistakes</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul>
+      <div class="tracker" data-unit="checks">
+        <p class="tracker-title">Lesson check</p>
+        <p class="tracker-count">0 of 0 checks done</p>
+        <div class="tracker-bar" role="progressbar" aria-label="Lesson checks completed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="tracker-bar-fill"></span></div>
+        <button class="tracker-reset" type="button">Reset progress</button>
+      </div>
+    </aside>
+
+    <main class="content" id="content">
+      <div class="mobile-bar">
+        <details class="mobile-toc">
+          <summary>Contents &amp; progress</summary>
+          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#what-you-are-building">What you are building</a></li><li><a class="toc-link toc-h2" href="#1-the-life-of-a-request">1. The life of a request</a></li><li><a class="toc-link toc-h2" href="#2-polling-first-websockets-later">2. Polling first, WebSockets later</a></li><li><a class="toc-link toc-h2" href="#3-the-database-table-by-table">3. The database, table by table</a></li><li><a class="toc-link toc-h2" href="#4-delivery-semantics-without-hand-waving">4. Delivery semantics without hand-waving</a></li><li><a class="toc-link toc-h2" href="#5-outbox-inbox-and-why-the-ack-comes-after-saving">5. Outbox, inbox, and why the ack comes after saving</a></li><li><a class="toc-link toc-h2" href="#6-fetching-with-a-cursor">6. Fetching with a cursor</a></li><li><a class="toc-link toc-h2" href="#7-device-identity-small-but-real">7. Device identity, small but real</a></li><li><a class="toc-link toc-h2" href="#8-the-offline-test-step-by-step">8. The offline test, step by step</a></li><li><a class="toc-link toc-h2" href="#common-mistakes">Common mistakes</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul></div>
+          <div class="tracker" data-unit="checks">
+        <p class="tracker-title">Lesson check</p>
+        <p class="tracker-count">0 of 0 checks done</p>
+        <div class="tracker-bar" role="progressbar" aria-label="Lesson checks completed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="tracker-bar-fill"></span></div>
+        <button class="tracker-reset" type="button">Reset progress</button>
+      </div>
+        </details>
+      </div>
+
+      <article class="prose">
+<p class="kicker">MomoSend · Lesson M1</p>
+<h1 id="m1-lesson-one-server-and-the-mailbox">M1 lesson: One server and the mailbox</h1>
+<p>M1 builds the fallback path first. Two clients talk through one Fastify server and one SQLite file. If Bob is offline, the server keeps the message until Bob comes back. When you can demonstrate that, you have the part of the system that must never lose a message.</p>
+<p>Read primer sections 2, 3, and 5 alongside this lesson.</p>
+<h2 id="what-you-are-building">What you are building</h2>
+<pre><code>Alice client                server: Fastify + SQLite                Bob client
+  |                                  |                                  |
+  |  outbox: save message locally    |                                  |
+  |-- POST /messages ---------------&gt;|                                  |
+  |                                  |  insert row, assign server_seq   |
+  |&lt;-- 201 { id, server_seq } -------|                                  |
+  |                                  |                                  |
+  |                                  |&lt;-- GET /messages?after=0 --------|  (poll)
+  |                                  |--- pending messages ------------&gt;|
+  |                                  |                                  |  save locally
+  |                                  |&lt;-- POST /messages/:id/ack -------|
+  |                                  |  set delivered_at                |
+  |                                  |--- 200 ok ----------------------&gt;|</code></pre>
+<p>Alice's client saves a copy before sending. The server stores the message once. Bob's client fetches pending messages, saves them locally, and only then acknowledges. Polling stands in for push until you add WebSockets. Everything else is the seed of the final design.</p>
+<h2 id="1-the-life-of-a-request">1. The life of a request</h2>
+<p>A request moves through a few stages:</p>
+<ol type="1">
+<li>The client serializes JSON and sends it over HTTP.</li>
+<li>Fastify matches the method and path, then parses and validates the body.</li>
+<li>The route handler runs your code: check auth, run SQL, build a response.</li>
+<li>The server sends a status code and JSON back.</li>
+</ol>
+<p>A send looks like this on the wire:</p>
+<pre><code>POST /messages
+Authorization: Bearer &lt;alice token&gt;
+Content-Type: application/json
+
+{ &quot;id&quot;: &quot;msg-001&quot;, &quot;to&quot;: &quot;bob&quot;, &quot;sent_at&quot;: 1766000000000, &quot;body&quot;: &quot;hi&quot; }
+
+201 Created
+{ &quot;id&quot;: &quot;msg-001&quot;, &quot;server_seq&quot;: 42, &quot;stored_at&quot;: 1766000000123 }</code></pre>
+<p>Bob's fetch and ack look like this:</p>
+<pre><code>GET /messages?after=0
+Authorization: Bearer &lt;bob token&gt;
+
+200 OK
+{ &quot;messages&quot;: [ { &quot;id&quot;: &quot;msg-001&quot;, &quot;from&quot;: &quot;alice&quot;, &quot;server_seq&quot;: 42, ... } ] }
+
+POST /messages/msg-001/ack
+Authorization: Bearer &lt;bob token&gt;
+
+200 OK
+{ &quot;id&quot;: &quot;msg-001&quot;, &quot;delivered_at&quot;: 1766000005000 }</code></pre>
+<p>Two details matter more than the exact routes.</p>
+<p>The server confirms a send only after the row is committed to disk. If the server replies 201 before committing and then crashes, Alice stops retrying a message that no longer exists.</p>
+<p>Status codes should match meaning. A new message returns 201. A retry of an already stored message returns 200 or 201 with the same <code>server_seq</code>, not 409. The sender treats both as success and stops retrying.</p>
+<p>Validation belongs at the boundary. Reject a missing id, an unknown recipient, a body over the size limit, or a <code>kind</code> the server does not know, with a 400 and a clear error. Later tests depend on the server rejecting bad input rather than storing it.</p>
+<h2 id="2-polling-first-websockets-later">2. Polling first, WebSockets later</h2>
+<p>How does Bob learn that a message is waiting?</p>
+<p>With polling, Bob's client calls <code>GET /messages?after=&lt;cursor&gt;</code> every two seconds. If there is nothing new, the server returns an empty list. When Alice sends, the next poll returns the message.</p>
+<p>Polling is wasteful but visible. At 10,000 online users polling every two seconds, the server handles 5,000 requests per second that are mostly empty. That number is fine at small scale and silly at large scale. You can feel the cost with arithmetic instead of guessing.</p>
+<p>A WebSocket keeps one connection open per client and lets the server push a notice when a message arrives. That removes the empty polls and gives near-instant delivery. It also adds connection state: heartbeats, reconnect logic, presence, and load balancer concerns. M2 needs WebSockets for signaling anyway, and M5 covers heartbeats and reconnects properly.</p>
+<p>For M1, start with polling. You can swap in a WebSocket push for the "message stored" notice at the end of the module and keep the same fetch-and-ack logic underneath. The mailbox does not care how Bob was told to look.</p>
+<h2 id="3-the-database-table-by-table">3. The database, table by table</h2>
+<p>SQLite is a real relational database stored in one file. It supports transactions, indexes, constraints, and SQL. Write it in WAL mode so readers do not block the writer. Its main limit for this course is concurrency: one writer at a time. For one local server and modest traffic, that is fine, and it will make the move to Postgres in M6 feel earned.</p>
+<p>Here is a starting schema:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> devices (</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">id</span> TEXT <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  token_hash TEXT <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  created_at <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>);</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> messages (</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="kw">id</span> TEXT <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  sender TEXT <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">REFERENCES</span> devices(<span class="kw">id</span>),</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  recipient TEXT <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">REFERENCES</span> devices(<span class="kw">id</span>),</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="kw">body</span> TEXT <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  client_sent_at <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  server_seq <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">UNIQUE</span>,</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  stored_at <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  delivered_at <span class="dt">INTEGER</span>,</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  read_at <span class="dt">INTEGER</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>);</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">INDEX</span> idx_messages_recipient_seq</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>  <span class="kw">ON</span> messages (recipient, server_seq);</span></code></pre></div>
+<p>Read every column and ask why it exists.</p>
+<ul>
+<li><code>messages.id</code> is the client-generated message id. Making it the primary key gives you deduplication for free: the database refuses a second row with the same id.</li>
+<li><code>sender</code> and <code>recipient</code> are device ids. Validate that both exist and that <code>sender</code> matches the authenticated device.</li>
+<li><code>body</code> holds plaintext in M1. In M4 this column holds ciphertext and a nonce, and nothing else changes for the server.</li>
+<li><code>client_sent_at</code> is for display. Never sort the mailbox by it.</li>
+<li><code>server_seq</code> is a monotonically increasing number assigned by the server inside the same transaction that inserts the row. In Postgres you can use a sequence or identity column. In SQLite, use a one-row counter table or an autoincrementing helper table, because the message table's primary key is the text id. The exact mechanism matters less than the guarantee: every stored message gets a unique, increasing number, and no two messages share it.</li>
+<li><code>stored_at</code> is the server's clock at insert time. The server's clock is the trusted time for mailbox ordering.</li>
+<li><code>delivered_at</code> and <code>read_at</code> start as null and are set by acks and receipts. Null delivered means the message is still waiting.</li>
+</ul>
+<p>The index on <code>(recipient, server_seq)</code> serves the fetch query: find one recipient's rows, already in sequence order. Without it, SQLite scans the whole table for every poll. In M7 you will look at the query plan and measure the difference yourself.</p>
+<p>SQLite types are flexible compared to Postgres. Store times as integer milliseconds consistently and write that choice down, because mixing seconds and milliseconds is a classic bug.</p>
+<h2 id="4-delivery-semantics-without-hand-waving">4. Delivery semantics without hand-waving</h2>
+<p>There are three ways a messaging layer can behave:</p>
+<ul>
+<li>At-most-once: the sender sends once and never retries. A lost message is lost forever.</li>
+<li>At-least-once: the sender retries until it gets an acknowledgement. A message can arrive twice if the acknowledgement is lost.</li>
+<li>Exactly-once delivery on an unreliable network is not something you can buy. What you can get is exactly-once effect: at-least-once delivery plus deduplication.</li>
+</ul>
+<p>MomoSend chooses at-least-once plus dedupe, and every retry path is designed around it. Walk through the failure cases:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Failure</th>
+<th>What the sender does</th>
+<th>What the server does</th>
+<th>What the receiver does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Server stores the row, response is lost</td>
+<td>Retries POST with the same id</td>
+<td>Finds the existing row by id, returns the same <code>server_seq</code></td>
+<td>Nothing extra</td>
+</tr>
+<tr>
+<td>Bob fetches, saves, ack is lost</td>
+<td>Not involved</td>
+<td>Leaves <code>delivered_at</code> null, so the message is returned again</td>
+<td>Sees the same id again, ignores the duplicate, acks again</td>
+</tr>
+<tr>
+<td>Later, message goes over both direct P2P and server</td>
+<td>Both carry the same id</td>
+<td>Stores at most one row</td>
+<td>Ignores whichever copy arrives second</td>
+</tr>
+</tbody>
+</table></div>
+<p>The sender's rule is simple: keep the message in the outbox and resend the same id until an ack arrives. The server's rule is: inserting an id that already exists succeeds and changes nothing. The receiver's rule is: save by id, ignore duplicates, and ack every copy you see.</p>
+<p>Idempotency is the property that repeating an operation has the same effect as doing it once. The client-generated message id is the idempotency key. On the server:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> messages (<span class="kw">id</span>, sender, recipient, <span class="kw">body</span>, client_sent_at, server_seq, stored_at)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (?, ?, ?, ?, ?, ?, ?)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">ON</span> CONFLICT(<span class="kw">id</span>) DO <span class="kw">NOTHING</span>;</span></code></pre></div>
+<p>Then read the row by id and return it. If the insert did nothing because the row existed, the caller still gets the original <code>server_seq</code>. Do the counter increment and the insert in one transaction, so a crash cannot leave a gap you care about or a duplicate sequence number.</p>
+<p>On the receiver, store incoming messages keyed by id. IndexedDB object stores with <code>keyPath: "id"</code> behave this way, and <code>put</code> on an existing key overwrites rather than duplicates. If you use SQLite or another table, an <code>INSERT OR IGNORE</code> works the same.</p>
+<h2 id="5-outbox-inbox-and-why-the-ack-comes-after-saving">5. Outbox, inbox, and why the ack comes after saving</h2>
+<p>Three local storage ideas make the guarantees real.</p>
+<p>The sender outbox is a local list of messages Alice wants to send. Each entry has the message id, recipient, body, state, attempt count, and next retry time. Alice writes to the outbox before the first network call. If the server is down or Alice closes the tab, the message is still in her outbox when she returns. When the ack arrives, the outbox entry is marked done.</p>
+<p>The recipient inbox is Bob's local store of messages he has accepted. When a fetched message arrives, Bob writes it to the inbox. Only after that write commits does he send the ack. If Bob crashes between receiving the HTTP response and saving the row, he never acked, so the server still has the message pending and will return it again. That is the system working as intended.</p>
+<p>The read state is Bob's cursor, the highest <code>server_seq</code> he has successfully saved and acked. He stores it with the inbox. On reload he sends <code>GET /messages?after=&lt;cursor&gt;</code>, and the server returns only undelivered messages after that point.</p>
+<p>Use IndexedDB for structured client data in a real browser app. <code>localStorage</code> is synchronous and string-only, which is fine for a device token or a theme but awkward for message rows and cursors. Whichever you pick, wrap writes and cursor updates so the cursor never moves ahead of a saved message. Ack after save, advance cursor after ack.</p>
+<h2 id="6-fetching-with-a-cursor">6. Fetching with a cursor</h2>
+<p>The fetch endpoint does not return "page 2" or "the last 50 messages". It returns pending messages after a sequence number.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="kw">id</span>, sender, recipient, <span class="kw">body</span>, client_sent_at, server_seq, stored_at</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> messages</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> recipient <span class="op">=</span> ? <span class="kw">AND</span> server_seq <span class="op">&gt;</span> ? <span class="kw">AND</span> delivered_at <span class="kw">IS</span> <span class="kw">NULL</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> server_seq</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="kw">LIMIT</span> <span class="dv">100</span>;</span></code></pre></div>
+<p>The cursor is the last <code>server_seq</code> Bob acked. The query sorts by the server's sequence, not by <code>sent_at</code>, so clock skew cannot reorder the mailbox. <code>delivered_at IS NULL</code> keeps unacked messages visible on redelivery. The limit caps how much one response can carry; if the result is exactly the limit, Bob polls again after advancing the cursor.</p>
+<p>Offsets are a poor fit here. If you ask for "rows 100 to 120", a deletion or an inserted row shifts every later offset, and the client can skip or repeat rows. A cursor names a position in an append-only sequence, which stays stable. You will see the same idea again with sync cursors and replication positions.</p>
+<p>When Bob acks message 42, the server sets <code>delivered_at</code> only if it is currently null:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">UPDATE</span> messages</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SET</span> delivered_at <span class="op">=</span> <span class="fu">COALESCE</span>(delivered_at, ?)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> <span class="kw">id</span> <span class="op">=</span> ? <span class="kw">AND</span> recipient <span class="op">=</span> ?;</span></code></pre></div>
+<p>Repeating the ack changes nothing and still returns 200. The <code>recipient = ?</code> check prevents one device from acking another device's mail. If no row matches, return 404 and do not leak whether the message exists for someone else.</p>
+<h2 id="7-device-identity-small-but-real">7. Device identity, small but real</h2>
+<p>Before any message can be stored, the server needs to know who is sending. M1 uses a simple scheme:</p>
+<ol type="1">
+<li>On first run, the client generates a random device id and a random secret token of at least 32 bytes, encoded so it can be sent in a header.</li>
+<li>The client calls <code>POST /devices</code> once to register, sending its device id and token.</li>
+<li>The server stores a hash of the token, never the token itself.</li>
+<li>Every later request sends <code>Authorization: Bearer &lt;token&gt;</code>. The server looks up the device, hashes the presented token, and compares.</li>
+<li>The send endpoint forces <code>sender</code> to be the authenticated device id. Do not trust a <code>from</code> field supplied by the caller.</li>
+</ol>
+<p>This is authentication, not encryption. In M1 through M3 the server can read message bodies, and that is fine while you debug locally. Write that limitation into <code>docs/architecture.md</code> so nobody mistakes it for private. M4 encrypts the body on the client. M6 and M8 harden tokens, TLS, rate limits, and authorization checks.</p>
+<p>The client stores its token in local storage for now. A real client should treat it as sensitive: any script running on the page can read it. The threat model in M8 covers what that implies.</p>
+<h2 id="8-the-offline-test-step-by-step">8. The offline test, step by step</h2>
+<p>Write the integration test before or alongside the code. The test starts the server against a temporary database, registers Alice and Bob, and then:</p>
+<ol type="1">
+<li>Alice sends message X while Bob has made no request at all.</li>
+<li>Assert the response is a success and includes a <code>server_seq</code>.</li>
+<li>Alice retries the same POST with the same id. Assert only one row exists and the <code>server_seq</code> is unchanged.</li>
+<li>Bob fetches after cursor 0. Assert he receives X exactly once.</li>
+<li>Bob fetches again before acking. Assert X is returned again. This shows redelivery is real.</li>
+<li>Bob saves X locally, deduplicating by id, and acks X.</li>
+<li>Bob fetches after the cursor and reconnects. Assert he receives nothing new.</li>
+<li>An unauthorized device tries to fetch Bob's messages or ack Bob's message. Assert it is rejected.</li>
+</ol>
+<p>In the browser, do the same by hand with two profiles. Open Alice in one profile and Bob in another, register both, close Bob's tab, send from Alice, then open Bob's tab and watch the message appear once.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul>
+<li>Acking before saving locally. A crash then loses a message the server thinks was delivered.</li>
+<li>Generating a new message id on every retry. The server stores duplicates.</li>
+<li>Using the fetch endpoint as a destructive read that deletes rows before ack. Lost acks then lose messages.</li>
+<li>Sorting or paginating by <code>client_sent_at</code> or offsets.</li>
+<li>Returning 201 before the database commit finishes.</li>
+<li>Forgetting the composite index, then polling every two seconds and wondering why the disk is busy.</li>
+<li>Trusting <code>sender</code> from the request body instead of the authenticated device.</li>
+<li>Writing plaintext in logs while planning to encrypt in M4. Do not log message bodies now.</li>
+</ul>
+<h2 id="check-yourself">Check yourself</h2>
+<p>Tick each item when you can explain it without notes.</p>
+<ul class="task-list">
+<li class="task"><label><input type="checkbox" data-task="2107dc7ae9" /><span class="task-text">I can trace one message from Alice's outbox through the server table to Bob's inbox and ack, including every place it is stored.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="b48399c07d" /><span class="task-text">I can explain at-most-once, at-least-once, and exactly-once effect, and why MomoSend chooses at-least-once plus dedupe.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="ccab498ce4" /><span class="task-text">I can describe what happens when the server's response to a send is lost after the row was committed.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="19f1bc45f7" /><span class="task-text">I can explain why the ack is sent after the local save, not after displaying the message.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="e74db1a795" /><span class="task-text">I can say why the fetch cursor uses <code>server_seq</code> instead of client timestamps or offsets.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="34ec02e681" /><span class="task-text">I can name the index that makes the fetch query fast and explain what it costs on writes.</span></label></li>
+</ul>
+<h3 id="answer-guide">Answer guide</h3>
+<ol type="1">
+<li>Alice saves the message to her outbox, then POSTs it. The server validates, inserts the row and allocates <code>server_seq</code> in one transaction, and returns the sequence. The row is the second copy. Bob polls, receives the envelope, writes it to his inbox keyed by id, then acks. The server sets <code>delivered_at</code> once. Bob's cursor now points at the sequence. Copies exist in Alice's outbox and inbox, the server row, and Bob's inbox.</li>
+<li>At-most-once may lose a message. At-least-once retries until acked, so duplicates are possible when acks are lost. Exactly-once over the wire is not achievable; dedupe by message id on server and receiver turns at-least-once into exactly-once effect.</li>
+<li>The sender gets a timeout and retries with the same id. The server finds the existing row and returns the same <code>server_seq</code> without inserting again. The sender stops retrying once it sees the success.</li>
+<li>If Bob acked before saving and crashed, the server would mark the message delivered and never send it again. Acking after the local write commits means a crash before save leaves the message pending on the server, so it is redelivered.</li>
+<li>Client clocks drift and can be changed, so a timestamp cannot define a stable order or cursor. Offsets shift when rows are added or removed. A server-assigned monotonic sequence gives one total order per mailbox and a stable position.</li>
+<li><code>idx_messages_recipient_seq</code> on <code>(recipient, server_seq)</code>. It turns a full table scan into an index range scan for one recipient's pending rows. Every insert and update of those columns must also update the index, which costs some write work and disk space.</li>
+</ol>
+<p>When these feel solid, go back to the course and start the M1 build tasks.</p>
+
+      </article>
+
+      <footer class="page-footer">
+        <p>Built from <code>docs/lessons/m1-mailbox.md</code> with <code>scripts/build-reading.mjs</code>.</p>
+        <div class="footer-links"><a href="m0.html">← M0 lesson</a><span class="footer-sep" aria-hidden="true">·</span><a href="m2.html">M2 lesson →</a></div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+/* MomoSend reading theme behaviour. Inlined into generated HTML pages. */
+
+(function () {
+  "use strict";
+
+  var doc = document.documentElement;
+
+  /* Theme toggle */
+
+  var themeBtn = document.getElementById("theme-toggle");
+
+  function syncThemeButton() {
+    if (!themeBtn) return;
+    var dark = doc.dataset.theme === "dark";
+    var label = dark ? "Switch to light theme" : "Switch to dark theme";
+    themeBtn.setAttribute("aria-label", label);
+    themeBtn.setAttribute("title", label);
+  }
+
+  syncThemeButton();
+
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var next = doc.dataset.theme === "dark" ? "light" : "dark";
+      doc.dataset.theme = next;
+      try {
+        localStorage.setItem("momosend-theme", next);
+      } catch (e) {
+        /* Storage can be blocked; the toggle still works for this page. */
+      }
+      syncThemeButton();
+    });
+  }
+
+  /* Reading progress and active table of contents entry */
+
+  var progressFill = document.getElementById("reading-progress-fill");
+  var headings = Array.prototype.slice.call(
+    document.querySelectorAll(".prose h2[id], .prose h3[id]")
+  );
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc-link[href^='#']"));
+  var activeId = null;
+  var ticking = false;
+
+  function updateActiveToc() {
+    if (!headings.length) return;
+    var current = headings[0].id;
+    for (var i = 0; i < headings.length; i++) {
+      if (headings[i].getBoundingClientRect().top <= 110) {
+        current = headings[i].id;
+      } else {
+        break;
+      }
+    }
+    if (current === activeId) return;
+    activeId = current;
+    tocLinks.forEach(function (link) {
+      var on = link.getAttribute("href") === "#" + current;
+      link.classList.toggle("is-active", on);
+      if (on) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  }
+
+  function onScroll() {
+    ticking = false;
+    if (progressFill) {
+      var max = doc.scrollHeight - window.innerHeight;
+      var ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      progressFill.style.transform = "scaleX(" + ratio + ")";
+    }
+    updateActiveToc();
+  }
+
+  function requestScrollUpdate() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(onScroll);
+    }
+  }
+
+  window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+  window.addEventListener("resize", requestScrollUpdate, { passive: true });
+
+  /* Task checkboxes with saved progress */
+
+  var TASK_KEY = "momosend-progress-v1";
+  var stored = {};
+  try {
+    stored = JSON.parse(localStorage.getItem(TASK_KEY) || "{}") || {};
+  } catch (e) {
+    stored = {};
+  }
+
+  var boxes = Array.prototype.slice.call(
+    document.querySelectorAll("input[type='checkbox'][data-task]")
+  );
+
+  function saveTasks() {
+    try {
+      localStorage.setItem(TASK_KEY, JSON.stringify(stored));
+    } catch (e) {
+      /* Progress still updates on this page. */
+    }
+  }
+
+  function refreshTasks() {
+    var done = 0;
+    boxes.forEach(function (box) {
+      var on = Boolean(stored[box.dataset.task]);
+      box.checked = on;
+      var li = box.closest("li");
+      if (li) li.classList.toggle("is-done", on);
+      if (on) done++;
+    });
+
+    var total = boxes.length;
+    var trackers = Array.prototype.slice.call(document.querySelectorAll(".tracker"));
+    trackers.forEach(function (tracker) {
+      tracker.hidden = total === 0;
+      var unit = tracker.dataset.unit || "tasks";
+      tracker.querySelectorAll(".tracker-count").forEach(function (el) {
+        el.textContent = done + " of " + total + " " + unit + " done";
+      });
+      tracker.querySelectorAll(".tracker-bar-fill").forEach(function (el) {
+        el.style.transform = "scaleX(" + (total ? done / total : 0) + ")";
+      });
+      tracker.querySelectorAll(".tracker-bar").forEach(function (el) {
+        el.setAttribute("aria-valuemax", String(total));
+        el.setAttribute("aria-valuenow", String(done));
+      });
+    });
+  }
+
+  boxes.forEach(function (box) {
+    box.addEventListener("change", function () {
+      if (box.checked) {
+        stored[box.dataset.task] = true;
+      } else {
+        delete stored[box.dataset.task];
+      }
+      saveTasks();
+      refreshTasks();
+    });
+  });
+
+  document.querySelectorAll(".tracker-reset").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      stored = {};
+      saveTasks();
+      refreshTasks();
+    });
+  });
+
+  refreshTasks();
+
+  /* Close the mobile contents panel after jumping to a section */
+
+  document.querySelectorAll(".mobile-toc a[href^='#']").forEach(function (link) {
+    link.addEventListener("click", function () {
+      var details = link.closest("details");
+      if (details) details.open = false;
+    });
+  });
+
+  onScroll();
+})();
+
+  </script>
+</body>
+</html>

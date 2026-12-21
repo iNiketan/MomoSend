@@ -1,0 +1,1353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>M7 lesson: The data layer at scale · MomoSend</title>
+  <meta name="description" content="Lesson M7: query plans, indexes, connection pools, replication, sharding, caching, queues, and consistency choices." />
+  <meta name="color-scheme" content="light dark" />
+  <script>(function(){try{var t=localStorage.getItem("momosend-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="light";}})();</script>
+  <style>
+/* MomoSend reading theme. Inlined into generated HTML pages. */
+
+:root {
+  color-scheme: light;
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --surface-2: #f4f1ea;
+  --text: #1d2329;
+  --text-soft: #3c4650;
+  --muted: #66717c;
+  --border: #e4dfd2;
+  --border-strong: #d3ccba;
+  --accent: #0c6b60;
+  --accent-strong: #084f47;
+  --accent-soft: #e2f1ee;
+  --code-bg: #f3f0e8;
+  --code-border: #e2dccd;
+  --topbar-bg: rgba(251, 250, 247, 0.86);
+  --shadow: 0 1px 2px rgba(24, 30, 36, 0.04), 0 10px 28px rgba(24, 30, 36, 0.06);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101416;
+  --surface: #171c1f;
+  --surface-2: #1d2327;
+  --text: #e8e4dc;
+  --text-soft: #c9c4ba;
+  --muted: #96a1aa;
+  --border: #2a3238;
+  --border-strong: #3a444c;
+  --accent: #62cdbb;
+  --accent-strong: #8fe0d2;
+  --accent-soft: #13312c;
+  --code-bg: #1a2125;
+  --code-border: #2a3238;
+  --topbar-bg: rgba(16, 20, 22, 0.86);
+  --shadow: none;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 86px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.68;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--accent-strong);
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.5rem 0.9rem;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.5rem;
+}
+
+/* Reading progress bar */
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.reading-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* Top bar */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem clamp(1rem, 3vw, 2rem);
+  background: var(--topbar-bg);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--text);
+}
+
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .brand-mark {
+  color: #0c1413;
+}
+
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+}
+
+.topnav a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.42rem 0.7rem;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.topnav a:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.topnav a.is-active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin-left: 0.25rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.icon-btn svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.icon-sun {
+  display: none;
+}
+
+.icon-moon {
+  display: block;
+}
+
+:root[data-theme="dark"] .icon-sun {
+  display: block;
+}
+
+:root[data-theme="dark"] .icon-moon {
+  display: none;
+}
+
+/* Layout */
+
+.layout {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 2.2rem clamp(1.25rem, 3vw, 2.5rem) 5rem;
+}
+
+.sidebar {
+  position: sticky;
+  top: 5.2rem;
+  align-self: start;
+  max-height: calc(100vh - 6.2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 0.35rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.sidebar-label {
+  margin: 0 0 0.6rem 0.6rem;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.toc-list,
+.toc-sublist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc-list > li {
+  margin: 0.05rem 0;
+}
+
+.toc-link {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  line-height: 1.35;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.36rem 0.6rem;
+  border-left: 2px solid transparent;
+  border-radius: 0 7px 7px 0;
+}
+
+.toc-link:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.toc-link.is-active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.toc-sublist {
+  margin: 0.1rem 0 0.35rem;
+}
+
+.toc-h3 {
+  padding-left: 1.15rem;
+  font-size: 0.79rem;
+}
+
+/* Progress tracker */
+
+.tracker {
+  margin-top: 1.5rem;
+  padding: 1rem 1.05rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.tracker-title {
+  margin: 0 0 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.tracker-count {
+  margin: 0 0 0.55rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.tracker-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.tracker-bar-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.25s ease;
+}
+
+.tracker-reset {
+  margin-top: 0.7rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.78rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.tracker-reset:hover {
+  color: var(--accent);
+}
+
+/* Article */
+
+.content {
+  min-width: 0;
+}
+
+.prose {
+  max-width: 780px;
+}
+
+.kicker {
+  margin: 0 0 0.8rem;
+  font-family: var(--sans);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.prose h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.05rem, 4.4vw, 2.8rem);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.prose > h1 + p {
+  font-size: 1.14rem;
+  line-height: 1.6;
+  color: var(--text-soft);
+  margin-bottom: 1.2em;
+}
+
+.prose h2,
+.prose h3 {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.prose h2 {
+  margin: 3rem 0 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  font-size: clamp(1.5rem, 2.4vw, 1.8rem);
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 86px;
+}
+
+.prose h3 {
+  margin: 2rem 0 0.75rem;
+  font-family: var(--sans);
+  font-size: 1.08rem;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  scroll-margin-top: 86px;
+}
+
+.prose p {
+  margin: 0 0 1.1em;
+}
+
+.prose strong {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 1.15em;
+  padding-left: 1.35em;
+}
+
+.prose li {
+  margin: 0.32em 0;
+  padding-left: 0.15em;
+}
+
+.prose li > ul,
+.prose li > ol {
+  margin-top: 0.3em;
+  margin-bottom: 0.3em;
+}
+
+.prose li::marker {
+  color: var(--muted);
+}
+
+.prose code {
+  font-family: var(--mono);
+  font-size: 0.84em;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 5px;
+  padding: 0.1em 0.36em;
+  overflow-wrap: anywhere;
+}
+
+.prose pre {
+  margin: 1.4rem 0;
+  padding: 1rem 1.15rem;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 10px;
+  overflow-x: auto;
+  font-size: 0.83rem;
+  line-height: 1.55;
+  tab-size: 2;
+}
+
+.prose pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+
+.prose hr {
+  margin: 2.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.prose blockquote {
+  margin: 1.4rem 0;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--accent);
+  color: var(--text-soft);
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Tables */
+
+.table-wrap {
+  margin: 1.4rem 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.prose th,
+.prose td {
+  padding: 0.62rem 0.85rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.prose th {
+  background: var(--surface-2);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.prose tr:last-child td {
+  border-bottom: 0;
+}
+
+.prose td code {
+  font-size: 0.82em;
+}
+
+/* Task checklists */
+
+.prose ul.task-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 1rem 0 1.4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+}
+
+.prose ul.task-list li.task {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.prose ul.task-list li.task label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  min-width: 0;
+  padding: 0.62rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 0.97em;
+  line-height: 1.55;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.prose ul.task-list li.task label:hover {
+  border-color: var(--accent);
+}
+
+.prose ul.task-list .task-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.prose ul.task-list input[type="checkbox"] {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0.28rem 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.prose ul.task-list li.task.is-done label {
+  background: var(--surface-2);
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.prose ul.task-list li.task.is-done label code {
+  opacity: 0.82;
+}
+
+/* Mobile contents */
+
+.mobile-bar {
+  display: none;
+}
+
+.mobile-toc {
+  font-family: var(--sans);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.5rem 0.9rem;
+  margin-bottom: 1.8rem;
+  box-shadow: var(--shadow);
+}
+
+.mobile-toc summary {
+  cursor: pointer;
+  padding: 0.4rem 0;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.mobile-toc[open] summary {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.5rem;
+}
+
+.mobile-toc .toc-wrap {
+  max-height: 55vh;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.mobile-toc .toc-link {
+  padding: 0.45rem 0.55rem;
+  font-size: 0.88rem;
+}
+
+.mobile-toc .tracker {
+  box-shadow: none;
+  margin: 0.75rem 0 0.25rem;
+}
+
+/* Footer */
+
+.page-footer {
+  max-width: 780px;
+  margin-top: 3.2rem;
+  padding-top: 1.3rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.page-footer p {
+  margin: 0;
+}
+
+.page-footer code {
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+
+.page-footer a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.page-footer a:hover {
+  text-decoration: underline;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+}
+
+.footer-sep {
+  color: var(--border-strong);
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    max-width: 860px;
+    padding-top: 1.4rem;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .mobile-bar {
+    display: block;
+  }
+
+  .prose {
+    max-width: none;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    font-size: 17px;
+  }
+
+  .topbar {
+    padding: 0.6rem 0.85rem;
+  }
+
+  .topnav {
+    gap: 0.05rem;
+    font-size: 0.84rem;
+  }
+
+  .topnav a {
+    padding: 0.4rem 0.5rem;
+  }
+
+  .layout {
+    padding-left: 1.05rem;
+    padding-right: 1.05rem;
+    padding-bottom: 4rem;
+  }
+
+  .prose h2 {
+    margin-top: 2.4rem;
+    padding-top: 1.25rem;
+  }
+
+  .prose pre {
+    font-size: 0.78rem;
+    padding: 0.85rem 0.9rem;
+  }
+
+  .prose ul.task-list li.task label {
+    padding: 0.58rem 0.65rem;
+  }
+}
+
+@media (max-width: 440px) {
+  .brand-text {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .tracker-bar-fill,
+  .prose ul.task-list li.task label {
+    transition: none;
+  }
+}
+
+@media print {
+  .reading-progress,
+  .topbar,
+  .sidebar,
+  .mobile-bar,
+  .tracker,
+  .page-footer {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+    font-size: 11pt;
+  }
+
+  .layout {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+
+  .prose {
+    max-width: none;
+  }
+
+  .prose pre,
+  .table-wrap {
+    break-inside: avoid;
+  }
+
+  .prose h2,
+  .prose h3 {
+    break-after: avoid;
+  }
+
+  a {
+    color: #000000;
+  }
+}
+
+  </style>
+</head>
+<body data-page="lesson">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="reading-progress" aria-hidden="true"><div class="reading-progress-fill" id="reading-progress-fill"></div></div>
+
+  <header class="topbar">
+    <a class="brand" href="../index.html" aria-label="MomoSend home">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="brand-text">MomoSend</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../index.html">Course</a>
+      <a href="../index.html#lessons" class="is-active" aria-current="page">Lessons</a>
+      <a href="../primer.html">Primer</a>
+      <a href="https://github.com/iNiketan/MomoSend" rel="noopener">GitHub</a>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="On this page">
+      <p class="sidebar-label">On this page</p>
+      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-the-order-of-moves">1. The order of moves</a></li><li><a class="toc-link toc-h2" href="#2-reading-a-query-plan">2. Reading a query plan</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#index-tradeoffs">Index tradeoffs</a></li><li><a class="toc-link toc-h3" href="#connection-pools">Connection pools</a></li></ul></li><li><a class="toc-link toc-h2" href="#3-replication">3. Replication</a></li><li><a class="toc-link toc-h2" href="#4-partitioning-and-sharding">4. Partitioning and sharding</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#partitioning-in-postgres">Partitioning in Postgres</a></li><li><a class="toc-link toc-h3" href="#sharding-across-databases">Sharding across databases</a></li></ul></li><li><a class="toc-link toc-h2" href="#5-caching">5. Caching</a></li><li><a class="toc-link toc-h2" href="#6-queues-and-background-work">6. Queues and background work</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#the-outbox-pattern-for-jobs">The outbox pattern for jobs</a></li></ul></li><li><a class="toc-link toc-h2" href="#7-consistency-choices-item-by-item">7. Consistency choices, item by item</a></li><li><a class="toc-link toc-h2" href="#8-design-lab-guide-momosend-at-10-million-users">8. Design lab guide: MomoSend at 10 million users</a></li><li><a class="toc-link toc-h2" href="#common-mistakes">Common mistakes</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul>
+      <div class="tracker" data-unit="checks">
+        <p class="tracker-title">Lesson check</p>
+        <p class="tracker-count">0 of 0 checks done</p>
+        <div class="tracker-bar" role="progressbar" aria-label="Lesson checks completed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="tracker-bar-fill"></span></div>
+        <button class="tracker-reset" type="button">Reset progress</button>
+      </div>
+    </aside>
+
+    <main class="content" id="content">
+      <div class="mobile-bar">
+        <details class="mobile-toc">
+          <summary>Contents &amp; progress</summary>
+          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-the-order-of-moves">1. The order of moves</a></li><li><a class="toc-link toc-h2" href="#2-reading-a-query-plan">2. Reading a query plan</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#index-tradeoffs">Index tradeoffs</a></li><li><a class="toc-link toc-h3" href="#connection-pools">Connection pools</a></li></ul></li><li><a class="toc-link toc-h2" href="#3-replication">3. Replication</a></li><li><a class="toc-link toc-h2" href="#4-partitioning-and-sharding">4. Partitioning and sharding</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#partitioning-in-postgres">Partitioning in Postgres</a></li><li><a class="toc-link toc-h3" href="#sharding-across-databases">Sharding across databases</a></li></ul></li><li><a class="toc-link toc-h2" href="#5-caching">5. Caching</a></li><li><a class="toc-link toc-h2" href="#6-queues-and-background-work">6. Queues and background work</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#the-outbox-pattern-for-jobs">The outbox pattern for jobs</a></li></ul></li><li><a class="toc-link toc-h2" href="#7-consistency-choices-item-by-item">7. Consistency choices, item by item</a></li><li><a class="toc-link toc-h2" href="#8-design-lab-guide-momosend-at-10-million-users">8. Design lab guide: MomoSend at 10 million users</a></li><li><a class="toc-link toc-h2" href="#common-mistakes">Common mistakes</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul></div>
+          <div class="tracker" data-unit="checks">
+        <p class="tracker-title">Lesson check</p>
+        <p class="tracker-count">0 of 0 checks done</p>
+        <div class="tracker-bar" role="progressbar" aria-label="Lesson checks completed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="tracker-bar-fill"></span></div>
+        <button class="tracker-reset" type="button">Reset progress</button>
+      </div>
+        </details>
+      </div>
+
+      <article class="prose">
+<p class="kicker">MomoSend · Lesson M7</p>
+<h1 id="m7-lesson-the-data-layer-at-scale">M7 lesson: The data layer at scale</h1>
+<p>In M6 you added more app servers. They all share one Postgres and one Redis, so the shared data layer becomes the next limit. M7 is about growing that layer in the right order: measure, index, pool, cache reads, replicate, partition, queue, and only then shard.</p>
+<p>The lesson also covers the consistency tradeoffs that show up as soon as data lives in more than one place. The goal is not to build a ten-million-user database in your spare time. It is to read an <code>EXPLAIN ANALYZE</code> output, know when a replica or a cache helps, and defend a sharding choice in a design review.</p>
+<p>Read primer sections 5, 6, and 8 alongside this lesson.</p>
+<h2 id="1-the-order-of-moves">1. The order of moves</h2>
+<p>When the database feels slow, engineers reach for sharding or a new database. That is usually the wrong first move. Try these in order and measure after each:</p>
+<ol type="1">
+<li>Measure. Find the slow query, the saturated resource, or the lock contention. Look at the query plan.</li>
+<li>Fix the schema and indexes. A missing composite index can turn a millisecond lookup into a full table scan.</li>
+<li>Fix connection usage. Pools, transaction timeouts, avoid holding connections during slow work.</li>
+<li>Cache read-heavy data that can tolerate slight staleness, such as public keys and profiles.</li>
+<li>Add read replicas for read throughput and failover.</li>
+<li>Partition large tables for maintenance and query pruning.</li>
+<li>Move slow or deferred work to background queues.</li>
+<li>Shard across databases only when one primary cannot handle the writes or the storage, and after you have measured that.</li>
+</ol>
+<p>Each step adds operational cost. Sharding adds a routing layer, makes joins and transactions harder, and makes resharding a project of its own. Earn it with numbers.</p>
+<h2 id="2-reading-a-query-plan">2. Reading a query plan</h2>
+<p>Postgres can tell you exactly what it plans to do and what happened when it ran the query. Prefix any query with <code>EXPLAIN ANALYZE</code>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">EXPLAIN</span> <span class="kw">ANALYZE</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="kw">id</span>, sender, recipient, <span class="kw">body</span>, client_sent_at, server_seq, stored_at</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> messages</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> recipient <span class="op">=</span> <span class="st">&#39;device-bob-91c2&#39;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">AND</span> server_seq <span class="op">&gt;</span> <span class="dv">41</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">AND</span> delivered_at <span class="kw">IS</span> <span class="kw">NULL</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> server_seq</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">LIMIT</span> <span class="dv">100</span>;</span></code></pre></div>
+<p>With one thousand rows, it will say <code>Seq Scan on messages</code>, meaning it read every row. With a million rows it still says <code>Seq Scan</code> until you add the right index, and your p99 fetch latency grows with table size.</p>
+<p>The index that matches the query is on <code>(recipient, server_seq)</code>. It finds only Bob's rows and returns them already in sequence order. Add the condition on <code>delivered_at</code> after the index range is found. The output changes to an <code>Index Scan</code> or <code>Index Only Scan</code>, and the actual time drops.</p>
+<p>How to read the important parts of the plan:</p>
+<ul>
+<li><code>Seq Scan</code>, <code>Index Scan</code>, <code>Index Only Scan</code>, <code>Bitmap Heap Scan</code> tell you how rows were found. An index-only scan means the index had everything the query needed, which is why covering indexes matter.</li>
+<li><code>rows</code> next to a plan node is the planner's estimate. <code>actual rows</code> is what really happened. A large mismatch (estimated 10, actual 1,000,000) is a sign statistics are stale or the query is more selective than the planner thinks. Run <code>ANALYZE</code> on the table.</li>
+<li><code>actual time=... rows=... loops=...</code> is measured in milliseconds for the actual run because of <code>ANALYZE</code>. The first number is time to first row, the second is total time.</li>
+<li><code>BUFFERS</code> with <code>EXPLAIN (ANALYZE, BUFFERS)</code> shows shared cache hits and disk reads. It tells you whether the index fits in memory.</li>
+</ul>
+<p>Seed one million messages in a scratch database and measure the fetch query before and after adding the index. Record both plans and timings in <code>docs/notes/</code>. You will never again guess about an index.</p>
+<h3 id="index-tradeoffs">Index tradeoffs</h3>
+<p>Every index speeds up some read pattern and slows down writes. The database has to update every affected index on insert, update, and delete. Indexes also use disk and memory. Good rules:</p>
+<ul>
+<li>Index the columns in your hot queries, starting with the equality filter and then the range or sort column. Column order matters: <code>(recipient, server_seq)</code> serves queries filtering by recipient and sorting by sequence; <code>(server_seq, recipient)</code> does not do that well for one recipient.</li>
+<li>Do not index every column just in case.</li>
+<li>Use a partial index when the query only touches a subset, for example <code>CREATE INDEX ... ON messages (recipient, server_seq) WHERE delivered_at IS NULL</code>. It is smaller and cheaper when most rows are already delivered.</li>
+<li>Use <code>uuid</code>/<code>text</code> primary keys for message ids but keep them random enough; sequential IDs can create insert hot spots on the rightmost index pages at very high write rates, while fully random UUIDs scatter writes. UUIDv7 or ULID gives you time-ordered ids that are sortable and friendlier to index locality. This is a real design tradeoff, worth one paragraph in your notes.</li>
+<li>Check for unused indexes later; they only cost writes.</li>
+</ul>
+<h3 id="connection-pools">Connection pools</h3>
+<p>Each app instance should reuse a small pool of Postgres connections. Opening a new connection per request costs a handshake and a Postgres backend process, and Postgres has a hard <code>max_connections</code> limit, typically around 100 in default Docker images.</p>
+<p>Calculate before you deploy: if you run 4 app instances with a pool of 10 each, that is 40 connections. If you run 20 instances with a pool of 20, that is 400 and connections will be refused. Rules of thumb:</p>
+<ul>
+<li>Keep the pool at each instance modest, sized to handle the request concurrency that instance actually needs.</li>
+<li>Never hold a connection open while doing slow non-database work or waiting on network calls.</li>
+<li>Set statement and transaction timeouts so a stuck query does not hog a connection forever.</li>
+<li>Release connections before sending a response.</li>
+<li>When many app instances or serverless functions need connections, add a pooler such as PgBouncer in transaction mode, which multiplexes many client connections onto fewer Postgres connections. Write down how it affects transactions and prepared statements before adopting it.</li>
+</ul>
+<p>Useful monitoring numbers are active connections, idle connections, wait time to acquire a connection from the pool, and the longest running query.</p>
+<h2 id="3-replication">3. Replication</h2>
+<p>Replication keeps copies of the database. The primary handles writes and streams its write-ahead log to replicas. Replicas replay that log. Depending on the setup, replicas can serve read queries, stand by as failover candidates, or both.</p>
+<p>Streaming replication is usually asynchronous by default: the primary commits before the replica confirms it has the data. That means a replica can be milliseconds to seconds behind. This gap is replication lag.</p>
+<p>Lag creates stale reads. The classic bug:</p>
+<ol type="1">
+<li>Bob's client acks a message on the primary and gets 200.</li>
+<li>The UI immediately reads the receipt or message list from a replica.</li>
+<li>The replica has not replayed the ack yet, so the message still looks pending.</li>
+</ol>
+<p>The fix is to route reads by requirement, not uniformly:</p>
+<ul>
+<li>Reads that must reflect the user's own recent writes go to the primary: receipts, delivery state, newly sent messages.</li>
+<li>Reads that tolerate a little staleness can go to replicas: old conversation history, profiles, device public keys (with cache invalidation on key change), analytics.</li>
+<li>If you need the replica for freshness-sensitive reads, you can wait for the replay position that corresponds to the write, or simply stick to the primary for those paths.</li>
+</ul>
+<p>In the lab, add a replica in Docker Compose and route one read endpoint to it. Create or simulate lag, for example by writing on the primary and immediately reading from the replica, and watch the stale result. Then move the read back to the primary or add the appropriate check. Measuring lag uses the primary's current WAL position and the replica's last replayed position; you can query them from SQL when the replica is caught up or behind.</p>
+<p>Synchronous replication makes the primary wait for a replica before acknowledging a commit. It reduces the chance of losing recent data on failover, at the cost of added write latency and a dependency on the replica being responsive. For learning, asynchronous is the norm and the lag is the lesson.</p>
+<p>Failover means promoting a replica when the primary fails. That is an operational process or a managed service's job. It is not automatic in a plain Docker Compose setup, so write down in the failure table that losing the primary means an outage until restore or manual promotion.</p>
+<h2 id="4-partitioning-and-sharding">4. Partitioning and sharding</h2>
+<p>Two words that sound alike and mean different scopes.</p>
+<p>Partitioning splits one table into pieces inside one database. Postgres supports declarative partitioning: declare a parent table and child partitions by range or hash. Queries that filter by the partition key touch only the relevant partitions, called partition pruning. Old partitions can be dropped in one operation instead of a large delete.</p>
+<p>Sharding splits data across separate databases or servers. Each shard holds a subset of rows, selected by a shard key. The application, or a router, sends each query to the correct shard.</p>
+<h3 id="partitioning-in-postgres">Partitioning in Postgres</h3>
+<p>Two patterns for messages:</p>
+<ul>
+<li>Range by time: one partition per month on <code>created_at</code>. Writes for current month go to the newest partition, so that one partition takes all current writes. Old months become read-only and can be archived or dropped.</li>
+<li>Hash by a key such as <code>conversation_id</code> or <code>recipient_id</code> into a fixed number of partitions. Writes spread across partitions, and queries filtering by that key prune to one partition. Queries that do not filter by the key must scan every partition.</li>
+</ul>
+<p>Partitioning helps with large-table maintenance, vacuum cost, and pruning for queries that use the partition key. It does not create more write capacity by itself; all partitions are still on one Postgres primary.</p>
+<p>For the lab, partition the <code>messages</code> table by conversation hash or by time and compare query time and maintenance with the unpartitioned table. Pay attention to queries that do not include the partition key; they may get slower because the planner has to visit every partition.</p>
+<h3 id="sharding-across-databases">Sharding across databases</h3>
+<p>When one primary's write capacity or storage is not enough, you split data by a shard key. Choosing the key is the hard part, and it comes from the access pattern.</p>
+<p>List the main queries first:</p>
+<ul>
+<li>Send a message: insert a row for the recipient's mailbox.</li>
+<li>Fetch pending messages for a recipient: read by recipient, ordered by sequence.</li>
+<li>Fetch conversation history between two devices: read by conversation, ordered by time.</li>
+<li>Update delivery or read state: update one message by id.</li>
+<li>Look up a device's public key: read by device id.</li>
+</ul>
+<p>Two candidate shard keys for MomoSend's mailbox:</p>
+<p>Shard by recipient device. All of Bob's mailbox rows live on Bob's shard. Fetch pending and acks for Bob hit one shard, which keeps the common path simple and fast. Sending a message writes to the recipient's shard and, if the sender keeps a sent copy in their mailbox, also to the sender's shard. The 1:1 conversation spans two shards, so a conversation history view either asks both shards or is assembled from local copies. Conversation sequence and ordering are per sender anyway, so this fits the privacy and ordering model. The key spreads storage across users, and the main risk is a hot user with enormous traffic, which can be solved by splitting that mailbox further if it ever happens.</p>
+<p>Shard by conversation id. Both sides' messages for a conversation live on one shard. One write per message, history queries hit one shard, ordering is local. But a user's inbox, the list of conversations and unread counts, now spans many shards and needs a separate index or scatter-gather. Huge group conversations become hot shards, which matters more in M9 than for 1:1 chat. If you later add groups and care about conversation locality, this key becomes more attractive.</p>
+<p>Neither is universally correct. For MomoSend's current mailbox-centric design, sharding by recipient device is the natural first choice, and you should say why in the design doc. Also mention what would push you to the other choice.</p>
+<p>Operational costs of sharding:</p>
+<ul>
+<li>Routing. You need a mapping from key to shard, either a hash ring with consistent hashing or a lookup table. When a shard is added, only some keys move with consistent hashing.</li>
+<li>Multi-shard queries. Anything that needs data from several shards becomes parallel queries with merging, or a separate denormalized view. Keep those rare.</li>
+<li>IDs. Auto-increment sequences collide across shards, so use globally unique ids such as UUIDv7 or ULID, or a central id allocator.</li>
+<li>Resharding. Moving data between shards while traffic continues is a project. Plan for a logical replication or dual-write migration, not a maintenance window you cannot afford.</li>
+<li>Hot partitions. Even with good hashing, one very active user or conversation concentrates load. Detect it with per-shard metrics. Splitting a hot key is possible with sub-sharding, and it adds complexity.</li>
+</ul>
+<p>In the design lab for 10 million users, pick one key, describe the write path and the three most common read paths for that key, and name one query that becomes harder. That is the level of rigor expected.</p>
+<h2 id="5-caching">5. Caching</h2>
+<p>A cache is a fast copy of data in front of a slower source of truth. The default pattern is cache-aside:</p>
+<ol type="1">
+<li>Read from the cache.</li>
+<li>On a hit, return it.</li>
+<li>On a miss, read from Postgres, write the value to the cache with a time to live, and return it.</li>
+<li>On a write to the source of truth, delete or update the cached value.</li>
+</ol>
+<p>The public key directory from M4 is the perfect MomoSend candidate. Public keys are read on every new encrypted conversation or offline send, and they change rarely.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">async</span> <span class="kw">function</span> <span class="fu">getDeviceKey</span>(deviceId) {</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> cached <span class="op">=</span> <span class="cf">await</span> redis<span class="op">.</span><span class="fu">get</span>(<span class="vs">`pubkey:</span><span class="sc">${</span>deviceId<span class="sc">}</span><span class="vs">`</span>)<span class="op">;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (cached) <span class="cf">return</span> <span class="bu">JSON</span><span class="op">.</span><span class="fu">parse</span>(cached)<span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> row <span class="op">=</span> <span class="cf">await</span> db<span class="op">.</span><span class="fu">findPublicKey</span>(deviceId)<span class="op">;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span>row) <span class="cf">return</span> <span class="kw">null</span><span class="op">;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">await</span> redis<span class="op">.</span><span class="fu">set</span>(<span class="vs">`pubkey:</span><span class="sc">${</span>deviceId<span class="sc">}</span><span class="vs">`</span><span class="op">,</span> <span class="bu">JSON</span><span class="op">.</span><span class="fu">stringify</span>(row)<span class="op">,</span> { <span class="dt">EX</span><span class="op">:</span> <span class="dv">3600</span> })<span class="op">;</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> row<span class="op">;</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>When a device rotates its key, the server updates Postgres and deletes <code>pubkey:&lt;deviceId&gt;</code>, or stores a new version under a versioned key. Without invalidation, other devices could encrypt to an old key for up to the time to live and produce messages the device cannot decrypt. This is why caching key material pairs with a clear invalidation path and with key-change warnings on clients.</p>
+<p>Cache failure modes to know:</p>
+<ul>
+<li>Time to live bounds staleness. Presence keys get short TTLs. Key material can tolerate a modest TTL if invalidation works. Message bodies should not be cached as a read-through layer over the mailbox at all.</li>
+<li>Cache stampede. One hot key expires, a thousand concurrent requests miss, and all thousand hit Postgres at once. Mitigate with a per-key refresh lock, serving stale while one request refreshes, or randomized TTLs. Hot presence keys for a popular user are a real example.</li>
+<li>Hot keys. One key so popular it overloads a single Redis node. At school-project scale this is theoretical; name it anyway.</li>
+<li>Consistency. A cache is eventually consistent by nature. If the caller needs the latest value, skip the cache or invalidate synchronously before returning success.</li>
+</ul>
+<p>Never cache writes as a durability strategy. Redis is memory with optional persistence, and a cache-aside write that is only in Redis is one crash away from being lost. The message log in Postgres stays the source of truth.</p>
+<p>Measure cache hit rate and latency before and after. A cache with a low hit rate is just extra complexity and another failure mode.</p>
+<h2 id="6-queues-and-background-work">6. Queues and background work</h2>
+<p>Some work does not need to happen inside a user's request. Examples in MomoSend:</p>
+<ul>
+<li>Pruning expired undelivered messages past their TTL.</li>
+<li>Rolling up delivery statistics or cleaning old read receipts.</li>
+<li>Sending push notifications in a later version.</li>
+<li>Rebuilding search indexes on the client's behalf, if you ever add server-assisted features.</li>
+</ul>
+<p>Putting such work in a queue decouples it from the request. The producer adds a job and returns quickly. A worker consumes the job at its own pace. A queue also gives you a place to see backlog: queue depth tells you how far behind processing is.</p>
+<p>Types of messaging infrastructure, previously in primer section 6:</p>
+<ul>
+<li>A queue delivers each job to one worker and holds it until acknowledged. Suitable for cleanup tasks.</li>
+<li>Pub/sub, like Redis pub/sub, broadcasts to current subscribers and does not store anything. It is a notifier, as in M6.</li>
+<li>A durable log, like Redis Streams or Kafka, stores ordered events for a retention period and lets consumers read at their own position. It supports replay and multiple independent consumers. Use it only when you need replay or several consumers with different speeds.</li>
+</ul>
+<h3 id="the-outbox-pattern-for-jobs">The outbox pattern for jobs</h3>
+<p>If a request writes a row and then enqueues a job, a crash between the two loses the job or creates one for a row that rolled back. The outbox pattern fixes it by writing a job row in the same database transaction as the business change. A worker polls pending outbox rows and processes them. If the worker crashes, the job is processed again, so the handler must be idempotent.</p>
+<p>For MomoSend's cleanup task, the simplest version is a scheduled worker that runs a bounded delete query:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">DELETE</span> <span class="kw">FROM</span> messages</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> <span class="kw">id</span> <span class="kw">IN</span> (</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> <span class="kw">id</span> <span class="kw">FROM</span> messages</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">WHERE</span> delivered_at <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">AND</span> stored_at <span class="op">&lt;</span> $<span class="dv">1</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">ORDER</span> <span class="kw">BY</span> server_seq</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">LIMIT</span> <span class="dv">1000</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
+<p>Running it twice deletes nothing the second time, so it is idempotent. At larger scale, a job queue with rate limits and dead-letter handling keeps cleanup from starving user traffic.</p>
+<p>If you use a queue library such as BullMQ on Redis, remember:</p>
+<ul>
+<li>Consumers are at-least-once. Make each job idempotent, for example by keyed deletes or upserts.</li>
+<li>Retry transient failures with backoff, and cap attempts. Move poison jobs to a dead-letter queue for inspection.</li>
+<li>Bound the queue. If producers outpace consumers, either slow producers or drop low-priority work with a clear policy. An unbounded queue grows until memory or disk is exhausted.</li>
+<li>Monitor queue depth and job failure rate. A growing queue is an early warning that something is stuck.</li>
+</ul>
+<p>For the lab, move cleanup work or another deferred task into a background worker and show what happens when the consumer runs twice and when it fails once.</p>
+<h2 id="7-consistency-choices-item-by-item">7. Consistency choices, item by item</h2>
+<p>Distributed data forces choices. The same system can have different consistency for different facts:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Data or operation</th>
+<th>Consistency needed</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Accepting a sent message</td>
+<td>Strong</td>
+<td>The sender must not be told yes unless the message is durable</td>
+</tr>
+<tr>
+<td>Delivery and read state</td>
+<td>Strong on the write path, convergent in the UI</td>
+<td>The first ack must win, late events must not move state backward</td>
+</tr>
+<tr>
+<td>Fetching pending messages</td>
+<td>Strong for the mailbox owner</td>
+<td>Read-your-own-writes and ack redelivery</td>
+</tr>
+<tr>
+<td>Conversation history reads</td>
+<td>Eventual is acceptable if lag is small</td>
+<td>A message appearing a second late in an old history view is fine</td>
+</tr>
+<tr>
+<td>Presence, typing</td>
+<td>Eventual</td>
+<td>Hints only</td>
+</tr>
+<tr>
+<td>Public key lookup</td>
+<td>Eventual with explicit invalidation</td>
+<td>Must not serve a rotated-away key indefinitely</td>
+</tr>
+<tr>
+<td>Metrics, analytics</td>
+<td>Eventual</td>
+<td>Not user-facing correctness</td>
+</tr>
+</tbody>
+</table></div>
+<p>CAP in plain terms: if the network splits a distributed system, each part must choose between answering requests with possibly stale data (available) or refusing some requests until it can confirm it is current (consistent). During normal operation, PACELC adds that even without a partition, replicas must trade latency against freshness. Caching, async replication, and cross-region copies are all latency-versus-consistency trades. Say which side you chose for each data item and why. "Strong consistency everywhere" is expensive; "eventual everywhere" breaks delivery promises.</p>
+<p>Two habits carry most of the weight:</p>
+<ul>
+<li>Idempotency by message id keeps redelivery harmless over any consistency level.</li>
+<li>Read-your-own-writes on the primary for the user's own recent changes prevents the most visible stale-read bugs.</li>
+</ul>
+<h2 id="8-design-lab-guide-momosend-at-10-million-users">8. Design lab guide: MomoSend at 10 million users</h2>
+<p>Write <code>docs/design/001-data-at-scale.md</code> with these sections:</p>
+<ol type="1">
+<li>Assumptions from M0 and the measured numbers from M3 and M6, including control message multiplier and real bytes per message.</li>
+<li>Access patterns with rough rates: sends, pending fetches, acks, history reads, key lookups.</li>
+<li>Shard key choice and why. Show the write path and the top three read paths for your key. Name one query that gets harder.</li>
+<li>Storage and retention: bytes per row, rows per year, retention policy, and what that costs across replicas.</li>
+<li>Replication plan: which reads go to replicas, which must stay on the primary, and what lag is acceptable.</li>
+<li>Caching: what is cached, TTL, invalidation, and the hit rate you would expect.</li>
+<li>Queues: which work is deferred, how retries and idempotency work, and what happens when the queue backs up.</li>
+<li>Consistency table per data item, like the one above.</li>
+<li>One thing you deliberately leave unscaled and why, including the signal that would make you revisit it.</li>
+</ol>
+<p>The doc should be short enough to read in one sitting and specific enough that another engineer could challenge each number.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul>
+<li>Sharding first, measuring never.</li>
+<li>Adding a cache in front of the mailbox writes and thinking Redis made it faster and safe.</li>
+<li>Serving receipt reads from a lagging replica and showing delivered ticks that later disappear.</li>
+<li>Treating a queue as exactly-once and writing non-idempotent consumers.</li>
+<li>Sharding by time range for live messages, which puts all current writes on one shard.</li>
+<li>Caching public keys without invalidating on key rotation, causing undecryptable messages.</li>
+<li>Ignoring hot partitions because hashing is "even on average".</li>
+<li>Keeping a transaction open while calling another service or waiting for a lock.</li>
+</ul>
+<h2 id="check-yourself">Check yourself</h2>
+<p>Tick each item when you can explain it without notes.</p>
+<ul class="task-list">
+<li class="task"><label><input type="checkbox" data-task="bae086e97a" /><span class="task-text">I can read the key parts of an <code>EXPLAIN ANALYZE</code> output and explain why an index changed the plan.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="50304e58f6" /><span class="task-text">I can explain replication lag and name one MomoSend read that must go to the primary and one that can go to a replica.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="ab616a7168" /><span class="task-text">I can choose a shard key for MomoSend's mailbox, defend it, and name a query that gets harder with it.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="e14a6923c5" /><span class="task-text">I can describe cache-aside with TTL and invalidation for device public keys, including what breaks if invalidation is missed.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="bfbf9dee7e" /><span class="task-text">I can explain when to use a queue, how the outbox pattern keeps jobs and data consistent, and why consumers must be idempotent.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="d9fb513019" /><span class="task-text">I can give a consistency requirement for at least four MomoSend data items and justify each.</span></label></li>
+</ul>
+<h3 id="answer-guide">Answer guide</h3>
+<ol type="1">
+<li>Look at scan type, estimated versus actual rows, actual time, and buffers. A sequential scan on a growing table means the query reads every row. A composite index on recipient and sequence lets Postgres jump to the right rows in order, so time grows slowly with table size. Too large a gap between estimated and actual rows points at stale statistics.</li>
+<li>Asynchronous replication means a replica can be behind the primary. Delivery and read state for a user's own recent actions, and pending-message fetches, must go to the primary to keep read-your-own-writes. Old conversation history or profile display can come from a replica.</li>
+<li>Sharding by recipient keeps a user's mailbox on one shard, so fetch and ack are single-shard and consistent. A conversation history spanning two recipients touches two shards. Sharding by conversation keeps a conversation together and makes one write per message, but spreads a user's inbox across shards. Defend whichever fits the access patterns and name the harder query.</li>
+<li>Read cache; on miss query Postgres and write with a TTL; on a key change delete the cache entry or switch to a new versioned key. If invalidation is missed, senders keep encrypting to a retired key until the TTL expires, producing messages the device cannot decrypt.</li>
+<li>Use a queue for work that can happen after the response, such as cleanup or notifications. Write the job to an outbox row in the same transaction as the data change so a crash cannot separate them. Workers may see the same job twice, so handlers must be idempotent.</li>
+<li>Message acceptance and delivery acks need strong consistency. Pending fetch for the owner needs strong consistency. Presence and typing are eventual. History reads tolerate small lag. Public key lookups can be cached with explicit invalidation. Metrics are eventual.</li>
+</ol>
+<p>When this feels solid, return to the course and start the M7 build tasks and labs.</p>
+
+      </article>
+
+      <footer class="page-footer">
+        <p>Built from <code>docs/lessons/m7-data-at-scale.md</code> with <code>scripts/build-reading.mjs</code>.</p>
+        <div class="footer-links"><a href="m6.html">← M6 lesson</a><span class="footer-sep" aria-hidden="true">·</span><a href="m8.html">M8 lesson →</a></div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+/* MomoSend reading theme behaviour. Inlined into generated HTML pages. */
+
+(function () {
+  "use strict";
+
+  var doc = document.documentElement;
+
+  /* Theme toggle */
+
+  var themeBtn = document.getElementById("theme-toggle");
+
+  function syncThemeButton() {
+    if (!themeBtn) return;
+    var dark = doc.dataset.theme === "dark";
+    var label = dark ? "Switch to light theme" : "Switch to dark theme";
+    themeBtn.setAttribute("aria-label", label);
+    themeBtn.setAttribute("title", label);
+  }
+
+  syncThemeButton();
+
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var next = doc.dataset.theme === "dark" ? "light" : "dark";
+      doc.dataset.theme = next;
+      try {
+        localStorage.setItem("momosend-theme", next);
+      } catch (e) {
+        /* Storage can be blocked; the toggle still works for this page. */
+      }
+      syncThemeButton();
+    });
+  }
+
+  /* Reading progress and active table of contents entry */
+
+  var progressFill = document.getElementById("reading-progress-fill");
+  var headings = Array.prototype.slice.call(
+    document.querySelectorAll(".prose h2[id], .prose h3[id]")
+  );
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc-link[href^='#']"));
+  var activeId = null;
+  var ticking = false;
+
+  function updateActiveToc() {
+    if (!headings.length) return;
+    var current = headings[0].id;
+    for (var i = 0; i < headings.length; i++) {
+      if (headings[i].getBoundingClientRect().top <= 110) {
+        current = headings[i].id;
+      } else {
+        break;
+      }
+    }
+    if (current === activeId) return;
+    activeId = current;
+    tocLinks.forEach(function (link) {
+      var on = link.getAttribute("href") === "#" + current;
+      link.classList.toggle("is-active", on);
+      if (on) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  }
+
+  function onScroll() {
+    ticking = false;
+    if (progressFill) {
+      var max = doc.scrollHeight - window.innerHeight;
+      var ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      progressFill.style.transform = "scaleX(" + ratio + ")";
+    }
+    updateActiveToc();
+  }
+
+  function requestScrollUpdate() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(onScroll);
+    }
+  }
+
+  window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+  window.addEventListener("resize", requestScrollUpdate, { passive: true });
+
+  /* Task checkboxes with saved progress */
+
+  var TASK_KEY = "momosend-progress-v1";
+  var stored = {};
+  try {
+    stored = JSON.parse(localStorage.getItem(TASK_KEY) || "{}") || {};
+  } catch (e) {
+    stored = {};
+  }
+
+  var boxes = Array.prototype.slice.call(
+    document.querySelectorAll("input[type='checkbox'][data-task]")
+  );
+
+  function saveTasks() {
+    try {
+      localStorage.setItem(TASK_KEY, JSON.stringify(stored));
+    } catch (e) {
+      /* Progress still updates on this page. */
+    }
+  }
+
+  function refreshTasks() {
+    var done = 0;
+    boxes.forEach(function (box) {
+      var on = Boolean(stored[box.dataset.task]);
+      box.checked = on;
+      var li = box.closest("li");
+      if (li) li.classList.toggle("is-done", on);
+      if (on) done++;
+    });
+
+    var total = boxes.length;
+    var trackers = Array.prototype.slice.call(document.querySelectorAll(".tracker"));
+    trackers.forEach(function (tracker) {
+      tracker.hidden = total === 0;
+      var unit = tracker.dataset.unit || "tasks";
+      tracker.querySelectorAll(".tracker-count").forEach(function (el) {
+        el.textContent = done + " of " + total + " " + unit + " done";
+      });
+      tracker.querySelectorAll(".tracker-bar-fill").forEach(function (el) {
+        el.style.transform = "scaleX(" + (total ? done / total : 0) + ")";
+      });
+      tracker.querySelectorAll(".tracker-bar").forEach(function (el) {
+        el.setAttribute("aria-valuemax", String(total));
+        el.setAttribute("aria-valuenow", String(done));
+      });
+    });
+  }
+
+  boxes.forEach(function (box) {
+    box.addEventListener("change", function () {
+      if (box.checked) {
+        stored[box.dataset.task] = true;
+      } else {
+        delete stored[box.dataset.task];
+      }
+      saveTasks();
+      refreshTasks();
+    });
+  });
+
+  document.querySelectorAll(".tracker-reset").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      stored = {};
+      saveTasks();
+      refreshTasks();
+    });
+  });
+
+  refreshTasks();
+
+  /* Close the mobile contents panel after jumping to a section */
+
+  document.querySelectorAll(".mobile-toc a[href^='#']").forEach(function (link) {
+    link.addEventListener("click", function () {
+      var details = link.closest("details");
+      if (details) details.open = false;
+    });
+  });
+
+  onScroll();
+})();
+
+  </script>
+</body>
+</html>

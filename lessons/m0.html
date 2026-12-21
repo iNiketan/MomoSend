@@ -1,0 +1,1361 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>M0 lesson: How systems are designed, and project setup · MomoSend</title>
+  <meta name="description" content="Lesson M0: requirements, back-of-envelope estimates, envelopes, ADRs, and the project skeleton for MomoSend." />
+  <meta name="color-scheme" content="light dark" />
+  <script>(function(){try{var t=localStorage.getItem("momosend-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="light";}})();</script>
+  <style>
+/* MomoSend reading theme. Inlined into generated HTML pages. */
+
+:root {
+  color-scheme: light;
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --surface-2: #f4f1ea;
+  --text: #1d2329;
+  --text-soft: #3c4650;
+  --muted: #66717c;
+  --border: #e4dfd2;
+  --border-strong: #d3ccba;
+  --accent: #0c6b60;
+  --accent-strong: #084f47;
+  --accent-soft: #e2f1ee;
+  --code-bg: #f3f0e8;
+  --code-border: #e2dccd;
+  --topbar-bg: rgba(251, 250, 247, 0.86);
+  --shadow: 0 1px 2px rgba(24, 30, 36, 0.04), 0 10px 28px rgba(24, 30, 36, 0.06);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101416;
+  --surface: #171c1f;
+  --surface-2: #1d2327;
+  --text: #e8e4dc;
+  --text-soft: #c9c4ba;
+  --muted: #96a1aa;
+  --border: #2a3238;
+  --border-strong: #3a444c;
+  --accent: #62cdbb;
+  --accent-strong: #8fe0d2;
+  --accent-soft: #13312c;
+  --code-bg: #1a2125;
+  --code-border: #2a3238;
+  --topbar-bg: rgba(16, 20, 22, 0.86);
+  --shadow: none;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 86px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.68;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--accent-strong);
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.5rem 0.9rem;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.5rem;
+}
+
+/* Reading progress bar */
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.reading-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* Top bar */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem clamp(1rem, 3vw, 2rem);
+  background: var(--topbar-bg);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--text);
+}
+
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .brand-mark {
+  color: #0c1413;
+}
+
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+}
+
+.topnav a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.42rem 0.7rem;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.topnav a:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.topnav a.is-active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin-left: 0.25rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.icon-btn svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.icon-sun {
+  display: none;
+}
+
+.icon-moon {
+  display: block;
+}
+
+:root[data-theme="dark"] .icon-sun {
+  display: block;
+}
+
+:root[data-theme="dark"] .icon-moon {
+  display: none;
+}
+
+/* Layout */
+
+.layout {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 2.2rem clamp(1.25rem, 3vw, 2.5rem) 5rem;
+}
+
+.sidebar {
+  position: sticky;
+  top: 5.2rem;
+  align-self: start;
+  max-height: calc(100vh - 6.2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 0.35rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.sidebar-label {
+  margin: 0 0 0.6rem 0.6rem;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.toc-list,
+.toc-sublist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc-list > li {
+  margin: 0.05rem 0;
+}
+
+.toc-link {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  line-height: 1.35;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.36rem 0.6rem;
+  border-left: 2px solid transparent;
+  border-radius: 0 7px 7px 0;
+}
+
+.toc-link:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.toc-link.is-active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.toc-sublist {
+  margin: 0.1rem 0 0.35rem;
+}
+
+.toc-h3 {
+  padding-left: 1.15rem;
+  font-size: 0.79rem;
+}
+
+/* Progress tracker */
+
+.tracker {
+  margin-top: 1.5rem;
+  padding: 1rem 1.05rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.tracker-title {
+  margin: 0 0 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.tracker-count {
+  margin: 0 0 0.55rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.tracker-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.tracker-bar-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.25s ease;
+}
+
+.tracker-reset {
+  margin-top: 0.7rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.78rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.tracker-reset:hover {
+  color: var(--accent);
+}
+
+/* Article */
+
+.content {
+  min-width: 0;
+}
+
+.prose {
+  max-width: 780px;
+}
+
+.kicker {
+  margin: 0 0 0.8rem;
+  font-family: var(--sans);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.prose h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.05rem, 4.4vw, 2.8rem);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.prose > h1 + p {
+  font-size: 1.14rem;
+  line-height: 1.6;
+  color: var(--text-soft);
+  margin-bottom: 1.2em;
+}
+
+.prose h2,
+.prose h3 {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.prose h2 {
+  margin: 3rem 0 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  font-size: clamp(1.5rem, 2.4vw, 1.8rem);
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 86px;
+}
+
+.prose h3 {
+  margin: 2rem 0 0.75rem;
+  font-family: var(--sans);
+  font-size: 1.08rem;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  scroll-margin-top: 86px;
+}
+
+.prose p {
+  margin: 0 0 1.1em;
+}
+
+.prose strong {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 1.15em;
+  padding-left: 1.35em;
+}
+
+.prose li {
+  margin: 0.32em 0;
+  padding-left: 0.15em;
+}
+
+.prose li > ul,
+.prose li > ol {
+  margin-top: 0.3em;
+  margin-bottom: 0.3em;
+}
+
+.prose li::marker {
+  color: var(--muted);
+}
+
+.prose code {
+  font-family: var(--mono);
+  font-size: 0.84em;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 5px;
+  padding: 0.1em 0.36em;
+  overflow-wrap: anywhere;
+}
+
+.prose pre {
+  margin: 1.4rem 0;
+  padding: 1rem 1.15rem;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 10px;
+  overflow-x: auto;
+  font-size: 0.83rem;
+  line-height: 1.55;
+  tab-size: 2;
+}
+
+.prose pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+
+.prose hr {
+  margin: 2.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.prose blockquote {
+  margin: 1.4rem 0;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--accent);
+  color: var(--text-soft);
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Tables */
+
+.table-wrap {
+  margin: 1.4rem 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.prose th,
+.prose td {
+  padding: 0.62rem 0.85rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.prose th {
+  background: var(--surface-2);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.prose tr:last-child td {
+  border-bottom: 0;
+}
+
+.prose td code {
+  font-size: 0.82em;
+}
+
+/* Task checklists */
+
+.prose ul.task-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 1rem 0 1.4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+}
+
+.prose ul.task-list li.task {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.prose ul.task-list li.task label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  min-width: 0;
+  padding: 0.62rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 0.97em;
+  line-height: 1.55;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.prose ul.task-list li.task label:hover {
+  border-color: var(--accent);
+}
+
+.prose ul.task-list .task-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.prose ul.task-list input[type="checkbox"] {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0.28rem 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.prose ul.task-list li.task.is-done label {
+  background: var(--surface-2);
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.prose ul.task-list li.task.is-done label code {
+  opacity: 0.82;
+}
+
+/* Mobile contents */
+
+.mobile-bar {
+  display: none;
+}
+
+.mobile-toc {
+  font-family: var(--sans);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.5rem 0.9rem;
+  margin-bottom: 1.8rem;
+  box-shadow: var(--shadow);
+}
+
+.mobile-toc summary {
+  cursor: pointer;
+  padding: 0.4rem 0;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.mobile-toc[open] summary {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.5rem;
+}
+
+.mobile-toc .toc-wrap {
+  max-height: 55vh;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.mobile-toc .toc-link {
+  padding: 0.45rem 0.55rem;
+  font-size: 0.88rem;
+}
+
+.mobile-toc .tracker {
+  box-shadow: none;
+  margin: 0.75rem 0 0.25rem;
+}
+
+/* Footer */
+
+.page-footer {
+  max-width: 780px;
+  margin-top: 3.2rem;
+  padding-top: 1.3rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.page-footer p {
+  margin: 0;
+}
+
+.page-footer code {
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+
+.page-footer a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.page-footer a:hover {
+  text-decoration: underline;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+}
+
+.footer-sep {
+  color: var(--border-strong);
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    max-width: 860px;
+    padding-top: 1.4rem;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .mobile-bar {
+    display: block;
+  }
+
+  .prose {
+    max-width: none;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    font-size: 17px;
+  }
+
+  .topbar {
+    padding: 0.6rem 0.85rem;
+  }
+
+  .topnav {
+    gap: 0.05rem;
+    font-size: 0.84rem;
+  }
+
+  .topnav a {
+    padding: 0.4rem 0.5rem;
+  }
+
+  .layout {
+    padding-left: 1.05rem;
+    padding-right: 1.05rem;
+    padding-bottom: 4rem;
+  }
+
+  .prose h2 {
+    margin-top: 2.4rem;
+    padding-top: 1.25rem;
+  }
+
+  .prose pre {
+    font-size: 0.78rem;
+    padding: 0.85rem 0.9rem;
+  }
+
+  .prose ul.task-list li.task label {
+    padding: 0.58rem 0.65rem;
+  }
+}
+
+@media (max-width: 440px) {
+  .brand-text {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .tracker-bar-fill,
+  .prose ul.task-list li.task label {
+    transition: none;
+  }
+}
+
+@media print {
+  .reading-progress,
+  .topbar,
+  .sidebar,
+  .mobile-bar,
+  .tracker,
+  .page-footer {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+    font-size: 11pt;
+  }
+
+  .layout {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+
+  .prose {
+    max-width: none;
+  }
+
+  .prose pre,
+  .table-wrap {
+    break-inside: avoid;
+  }
+
+  .prose h2,
+  .prose h3 {
+    break-after: avoid;
+  }
+
+  a {
+    color: #000000;
+  }
+}
+
+  </style>
+</head>
+<body data-page="lesson">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="reading-progress" aria-hidden="true"><div class="reading-progress-fill" id="reading-progress-fill"></div></div>
+
+  <header class="topbar">
+    <a class="brand" href="../index.html" aria-label="MomoSend home">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="brand-text">MomoSend</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../index.html">Course</a>
+      <a href="../index.html#lessons" class="is-active" aria-current="page">Lessons</a>
+      <a href="../primer.html">Primer</a>
+      <a href="https://github.com/iNiketan/MomoSend" rel="noopener">GitHub</a>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="On this page">
+      <p class="sidebar-label">On this page</p>
+      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-the-design-loop">1. The design loop</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#functional-and-non-functional-requirements">Functional and non-functional requirements</a></li></ul></li><li><a class="toc-link toc-h2" href="#2-estimate-size-before-choosing-tools">2. Estimate size before choosing tools</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#what-breaks-first">What breaks first</a></li></ul></li><li><a class="toc-link toc-h2" href="#3-from-requirements-to-components">3. From requirements to components</a></li><li><a class="toc-link toc-h2" href="#4-designing-the-envelope-and-the-first-protocol-messages">4. Designing the envelope and the first protocol messages</a></li><li><a class="toc-link toc-h2" href="#5-decisions-and-adrs">5. Decisions and ADRs</a></li><li><a class="toc-link toc-h2" href="#6-what-the-skeleton-should-include">6. What the skeleton should include</a></li><li><a class="toc-link toc-h2" href="#7-design-lab-guide">7. Design lab guide</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul>
+      <div class="tracker" data-unit="checks">
+        <p class="tracker-title">Lesson check</p>
+        <p class="tracker-count">0 of 0 checks done</p>
+        <div class="tracker-bar" role="progressbar" aria-label="Lesson checks completed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="tracker-bar-fill"></span></div>
+        <button class="tracker-reset" type="button">Reset progress</button>
+      </div>
+    </aside>
+
+    <main class="content" id="content">
+      <div class="mobile-bar">
+        <details class="mobile-toc">
+          <summary>Contents &amp; progress</summary>
+          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-the-design-loop">1. The design loop</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#functional-and-non-functional-requirements">Functional and non-functional requirements</a></li></ul></li><li><a class="toc-link toc-h2" href="#2-estimate-size-before-choosing-tools">2. Estimate size before choosing tools</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#what-breaks-first">What breaks first</a></li></ul></li><li><a class="toc-link toc-h2" href="#3-from-requirements-to-components">3. From requirements to components</a></li><li><a class="toc-link toc-h2" href="#4-designing-the-envelope-and-the-first-protocol-messages">4. Designing the envelope and the first protocol messages</a></li><li><a class="toc-link toc-h2" href="#5-decisions-and-adrs">5. Decisions and ADRs</a></li><li><a class="toc-link toc-h2" href="#6-what-the-skeleton-should-include">6. What the skeleton should include</a></li><li><a class="toc-link toc-h2" href="#7-design-lab-guide">7. Design lab guide</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul></div>
+          <div class="tracker" data-unit="checks">
+        <p class="tracker-title">Lesson check</p>
+        <p class="tracker-count">0 of 0 checks done</p>
+        <div class="tracker-bar" role="progressbar" aria-label="Lesson checks completed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="tracker-bar-fill"></span></div>
+        <button class="tracker-reset" type="button">Reset progress</button>
+      </div>
+        </details>
+      </div>
+
+      <article class="prose">
+<p class="kicker">MomoSend · Lesson M0</p>
+<h1 id="m0-lesson-how-systems-are-designed-and-project-setup">M0 lesson: How systems are designed, and project setup</h1>
+<p>This is the first lesson of the course. It has almost no code. That is on purpose. Most bad systems were decided before the first line of code was written: unclear requirements, guessed sizes, no agreement on what a message even is, and tools chosen because they sound impressive.</p>
+<p>By the end of this lesson you should be able to turn an idea into requirements, estimate its size with arithmetic, sketch its parts, and write down the first version of its protocol. Then you will set up an empty repo that proves the toolchain works.</p>
+<p>Read primer sections 1, 2, 3, and 8 first or alongside this lesson.</p>
+<h2 id="1-the-design-loop">1. The design loop</h2>
+<p>System design is not a list of technologies. It is a loop you run until the design is clear enough to build.</p>
+<ol type="1">
+<li>Write down requirements. What must the system do, and how well?</li>
+<li>Estimate size. How many users, messages, bytes, and open connections?</li>
+<li>Sketch components and the path a message takes through them.</li>
+<li>Find the bottleneck, the resource that runs out first.</li>
+<li>Make a tradeoff, write it down, and expect to revisit it when you measure something.</li>
+</ol>
+<p>A design is good when it fits its constraints. A design that ignores constraints is just a diagram.</p>
+<h3 id="functional-and-non-functional-requirements">Functional and non-functional requirements</h3>
+<p>Functional requirements describe behavior. "Alice can send Bob a text message." "Bob receives it after coming back online."</p>
+<p>Non-functional requirements describe quality. "A message accepted by the server survives a restart." "The server cannot read message bodies after M4." "Delivery takes under five seconds when both users are online." "The system runs on one local machine."</p>
+<p>Non-functional requirements shape architecture more than features do. Look at the chain from requirement to design in MomoSend:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>What it forces in the design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A message must not be silently lost</td>
+<td>Store before acknowledging, keep an outbox on the sender, retry until acked, deduplicate</td>
+</tr>
+<tr>
+<td>Server must not read message bodies (from M4)</td>
+<td>Keys live on devices, server stores ciphertext, no server-side search or previews</td>
+</tr>
+<tr>
+<td>Works when a peer is offline</td>
+<td>A durable mailbox on the server, plus a client that fetches on reconnect</td>
+</tr>
+<tr>
+<td>Works when both peers are online, without server bandwidth</td>
+<td>Direct P2P data channel, with a fallback when direct fails</td>
+</tr>
+<tr>
+<td>Must scale out later and survive one app server dying</td>
+<td>Shared state in Postgres and Redis, stateless HTTP handlers, load balancer health checks</td>
+</tr>
+<tr>
+<td>Runs on a local server I own</td>
+<td>Small operational footprint at first, one database, Docker Compose for the scaled version</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two habits make requirements useful.</p>
+<p>Make non-functional requirements measurable. "Fast" is not a requirement. "p95 store latency under 200 ms on the local server" is a number you can test later in M8. "Reliable" becomes "an accepted message is still delivered after the server restarts, and never appears twice."</p>
+<p>Separate v1 from later. MomoSend v1 is one-to-one text messages on devices you control. Groups, attachments, calls, push notifications, and multiple devices per account are explicitly out of scope. Writing down what you are not building prevents half-finished features from weakening the core.</p>
+<p>Your <code>docs/requirements.md</code> can be short. Here is a shape that works:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># MomoSend requirements</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">## Problem</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>One or two sentences: what problem and for whom.</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">## Main flows</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Alice sends Bob a message while Bob is online.</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Alice sends Bob a message while Bob is offline; Bob receives it when he returns.</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Alice sees whether the message was delivered and read.</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">## Functional requirements (v1)</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Numbered list, each a single testable behavior.</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="fu">## Non-functional requirements (v1)</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Durability: ...</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Latency targets: ...</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Privacy: ...</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Operations: ...</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Out of scope for v1: ...</span></code></pre></div>
+<p>Write the latency and retention targets as your own choices. If you do not have a strong opinion yet, pick a starting number and mark it as provisional. You will test it in M8.</p>
+<h2 id="2-estimate-size-before-choosing-tools">2. Estimate size before choosing tools</h2>
+<p>Estimating is arithmetic with stated assumptions. The goal is not precision. The goal is to know whether a design needs one server or fifty, and which resource runs out first.</p>
+<p>The method for a messenger:</p>
+<ol type="1">
+<li>Write assumptions: users, messages per user per day, peak multiplier, fraction online, bytes per message, control messages per message.</li>
+<li>Compute average messages per second: users times messages per day, divided by 86,400 seconds.</li>
+<li>Multiply by the peak factor for peak messages per second.</li>
+<li>Compute storage: messages per day times bytes per message, then per year.</li>
+<li>Compute concurrent connections: users times fraction online.</li>
+<li>Multiply by control overhead: every message also produces acknowledgements and receipts.</li>
+</ol>
+<p>Here is the medium-size case worked out, with 100,000 users, 40 messages per day each, peaks at 3x average, 10 percent online, and 1 KB per stored message:</p>
+<ul>
+<li>Messages per day: 100,000 x 40 = 4,000,000.</li>
+<li>Average per second: 4,000,000 / 86,400 = about 46.</li>
+<li>Peak per second: 46 x 3 = about 139.</li>
+<li>Concurrent online users: 100,000 x 0.10 = 10,000 open connections.</li>
+<li>Storage per day: 4,000,000 x 1 KB = 4 GB.</li>
+<li>Storage per year: 4 GB x 365 = about 1.46 TB.</li>
+</ul>
+<p>Now read the result. About 139 message writes per second at peak is comfortable for one Postgres primary. Ten thousand WebSockets fit on one or two app servers if each connection costs tens of kilobytes of memory. The first real constraint is not writes. It is storage growth and the fact that one machine is a single point of failure. A load balancer with two app servers and a replicated database starts to make sense for availability, not throughput.</p>
+<p>The full three-size table is in primer section 8. Copy the assumptions into <code>docs/design/000-capacity.md</code> and recompute with your own numbers. Later, in M3 and M6, you will replace guesses with measured values. The control message multiplier of 3 is a guess until you count real acks and receipts.</p>
+<h3 id="what-breaks-first">What breaks first</h3>
+<p>For each size, name the resource that fails first and the smallest change that buys the next 10x.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Likely first limit</th>
+<th>Smallest useful fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1,000 users</td>
+<td>No load problem. A crash or lost laptop loses the service</td>
+<td>Backups, restart policy</td>
+</tr>
+<tr>
+<td>100,000 users</td>
+<td>Availability of one box; storage growth</td>
+<td>Second app server behind a load balancer, database backups, retention policy</td>
+</tr>
+<tr>
+<td>10,000,000 users</td>
+<td>Connection memory, database write throughput, coordination across many servers</td>
+<td>Many app servers, shared presence and pub/sub, partitioned and replicated database, retention as a product decision</td>
+</tr>
+</tbody>
+</table></div>
+<p>A good answer names the bottleneck and shows the arithmetic. "Use Redis" is not an answer. "At one million connections, heartbeat writes would be 33,000 per second, so heartbeats must never touch Postgres" is an answer.</p>
+<h2 id="3-from-requirements-to-components">3. From requirements to components</h2>
+<p>MomoSend has one client type, one server the user owns, and one optional direct path between devices. The server has three jobs, and the course builds them in this order.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Server role</th>
+<th>What it does</th>
+<th>Built in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mailbox</td>
+<td>Accepts a message from Alice, stores it durably, hands it to Bob when he connects or reconnects</td>
+<td>M1</td>
+</tr>
+<tr>
+<td>Signaling</td>
+<td>Helps two online devices find each other so they can open a direct connection</td>
+<td>M2</td>
+</tr>
+<tr>
+<td>Relay</td>
+<td>Forwards a message between two online devices when a direct connection is impossible</td>
+<td>M2 and M6</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code>                    direct path: WebRTC data channel
+             +---------------------------------------------+
+             |                                             |
+       Alice&#39;s device                                Bob&#39;s device
+             |                                             |
+             +-------------+                 +-------------+
+                           |  signaling      |
+                           |  relay / mailbox
+                           v                 v
+                 MomoSend server on your local machine</code></pre>
+<p>Why build the mailbox first? Because it is the safety net. A direct connection is fast and cheap, but it has no memory. When Bob closes his laptop, only the mailbox can hold the message. If you build P2P first, you will discover the hard reliability problems later, on top of a protocol you already froze.</p>
+<p>In M6 the single server becomes several app servers behind a load balancer. The three roles stay the same. The mailbox moves to a shared Postgres, presence moves to Redis, and the in-process notification between a socket and a handler becomes a Redis publish/subscribe hop.</p>
+<h2 id="4-designing-the-envelope-and-the-first-protocol-messages">4. Designing the envelope and the first protocol messages</h2>
+<p>A protocol is just an agreed set of messages with agreed fields. You need the first version now so server and client can be written separately.</p>
+<p>The most useful split early is envelope versus body.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;01JFA8Z3K4N9R2T7W6Y5X4V3B2&quot;</span><span class="fu">,</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;device-alice-7f3a&quot;</span><span class="fu">,</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;to&quot;</span><span class="fu">:</span> <span class="st">&quot;device-bob-91c2&quot;</span><span class="fu">,</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;sent_at&quot;</span><span class="fu">:</span> <span class="dv">1766000000000</span><span class="fu">,</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;message&quot;</span><span class="fu">,</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;body&quot;</span><span class="fu">:</span> <span class="st">&quot;see you at 6&quot;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>Each field has a job:</p>
+<ul>
+<li><code>id</code>: generated by the sender before the first send attempt. It is the idempotency key. Every retry, and every copy sent over another path, reuses the same id. Sortable ids such as UUIDv7 or ULID make debugging easier.</li>
+<li><code>from</code> and <code>to</code>: device ids. They are routing information, not secrets. The server needs them, so they stay visible to the server even after encryption.</li>
+<li><code>sent_at</code>: the sender's wall clock in milliseconds. Useful for showing time in the UI. Do not use it to order messages, because device clocks drift and users can change them.</li>
+<li><code>kind</code>: the message type. It starts as <code>message</code> and grows later: acks, receipts, typing indicators, signaling messages.</li>
+<li><code>body</code>: the content. Plaintext in M1 to M3 so you can debug. After M4 it becomes a container holding a nonce and ciphertext in the same envelope.</li>
+</ul>
+<p>The server adds its own fields that are not part of the client envelope: <code>server_seq</code>, <code>stored_at</code>, <code>delivered_at</code>, <code>read_at</code>. Keeping client fields and server bookkeeping separate makes it clear what is trusted (server state) and what is a hint (client timestamps).</p>
+<p>Name the first four protocol operations:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Direction</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Register device</td>
+<td>Client to server, once</td>
+<td>"Here is my device id and token, remember me"</td>
+</tr>
+<tr>
+<td>Send message</td>
+<td>Client to server</td>
+<td>"Store this envelope; I keep retrying until you acknowledge"</td>
+</tr>
+<tr>
+<td>Fetch pending</td>
+<td>Client to server</td>
+<td>"Give me undelivered messages for me after cursor X"</td>
+</tr>
+<tr>
+<td>Ack message</td>
+<td>Client to server, after local save</td>
+<td>"I have this message durably; you can mark it delivered"</td>
+</tr>
+</tbody>
+</table></div>
+<p>Later modules add operations without changing the envelope shape. M2 adds signaling: offer, answer, ICE candidate, bye. M3 adds recipient delivery ack and read receipt. When you design a new message type, give it an id, a sender, a recipient, and clear rules about what an ack means.</p>
+<h2 id="5-decisions-and-adrs">5. Decisions and ADRs</h2>
+<p>An architecture decision record, or ADR, is a short file that captures one choice you might regret reversing. Put them in <code>docs/adr/0001-something.md</code>. A useful format has four parts:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># 0001: Use TypeScript for server and client</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">## Context</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>What problem or constraint forced a decision?</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="fu">## Decision</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>What we chose.</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="fu">## Alternatives considered</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>What else we looked at, and why we did not pick it.</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="fu">## Consequences</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>What becomes easier, what becomes harder, and what we accept.</span></code></pre></div>
+<p>Write ADRs for choices such as the stack, SQLite then Postgres, Redis for pub/sub instead of Postgres <code>LISTEN/NOTIFY</code>, and least connections as the WebSocket balancing algorithm. Do not write one for every file name or style rule.</p>
+<p>Two tradeoffs are worth recording in M0 even though they follow from the course:</p>
+<ul>
+<li>Fallback first, direct path second. The mailbox is the source of truth; P2P is an optimization that reduces server load and latency when it works.</li>
+<li>Single local server is accepted as a single point of failure during learning. You will name the SPOF in M1 and add redundancy in M6.</li>
+</ul>
+<h2 id="6-what-the-skeleton-should-include">6. What the skeleton should include</h2>
+<p>In M0, the code is almost a placeholder. The goal is a loop you trust.</p>
+<pre><code>server/     one Fastify process with a health endpoint
+client/     one page that shows &quot;server reachable&quot; or &quot;server unreachable&quot;
+shared/     envelope types and protocol constants used by both sides
+docs/       requirements, architecture, ADRs, notes, design labs, lessons
+scripts/    build-reading.mjs and helpers</code></pre>
+<p>Checks that should run on every push: format check, lint, typecheck, and tests. Keep CI fast. A healthy loop takes under a minute at this stage. When you add a test for the first real endpoint in M1, CI already catches regressions.</p>
+<p>The health endpoint answers one question: can the server process respond? Return something small like <code>{"status":"ok"}</code>. Have the client poll it every few seconds and show the result. This tiny loop exercises the browser, the network, the server, and your build tooling before any message logic exists.</p>
+<p>In <code>shared/</code>, define the envelope type once and import it in both server and client. When the server later accepts a new <code>kind</code>, the compiler helps both sides stay in sync. That is a small taste of why a single language across the stack was the recommended default.</p>
+<h2 id="7-design-lab-guide">7. Design lab guide</h2>
+<p>For <code>docs/design/000-capacity.md</code>, answer four questions:</p>
+<ol type="1">
+<li>What are my assumptions, written as a list with units?</li>
+<li>What are average and peak messages per second, concurrent connections, and storage per year for 1,000, 100,000, and 10,000,000 users?</li>
+<li>For each size, what breaks first, and what is the smallest change that buys the next 10x?</li>
+<li>Which single requirement would I relax first under pressure, and what would users notice?</li>
+</ol>
+<p>A good answer fits on one or two pages, shows the arithmetic, and labels guesses as guesses. You will revise the document in M3 and M6 with measured numbers, so write it in a way that is easy to update.</p>
+<h2 id="check-yourself">Check yourself</h2>
+<p>Tick each item when you can answer without looking. The answer guide is below.</p>
+<ul class="task-list">
+<li class="task"><label><input type="checkbox" data-task="ae57e8736b" /><span class="task-text">I can explain the difference between a functional and a non-functional requirement and give one of each for MomoSend.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="8d2cf3dedd" /><span class="task-text">I can estimate average messages per second, peak messages per second, and storage per year for 100,000 users with stated assumptions.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="78c2885312" /><span class="task-text">I can explain the envelope and why routing fields stay readable after encryption while the body does not.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="1cbea6f13e" /><span class="task-text">I can name the three server roles in build order and say why the mailbox comes first.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="d2218aad0b" /><span class="task-text">I can describe what goes into an ADR and when to write one.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="80d794ab0e" /><span class="task-text">I can say what breaks first at 1,000, 100,000, and 10,000,000 users.</span></label></li>
+</ul>
+<h3 id="answer-guide">Answer guide</h3>
+<ol type="1">
+<li>Functional requirements describe behavior, such as "Alice can send Bob a text message while Bob is offline." Non-functional requirements describe qualities with targets, such as "an accepted message survives a server restart" or "p95 store latency under 200 ms."</li>
+<li>100,000 x 40 = 4,000,000 messages per day. Divided by 86,400 is about 46 per second average. At 3x peak, about 139 per second. At 1 KB each, 4 GB per day and about 1.46 TB per year. Multiply by the control overhead when you count acks and receipts.</li>
+<li>The envelope holds routing information: message id, sender, recipient, kind, timestamp. The server needs that to route and deduplicate. The body is the content. After M4 the client replaces the body with a nonce and ciphertext, so the server can route without reading.</li>
+<li>Mailbox first (M1): durable store-and-forward. Signaling second (M2): helps peers connect directly. Relay third (M2 and M6): forwards traffic when direct fails. The mailbox comes first because it is the only role that can hold a message while the recipient is offline, and it remains the source of truth when the other two exist.</li>
+<li>Context, decision, alternatives, consequences. Write one for a choice that is expensive to reverse or that future you will question, such as the stack, database, balancing algorithm, or trust model.</li>
+<li>At 1,000 users, nothing load-related breaks; the risk is losing the only machine and its data. At 100,000 users, a single server's availability and storage growth are the first pressures. At 10,000,000 users, connection memory, peak database writes including control messages, coordination across servers, and storage cost dominate.</li>
+</ol>
+<p>If any answer felt shaky, reread the matching section and then return to the M0 tasks in the course.</p>
+
+      </article>
+
+      <footer class="page-footer">
+        <p>Built from <code>docs/lessons/m0-foundations.md</code> with <code>scripts/build-reading.mjs</code>.</p>
+        <div class="footer-links"><a href="../index.html">← Course</a><span class="footer-sep" aria-hidden="true">·</span><a href="m1.html">M1 lesson →</a></div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+/* MomoSend reading theme behaviour. Inlined into generated HTML pages. */
+
+(function () {
+  "use strict";
+
+  var doc = document.documentElement;
+
+  /* Theme toggle */
+
+  var themeBtn = document.getElementById("theme-toggle");
+
+  function syncThemeButton() {
+    if (!themeBtn) return;
+    var dark = doc.dataset.theme === "dark";
+    var label = dark ? "Switch to light theme" : "Switch to dark theme";
+    themeBtn.setAttribute("aria-label", label);
+    themeBtn.setAttribute("title", label);
+  }
+
+  syncThemeButton();
+
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var next = doc.dataset.theme === "dark" ? "light" : "dark";
+      doc.dataset.theme = next;
+      try {
+        localStorage.setItem("momosend-theme", next);
+      } catch (e) {
+        /* Storage can be blocked; the toggle still works for this page. */
+      }
+      syncThemeButton();
+    });
+  }
+
+  /* Reading progress and active table of contents entry */
+
+  var progressFill = document.getElementById("reading-progress-fill");
+  var headings = Array.prototype.slice.call(
+    document.querySelectorAll(".prose h2[id], .prose h3[id]")
+  );
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc-link[href^='#']"));
+  var activeId = null;
+  var ticking = false;
+
+  function updateActiveToc() {
+    if (!headings.length) return;
+    var current = headings[0].id;
+    for (var i = 0; i < headings.length; i++) {
+      if (headings[i].getBoundingClientRect().top <= 110) {
+        current = headings[i].id;
+      } else {
+        break;
+      }
+    }
+    if (current === activeId) return;
+    activeId = current;
+    tocLinks.forEach(function (link) {
+      var on = link.getAttribute("href") === "#" + current;
+      link.classList.toggle("is-active", on);
+      if (on) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  }
+
+  function onScroll() {
+    ticking = false;
+    if (progressFill) {
+      var max = doc.scrollHeight - window.innerHeight;
+      var ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      progressFill.style.transform = "scaleX(" + ratio + ")";
+    }
+    updateActiveToc();
+  }
+
+  function requestScrollUpdate() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(onScroll);
+    }
+  }
+
+  window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+  window.addEventListener("resize", requestScrollUpdate, { passive: true });
+
+  /* Task checkboxes with saved progress */
+
+  var TASK_KEY = "momosend-progress-v1";
+  var stored = {};
+  try {
+    stored = JSON.parse(localStorage.getItem(TASK_KEY) || "{}") || {};
+  } catch (e) {
+    stored = {};
+  }
+
+  var boxes = Array.prototype.slice.call(
+    document.querySelectorAll("input[type='checkbox'][data-task]")
+  );
+
+  function saveTasks() {
+    try {
+      localStorage.setItem(TASK_KEY, JSON.stringify(stored));
+    } catch (e) {
+      /* Progress still updates on this page. */
+    }
+  }
+
+  function refreshTasks() {
+    var done = 0;
+    boxes.forEach(function (box) {
+      var on = Boolean(stored[box.dataset.task]);
+      box.checked = on;
+      var li = box.closest("li");
+      if (li) li.classList.toggle("is-done", on);
+      if (on) done++;
+    });
+
+    var total = boxes.length;
+    var trackers = Array.prototype.slice.call(document.querySelectorAll(".tracker"));
+    trackers.forEach(function (tracker) {
+      tracker.hidden = total === 0;
+      var unit = tracker.dataset.unit || "tasks";
+      tracker.querySelectorAll(".tracker-count").forEach(function (el) {
+        el.textContent = done + " of " + total + " " + unit + " done";
+      });
+      tracker.querySelectorAll(".tracker-bar-fill").forEach(function (el) {
+        el.style.transform = "scaleX(" + (total ? done / total : 0) + ")";
+      });
+      tracker.querySelectorAll(".tracker-bar").forEach(function (el) {
+        el.setAttribute("aria-valuemax", String(total));
+        el.setAttribute("aria-valuenow", String(done));
+      });
+    });
+  }
+
+  boxes.forEach(function (box) {
+    box.addEventListener("change", function () {
+      if (box.checked) {
+        stored[box.dataset.task] = true;
+      } else {
+        delete stored[box.dataset.task];
+      }
+      saveTasks();
+      refreshTasks();
+    });
+  });
+
+  document.querySelectorAll(".tracker-reset").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      stored = {};
+      saveTasks();
+      refreshTasks();
+    });
+  });
+
+  refreshTasks();
+
+  /* Close the mobile contents panel after jumping to a section */
+
+  document.querySelectorAll(".mobile-toc a[href^='#']").forEach(function (link) {
+    link.addEventListener("click", function () {
+      var details = link.closest("details");
+      if (details) details.open = false;
+    });
+  });
+
+  onScroll();
+})();
+
+  </script>
+</body>
+</html>

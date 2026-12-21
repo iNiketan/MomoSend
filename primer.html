@@ -712,6 +712,17 @@ input:focus-visible {
   text-decoration: underline;
 }
 
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+}
+
+.footer-sep {
+  color: var(--border-strong);
+}
+
 /* Responsive */
 
 @media (max-width: 1000px) {
@@ -845,6 +856,7 @@ input:focus-visible {
     </a>
     <nav class="topnav" aria-label="Primary">
       <a href="index.html">Course</a>
+      <a href="index.html#lessons">Lessons</a>
       <a href="primer.html" class="is-active" aria-current="page">Primer</a>
       <a href="https://github.com/iNiketan/MomoSend" rel="noopener">GitHub</a>
       <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
@@ -1530,7 +1542,7 @@ input:focus-visible {
 
       <footer class="page-footer">
         <p>Built from <code>docs/system-design-primer.md</code> with <code>scripts/build-reading.mjs</code>.</p>
-        <a href="index.html">← Back to the course</a>
+        <div class="footer-links"><a href="index.html">← Course</a><span class="footer-sep" aria-hidden="true">·</span><a href="lessons/m0.html">M0 lesson →</a></div>
       </footer>
     </main>
   </div>
@@ -1659,8 +1671,9 @@ input:focus-visible {
     var trackers = Array.prototype.slice.call(document.querySelectorAll(".tracker"));
     trackers.forEach(function (tracker) {
       tracker.hidden = total === 0;
+      var unit = tracker.dataset.unit || "tasks";
       tracker.querySelectorAll(".tracker-count").forEach(function (el) {
-        el.textContent = done + " of " + total + " tasks done";
+        el.textContent = done + " of " + total + " " + unit + " done";
       });
       tracker.querySelectorAll(".tracker-bar-fill").forEach(function (el) {
         el.style.transform = "scaleX(" + (total ? done / total : 0) + ")";

@@ -1,0 +1,1369 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>M3 lesson: Reliable messaging · MomoSend</title>
+  <meta name="description" content="Lesson M3: message state machines, acknowledgement layers, deduplication, ordering, backoff with jitter, and read receipts." />
+  <meta name="color-scheme" content="light dark" />
+  <script>(function(){try{var t=localStorage.getItem("momosend-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="light";}})();</script>
+  <style>
+/* MomoSend reading theme. Inlined into generated HTML pages. */
+
+:root {
+  color-scheme: light;
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --surface-2: #f4f1ea;
+  --text: #1d2329;
+  --text-soft: #3c4650;
+  --muted: #66717c;
+  --border: #e4dfd2;
+  --border-strong: #d3ccba;
+  --accent: #0c6b60;
+  --accent-strong: #084f47;
+  --accent-soft: #e2f1ee;
+  --code-bg: #f3f0e8;
+  --code-border: #e2dccd;
+  --topbar-bg: rgba(251, 250, 247, 0.86);
+  --shadow: 0 1px 2px rgba(24, 30, 36, 0.04), 0 10px 28px rgba(24, 30, 36, 0.06);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101416;
+  --surface: #171c1f;
+  --surface-2: #1d2327;
+  --text: #e8e4dc;
+  --text-soft: #c9c4ba;
+  --muted: #96a1aa;
+  --border: #2a3238;
+  --border-strong: #3a444c;
+  --accent: #62cdbb;
+  --accent-strong: #8fe0d2;
+  --accent-soft: #13312c;
+  --code-bg: #1a2125;
+  --code-border: #2a3238;
+  --topbar-bg: rgba(16, 20, 22, 0.86);
+  --shadow: none;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 86px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.68;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--accent-strong);
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.5rem 0.9rem;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.5rem;
+}
+
+/* Reading progress bar */
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.reading-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* Top bar */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem clamp(1rem, 3vw, 2rem);
+  background: var(--topbar-bg);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--text);
+}
+
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .brand-mark {
+  color: #0c1413;
+}
+
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+}
+
+.topnav a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.42rem 0.7rem;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.topnav a:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.topnav a.is-active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin-left: 0.25rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.icon-btn svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.icon-sun {
+  display: none;
+}
+
+.icon-moon {
+  display: block;
+}
+
+:root[data-theme="dark"] .icon-sun {
+  display: block;
+}
+
+:root[data-theme="dark"] .icon-moon {
+  display: none;
+}
+
+/* Layout */
+
+.layout {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 2.2rem clamp(1.25rem, 3vw, 2.5rem) 5rem;
+}
+
+.sidebar {
+  position: sticky;
+  top: 5.2rem;
+  align-self: start;
+  max-height: calc(100vh - 6.2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 0.35rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.sidebar-label {
+  margin: 0 0 0.6rem 0.6rem;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.toc-list,
+.toc-sublist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc-list > li {
+  margin: 0.05rem 0;
+}
+
+.toc-link {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  line-height: 1.35;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.36rem 0.6rem;
+  border-left: 2px solid transparent;
+  border-radius: 0 7px 7px 0;
+}
+
+.toc-link:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.toc-link.is-active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.toc-sublist {
+  margin: 0.1rem 0 0.35rem;
+}
+
+.toc-h3 {
+  padding-left: 1.15rem;
+  font-size: 0.79rem;
+}
+
+/* Progress tracker */
+
+.tracker {
+  margin-top: 1.5rem;
+  padding: 1rem 1.05rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.tracker-title {
+  margin: 0 0 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.tracker-count {
+  margin: 0 0 0.55rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.tracker-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.tracker-bar-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.25s ease;
+}
+
+.tracker-reset {
+  margin-top: 0.7rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.78rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.tracker-reset:hover {
+  color: var(--accent);
+}
+
+/* Article */
+
+.content {
+  min-width: 0;
+}
+
+.prose {
+  max-width: 780px;
+}
+
+.kicker {
+  margin: 0 0 0.8rem;
+  font-family: var(--sans);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.prose h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.05rem, 4.4vw, 2.8rem);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.prose > h1 + p {
+  font-size: 1.14rem;
+  line-height: 1.6;
+  color: var(--text-soft);
+  margin-bottom: 1.2em;
+}
+
+.prose h2,
+.prose h3 {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.prose h2 {
+  margin: 3rem 0 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  font-size: clamp(1.5rem, 2.4vw, 1.8rem);
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 86px;
+}
+
+.prose h3 {
+  margin: 2rem 0 0.75rem;
+  font-family: var(--sans);
+  font-size: 1.08rem;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  scroll-margin-top: 86px;
+}
+
+.prose p {
+  margin: 0 0 1.1em;
+}
+
+.prose strong {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 1.15em;
+  padding-left: 1.35em;
+}
+
+.prose li {
+  margin: 0.32em 0;
+  padding-left: 0.15em;
+}
+
+.prose li > ul,
+.prose li > ol {
+  margin-top: 0.3em;
+  margin-bottom: 0.3em;
+}
+
+.prose li::marker {
+  color: var(--muted);
+}
+
+.prose code {
+  font-family: var(--mono);
+  font-size: 0.84em;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 5px;
+  padding: 0.1em 0.36em;
+  overflow-wrap: anywhere;
+}
+
+.prose pre {
+  margin: 1.4rem 0;
+  padding: 1rem 1.15rem;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 10px;
+  overflow-x: auto;
+  font-size: 0.83rem;
+  line-height: 1.55;
+  tab-size: 2;
+}
+
+.prose pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+
+.prose hr {
+  margin: 2.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.prose blockquote {
+  margin: 1.4rem 0;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--accent);
+  color: var(--text-soft);
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Tables */
+
+.table-wrap {
+  margin: 1.4rem 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.prose th,
+.prose td {
+  padding: 0.62rem 0.85rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.prose th {
+  background: var(--surface-2);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.prose tr:last-child td {
+  border-bottom: 0;
+}
+
+.prose td code {
+  font-size: 0.82em;
+}
+
+/* Task checklists */
+
+.prose ul.task-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 1rem 0 1.4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+}
+
+.prose ul.task-list li.task {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.prose ul.task-list li.task label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  min-width: 0;
+  padding: 0.62rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 0.97em;
+  line-height: 1.55;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.prose ul.task-list li.task label:hover {
+  border-color: var(--accent);
+}
+
+.prose ul.task-list .task-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.prose ul.task-list input[type="checkbox"] {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0.28rem 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.prose ul.task-list li.task.is-done label {
+  background: var(--surface-2);
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.prose ul.task-list li.task.is-done label code {
+  opacity: 0.82;
+}
+
+/* Mobile contents */
+
+.mobile-bar {
+  display: none;
+}
+
+.mobile-toc {
+  font-family: var(--sans);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.5rem 0.9rem;
+  margin-bottom: 1.8rem;
+  box-shadow: var(--shadow);
+}
+
+.mobile-toc summary {
+  cursor: pointer;
+  padding: 0.4rem 0;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.mobile-toc[open] summary {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.5rem;
+}
+
+.mobile-toc .toc-wrap {
+  max-height: 55vh;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.mobile-toc .toc-link {
+  padding: 0.45rem 0.55rem;
+  font-size: 0.88rem;
+}
+
+.mobile-toc .tracker {
+  box-shadow: none;
+  margin: 0.75rem 0 0.25rem;
+}
+
+/* Footer */
+
+.page-footer {
+  max-width: 780px;
+  margin-top: 3.2rem;
+  padding-top: 1.3rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.page-footer p {
+  margin: 0;
+}
+
+.page-footer code {
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+
+.page-footer a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.page-footer a:hover {
+  text-decoration: underline;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+}
+
+.footer-sep {
+  color: var(--border-strong);
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    max-width: 860px;
+    padding-top: 1.4rem;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .mobile-bar {
+    display: block;
+  }
+
+  .prose {
+    max-width: none;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    font-size: 17px;
+  }
+
+  .topbar {
+    padding: 0.6rem 0.85rem;
+  }
+
+  .topnav {
+    gap: 0.05rem;
+    font-size: 0.84rem;
+  }
+
+  .topnav a {
+    padding: 0.4rem 0.5rem;
+  }
+
+  .layout {
+    padding-left: 1.05rem;
+    padding-right: 1.05rem;
+    padding-bottom: 4rem;
+  }
+
+  .prose h2 {
+    margin-top: 2.4rem;
+    padding-top: 1.25rem;
+  }
+
+  .prose pre {
+    font-size: 0.78rem;
+    padding: 0.85rem 0.9rem;
+  }
+
+  .prose ul.task-list li.task label {
+    padding: 0.58rem 0.65rem;
+  }
+}
+
+@media (max-width: 440px) {
+  .brand-text {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .tracker-bar-fill,
+  .prose ul.task-list li.task label {
+    transition: none;
+  }
+}
+
+@media print {
+  .reading-progress,
+  .topbar,
+  .sidebar,
+  .mobile-bar,
+  .tracker,
+  .page-footer {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+    font-size: 11pt;
+  }
+
+  .layout {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+
+  .prose {
+    max-width: none;
+  }
+
+  .prose pre,
+  .table-wrap {
+    break-inside: avoid;
+  }
+
+  .prose h2,
+  .prose h3 {
+    break-after: avoid;
+  }
+
+  a {
+    color: #000000;
+  }
+}
+
+  </style>
+</head>
+<body data-page="lesson">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="reading-progress" aria-hidden="true"><div class="reading-progress-fill" id="reading-progress-fill"></div></div>
+
+  <header class="topbar">
+    <a class="brand" href="../index.html" aria-label="MomoSend home">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="brand-text">MomoSend</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../index.html">Course</a>
+      <a href="../index.html#lessons" class="is-active" aria-current="page">Lessons</a>
+      <a href="../primer.html">Primer</a>
+      <a href="https://github.com/iNiketan/MomoSend" rel="noopener">GitHub</a>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="On this page">
+      <p class="sidebar-label">On this page</p>
+      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#what-reliable-means-here">What reliable means here</a></li><li><a class="toc-link toc-h2" href="#the-senders-state-machine">The sender's state machine</a></li><li><a class="toc-link toc-h2" href="#acknowledgement-layers">Acknowledgement layers</a></li><li><a class="toc-link toc-h2" href="#dedupe-on-both-sides">Dedupe on both sides</a></li><li><a class="toc-link toc-h2" href="#ordering-without-a-world-clock">Ordering without a world clock</a></li><li><a class="toc-link toc-h2" href="#timeouts-retries-and-jitter">Timeouts, retries, and jitter</a></li><li><a class="toc-link toc-h2" href="#read-receipts">Read receipts</a></li><li><a class="toc-link toc-h2" href="#the-failure-matrix-you-must-be-able-to-explain">The failure matrix you must be able to explain</a></li><li><a class="toc-link toc-h2" href="#testing-the-matrix">Testing the matrix</a></li><li><a class="toc-link toc-h2" href="#common-mistakes">Common mistakes</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul>
+      <div class="tracker" data-unit="checks">
+        <p class="tracker-title">Lesson check</p>
+        <p class="tracker-count">0 of 0 checks done</p>
+        <div class="tracker-bar" role="progressbar" aria-label="Lesson checks completed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="tracker-bar-fill"></span></div>
+        <button class="tracker-reset" type="button">Reset progress</button>
+      </div>
+    </aside>
+
+    <main class="content" id="content">
+      <div class="mobile-bar">
+        <details class="mobile-toc">
+          <summary>Contents &amp; progress</summary>
+          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#what-reliable-means-here">What reliable means here</a></li><li><a class="toc-link toc-h2" href="#the-senders-state-machine">The sender's state machine</a></li><li><a class="toc-link toc-h2" href="#acknowledgement-layers">Acknowledgement layers</a></li><li><a class="toc-link toc-h2" href="#dedupe-on-both-sides">Dedupe on both sides</a></li><li><a class="toc-link toc-h2" href="#ordering-without-a-world-clock">Ordering without a world clock</a></li><li><a class="toc-link toc-h2" href="#timeouts-retries-and-jitter">Timeouts, retries, and jitter</a></li><li><a class="toc-link toc-h2" href="#read-receipts">Read receipts</a></li><li><a class="toc-link toc-h2" href="#the-failure-matrix-you-must-be-able-to-explain">The failure matrix you must be able to explain</a></li><li><a class="toc-link toc-h2" href="#testing-the-matrix">Testing the matrix</a></li><li><a class="toc-link toc-h2" href="#common-mistakes">Common mistakes</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul></div>
+          <div class="tracker" data-unit="checks">
+        <p class="tracker-title">Lesson check</p>
+        <p class="tracker-count">0 of 0 checks done</p>
+        <div class="tracker-bar" role="progressbar" aria-label="Lesson checks completed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="tracker-bar-fill"></span></div>
+        <button class="tracker-reset" type="button">Reset progress</button>
+      </div>
+        </details>
+      </div>
+
+      <article class="prose">
+<p class="kicker">MomoSend · Lesson M3</p>
+<h1 id="m3-lesson-reliable-messaging">M3 lesson: Reliable messaging</h1>
+<p>By the end of M1 a message gets from Alice to Bob through the server. By the end of M2 it can also go directly. M3 makes the whole thing trustworthy under bad conditions: lost acknowledgements, duplicate deliveries, out-of-order arrivals, bursts, retries, and restarts. It also gives the user an honest answer to "did Bob get it?"</p>
+<p>Read primer sections 2, 5, and 7 alongside this lesson.</p>
+<h2 id="what-reliable-means-here">What reliable means here</h2>
+<p>Reliability is a bundle of separate promises:</p>
+<ul>
+<li>Nothing is silently lost. A message Alice chose to send stays in her outbox until Bob's device confirms it saved it.</li>
+<li>No duplicate effects. Bob may receive the same bytes twice, but the chat shows one message.</li>
+<li>Per-sender order holds per conversation. Bob never displays Alice's message 7 above her message 6.</li>
+<li>States are honest. Queued, sent, delivered, read, and failed each mean something specific, and none claims more than the system knows.</li>
+<li>Failures are visible and recoverable. Retries continue in the background; terminal errors show up.</li>
+</ul>
+<p>Exactly-once delivery over a network is impossible. At-least-once plus dedupe gives exactly-once effect, and every design choice below follows from that.</p>
+<h2 id="the-senders-state-machine">The sender's state machine</h2>
+<p>Each message in Alice's outbox moves through states. Draw it on paper; here is the shape:</p>
+<pre><code>             transport/server accepted
+   queued ------------------------------&gt; sent
+     |                                      |
+     |  Bob acks local save                 |  Bob acks local save
+     +-------------------------------------&gt; delivered
+     |                                      |
+     |                                      |  Bob opens the chat
+     |                                      +-----&gt; read
+     |
+     |  terminal error (invalid recipient, size too large, rejected)
+     +-------------------------------------&gt; failed</code></pre>
+<p>Queued means the message is saved locally and no external part of the system has confirmed it. The sender outbox holds it, attempt counters start at zero, and a timer decides when to try next.</p>
+<p>Sent means the server confirmed it stored the message. On the mailbox path, that is the server's 201 response. On the direct path there is no durable middleman, so a direct message can move straight from queued to delivered when Bob's ack arrives. It is fine for a transition to be skipped.</p>
+<p>Delivered means Bob's client saved the message to its local inbox and sent a delivery ack. The ack carries the message id, and the sender sets <code>delivered_at</code> for that message. This is the strongest promise the sender can actually verify.</p>
+<p>Read means Bob's client reported that the user opened the conversation and saw the message. Read receipts are a separate, optional message. A device that never shows the chat never sends one.</p>
+<p>Failed is for permanent errors only: unknown recipient, body over the limit, a blocked or removed device. Running out of retry attempts is not failed. It means queued with a longer wait or a "waiting to send" hint in the UI. Never mark a message failed just because the network is down.</p>
+<p>Some products show a clock for queued, one tick for sent, two ticks for delivered, and colored ticks for read. Whatever icons you use, map each one to a state, and map each state to evidence.</p>
+<h2 id="acknowledgement-layers">Acknowledgement layers</h2>
+<p>There are several different acks in a messaging system. They look similar and mean different things.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Ack</th>
+<th>Sent by</th>
+<th>Means</th>
+<th>Does not mean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Transport</td>
+<td>TCP, WebRTC, WebSocket</td>
+<td>Bytes reached the other process's buffer</td>
+<td>The message was saved or shown</td>
+</tr>
+<tr>
+<td>Server storage ack</td>
+<td>Server</td>
+<td>The row is committed in the mailbox</td>
+<td>Bob has it</td>
+</tr>
+<tr>
+<td>Recipient delivery ack</td>
+<td>Bob's client, after local save</td>
+<td>Bob's device durably has it</td>
+<td>Bob has seen it</td>
+</tr>
+<tr>
+<td>Read receipt</td>
+<td>Bob's client, after opening the chat</td>
+<td>The chat was on screen</td>
+<td>Bob read or understood it</td>
+</tr>
+</tbody>
+</table></div>
+<p>Attaching each receipt to the right state avoids false promises. A message can sit at sent for hours while Bob is offline, and the sender UI should show exactly that, not "delivered".</p>
+<p>On the direct path, the delivery ack travels over the data channel if it is open, otherwise over the server connection. Bob's client acks after saving, not after receiving the bytes. If the ack is lost, Alice's outbox retries. Bob may get the same message over the direct channel again, or later through the server. He dedupes by id and re-acks every copy. Re-acking duplicates is not wasteful; it is how the sender eventually learns the message arrived.</p>
+<p>Delivery acks for many messages can be batched. If Bob saves ten messages, one ack listing all ten ids saves overhead. Start with one ack per message for clarity, then batch if your capacity estimate says it matters.</p>
+<h2 id="dedupe-on-both-sides">Dedupe on both sides</h2>
+<p>Duplicates are normal in this system. They can come from a lost ack and retry, from a message going over both direct and server paths, or from a bug you have not found yet. Dedupe is the wall that keeps them out of the UI.</p>
+<p>On the server, the message id is the primary key. A repeated insert with the same id changes nothing and returns the stored row. On the receiver, store messages keyed by id and ignore a second write of the same id. On the sender, the same id stays on every retry. Never regenerate the id when retrying. If the UI's send button is clicked twice, create two ids, because the user sent two messages.</p>
+<p>A dedupe table or keyed store grows forever if messages do too, but that is the same as your message history. If you use a separate "seen ids" cache, give it a time to live longer than any retry window. Keying the inbox by id avoids a second structure.</p>
+<p>Acks are idempotent too. Setting <code>delivered_at</code> on a message that is already delivered leaves the first timestamp. Repeating a read receipt leaves the first read time. Use <code>COALESCE(delivered_at, ?)</code> so the first truth wins.</p>
+<h2 id="ordering-without-a-world-clock">Ordering without a world clock</h2>
+<p>Alice's device says message A was sent at 10:00:00.100. Bob's device says his reply was sent at 10:00:00.050, because Bob's clock is slow. If you sort by <code>sent_at</code>, Bob's reply appears before Alice's question. Both users see a confusing history, and each device might show a different order.</p>
+<p>Wall clocks are not ordering. They are display hints. What you can use instead:</p>
+<ul>
+<li>Per-sender sequence numbers. Alice keeps one counter per conversation. Message 1, 2, 3, and so on. Bob keeps one counter for his own messages. Each sender's messages form a totally ordered stream.</li>
+<li>The server's mailbox sequence, <code>server_seq</code>. This gives one total order for messages that pass through the server mailbox. Direct messages have no <code>server_seq</code> until or unless they also reach the mailbox.</li>
+</ul>
+<p>So each side gives each message a <code>seq</code> for its conversation and sender:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;msg-7&quot;</span><span class="fu">,</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;alice&quot;</span><span class="fu">,</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;to&quot;</span><span class="fu">:</span> <span class="st">&quot;bob&quot;</span><span class="fu">,</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;seq&quot;</span><span class="fu">:</span> <span class="dv">7</span><span class="fu">,</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;sent_at&quot;</span><span class="fu">:</span> <span class="dv">1766000000100</span><span class="fu">,</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;message&quot;</span><span class="fu">,</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;body&quot;</span><span class="fu">:</span> <span class="st">&quot;see you at 6&quot;</span><span class="fu">,</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;prev_seen&quot;</span><span class="fu">:</span> <span class="dv">12</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p><code>seq</code> orders Alice's messages to Bob. Bob tracks <code>highestContiguousSeqFromAlice</code>. When message 9 arrives before message 8, he stores it locally but holds it out of the visible sequence as a buffered message, briefly. When 8 arrives, he displays 8 and then 9. When 8 does not arrive within a short window, Bob asks Alice's side or the server for the missing range instead of waiting forever.</p>
+<p>Sequence rules on the receiver:</p>
+<ul>
+<li>A <code>seq</code> at or below the highest contiguous value is a duplicate. Ignore it for display, but still ack it.</li>
+<li>A <code>seq</code> exactly one above is the next message. Accept it, advance the contiguous value, then drain any buffered messages that fit.</li>
+<li>A <code>seq</code> more than one above is out of order. Buffer it and start a gap timer.</li>
+<li>A gap that does not fill after the timer means loss somewhere. The outbox should retry unacked messages, so the missing message will come again. If it does not, fetch pending from the server.</li>
+</ul>
+<p>What about two senders talking at once? Alice's message 7 and Bob's message 3 have no protocol-defined order between them. Each sender's stream is ordered, and each device interleaves the streams by arrival or display time. The two devices may disagree slightly about whether Bob's reply came before or after Alice's last message. For a chat that is acceptable. If you need a single total order across both senders, you need a single sequencer: the server assigns a conversation sequence, or the devices run a consensus protocol. Both are much heavier than 1:1 chat needs, which is why we keep per-sender sequences and the mailbox's <code>server_seq</code> separate.</p>
+<p>In M1's test, both sender and receiver lived in the same script. In M3, test out-of-order arrival deliberately: deliver message 9 before 8 and assert 9 stays hidden until 8 arrives, or the gap timer fires.</p>
+<h2 id="timeouts-retries-and-jitter">Timeouts, retries, and jitter</h2>
+<p>A timeout is how long you wait before deciding a response is not coming. Without one, a broken connection holds a message in limbo forever.</p>
+<p>A retry is another attempt after a timeout or failure. Retrying is safe for messages because the id makes duplicates harmless. Not every error deserves a retry:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Error type</th>
+<th>Retry?</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Transient network error</td>
+<td>Yes, with backoff</td>
+<td>Connection reset, timeout, 503</td>
+</tr>
+<tr>
+<td>Server overload</td>
+<td>Yes, with backoff</td>
+<td>429, 503 during a spike</td>
+</tr>
+<tr>
+<td>Permanent client error</td>
+<td>No, mark failed</td>
+<td>400 invalid recipient, 413 body too large</td>
+</tr>
+<tr>
+<td>Auth failure</td>
+<td>No, until credentials are fixed</td>
+<td>401, 403</td>
+</tr>
+<tr>
+<td>Unknown outcome</td>
+<td>Yes, same id</td>
+<td>The request may or may not have been processed</td>
+</tr>
+</tbody>
+</table></div>
+<p>For retries, use exponential backoff with jitter. Without backoff, a server that is down gets hammered. With backoff but no jitter, every client that lost the same server retries at the same instants, producing a thundering herd. Jitter spreads them out.</p>
+<p>A standard formula:</p>
+<pre><code>delay_ms = min(cap_ms, base_ms * 2^attempt) + random(0, jitter_ms)</code></pre>
+<p>For example, with <code>base_ms = 1000</code>, <code>cap_ms = 60000</code>, and <code>jitter_ms = 1000</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Attempt</th>
+<th>Before jitter</th>
+<th>After jitter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1 s</td>
+<td>1 to 2 s</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2 s</td>
+<td>2 to 3 s</td>
+</tr>
+<tr>
+<td>2</td>
+<td>4 s</td>
+<td>4 to 5 s</td>
+</tr>
+<tr>
+<td>3</td>
+<td>8 s</td>
+<td>8 to 9 s</td>
+</tr>
+<tr>
+<td>6</td>
+<td>60 s cap</td>
+<td>60 to 61 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>Add "full jitter" if you want a wider spread: pick a random number between zero and the backoff value. Cap the delay so messages still get through after an outage, and reset the attempt count on success.</p>
+<p>Timeouts should come from measured round-trip times, not guesses. A local server answers in milliseconds, so a server timeout of a few seconds is generous. A direct data channel ack should also arrive in a second or less on a healthy network. Use a separate, longer timer before going to the mailbox, so a slow network gets a chance while a dead connection does not stall for a minute.</p>
+<p>Remember the sender outbox is what makes retries possible across a page reload. Store <code>attempts</code> and <code>next_attempt_at</code> with each message so timers can resume after reopening the app.</p>
+<h2 id="read-receipts">Read receipts</h2>
+<p>A read receipt is a statement from Bob's client: this conversation was open and visible, and these message ids were on screen. It is not proof of comprehension and it is not a delivery ack.</p>
+<p>Good rules for v1:</p>
+<ul>
+<li>Send a read receipt when the chat is the active view and the tab is visible. Do not mark messages read from a notification preview or a background tab.</li>
+<li>Batch receipts. When Bob opens a chat with fourteen unread messages, one receipt listing them or one covering "up to Alice's seq 12" is better than fourteen messages.</li>
+<li>The sender only moves messages to read when the receipt arrives. Delivery can happen while Bob's phone is in his pocket; read waits.</li>
+<li>Read receipts are privacy-sensitive. Many products let users turn them off. If you add that option, the sender's UI must not show read when receipts are off. Do not fake it.</li>
+<li>A read receipt is idempotent; keep the first read time.</li>
+</ul>
+<p>When a receipt arrives for a message that is still queued or sent on the sender's side, something is wrong. Apply the delivery ack implied by a read receipt (read implies delivered) so states never go backward.</p>
+<h2 id="the-failure-matrix-you-must-be-able-to-explain">The failure matrix you must be able to explain</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>What happens</th>
+<th>Why nothing is lost or duplicated in the UI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Server stores row, response lost</td>
+<td>Alice times out, retries same id</td>
+<td>Server returns existing row, one message</td>
+</tr>
+<tr>
+<td>Direct message arrives, direct ack lost</td>
+<td>Alice times out, sends same id via server</td>
+<td>Bob dedupes and re-acks, Alice clears outbox</td>
+</tr>
+<tr>
+<td>Bob receives, saves, ack lost</td>
+<td>Server keeps message undelivered, returns it on next poll or reconnect</td>
+<td>Bob sees id again, ignores duplicate, acks again</td>
+</tr>
+<tr>
+<td>Messages 9 and 8 arrive in that order</td>
+<td>9 is buffered, 8 accepted, then 9 displayed</td>
+<td>Per-sender sequence numbers</td>
+</tr>
+<tr>
+<td>Burst of 50 messages</td>
+<td>Client sends or fetches in batches, sequence numbers preserve order</td>
+<td>Cursor fetch ordered by <code>server_seq</code> or <code>seq</code></td>
+</tr>
+<tr>
+<td>Server restarts mid-send</td>
+<td>Uncommitted request fails, client retries with same id</td>
+<td>Transaction and idempotent insert</td>
+</tr>
+<tr>
+<td>Bob reinstalls and loses local data</td>
+<td>Server messages still pending if unacked, or already delivered and gone from mailbox</td>
+<td>At-least-once only promises until a durable ack. Backups and history sync are later topics</td>
+</tr>
+</tbody>
+</table></div>
+<p>That last row is worth thinking about. Once Bob acks, the server may delete the row according to retention policy. If Bob then loses his device, the message is gone unless he backed it up or another device has a copy. That is a product tradeoff, not a bug. Write it down in M8.</p>
+<h2 id="testing-the-matrix">Testing the matrix</h2>
+<p>Each row in the matrix belongs in an automated test or a scripted manual check:</p>
+<ul>
+<li>Simulate a lost server response by making the test client ignore the first response and retry.</li>
+<li>Simulate a duplicate by sending the same POST twice and by delivering the same WebRTC envelope twice.</li>
+<li>Simulate out-of-order delivery by inserting or delivering seq 9 before seq 8 and asserting display order after the gap fills.</li>
+<li>Simulate a lost ack by having the test receiver process a message without returning the ack, then letting redelivery occur.</li>
+<li>Send 50 messages in a loop and assert all 50 exist once, in order.</li>
+<li>Restart the server process between commit and response where your test harness allows it, and assert the retry converges.</li>
+</ul>
+<p>In the browser, add a hidden debug panel or use devtools to inspect the outbox and inbox. Seeing states change when you kill the server or close a tab is the fastest way to build intuition.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul>
+<li>Marking messages failed after a few retries while the server is just down.</li>
+<li>Using a fixed retry interval with no jitter, then watching every client hit the server together.</li>
+<li>Putting read receipts in the same message type as delivery acks and confusing the UI.</li>
+<li>Treating <code>delivered_at</code> as the time the message was displayed rather than the time it was durably saved.</li>
+<li>Displaying out-of-order messages immediately and later jumping them around, instead of buffering briefly.</li>
+<li>Letting the read state move backward when a late delivery ack arrives after a read receipt.</li>
+<li>Forgetting that a duplicate delivery still needs an ack.</li>
+</ul>
+<h2 id="check-yourself">Check yourself</h2>
+<p>Tick each item when you can explain it without notes.</p>
+<ul class="task-list">
+<li class="task"><label><input type="checkbox" data-task="709276a075" /><span class="task-text">I can describe what queued, sent, delivered, read, and failed each mean and which piece of evidence moves a message between them.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="95fa0a7572" /><span class="task-text">I can name four kinds of acknowledgements and say what each one proves.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="b20d091d1c" /><span class="task-text">I can trace how a message sent over both the direct path and the server path ends up appearing once in the chat.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="4c6935b0bb" /><span class="task-text">I can explain why ordering uses per-sender sequence numbers instead of <code>sent_at</code>, and how a receiver handles a gap.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="8bdee9e33c" /><span class="task-text">I can write the backoff formula and explain what jitter prevents.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="288a9c00e8" /><span class="task-text">I can list the failure matrix from memory for at least four rows.</span></label></li>
+</ul>
+<h3 id="answer-guide">Answer guide</h3>
+<ol type="1">
+<li>Queued: saved in the outbox, no confirmation. Sent: the server stored it. Delivered: the recipient acked after saving locally. Read: the recipient reported the chat was visible. Failed: a permanent error. Direct messages may skip sent. Each transition is caused by an ack, receipt, or error, never by a timer alone.</li>
+<li>Transport ack means bytes arrived. Server storage ack means the row is committed. Recipient delivery ack means Bob's device saved it durably. Read receipt means the chat was on screen. Only the third proves delivery and only the fourth is evidence of reading.</li>
+<li>Both copies carry the same id. The recipient's inbox is keyed by id, so the second copy does not create a second message, and the recipient re-acks every copy. The server also refuses a second row with the same id.</li>
+<li>Device clocks differ and can be changed, so timestamps cannot order messages. Each sender numbers their own messages within the conversation. The receiver accepts the next expected sequence, buffers early arrivals, and uses a gap timer plus retries or mailbox fetch to recover a missing message. Cross-sender order is not defined by the protocol.</li>
+<li><code>min(cap, base * 2^attempt) + random jitter</code>. Backoff avoids hammering a recovering server. Jitter prevents all clients from retrying at the same moments, which would otherwise produce a synchronized storm.</li>
+<li>Examples: lost response leads to a retry and the server returns the existing row. Lost direct ack leads to the server fallback and receiver dedupe. Lost delivery ack leads to redelivery and a repeated ack. Early arrival is buffered until the gap fills.</li>
+</ol>
+<p>When the matrix makes sense, return to the course and start the M3 build tasks.</p>
+
+      </article>
+
+      <footer class="page-footer">
+        <p>Built from <code>docs/lessons/m3-reliability.md</code> with <code>scripts/build-reading.mjs</code>.</p>
+        <div class="footer-links"><a href="m2.html">← M2 lesson</a><span class="footer-sep" aria-hidden="true">·</span><a href="m4.html">M4 lesson →</a></div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+/* MomoSend reading theme behaviour. Inlined into generated HTML pages. */
+
+(function () {
+  "use strict";
+
+  var doc = document.documentElement;
+
+  /* Theme toggle */
+
+  var themeBtn = document.getElementById("theme-toggle");
+
+  function syncThemeButton() {
+    if (!themeBtn) return;
+    var dark = doc.dataset.theme === "dark";
+    var label = dark ? "Switch to light theme" : "Switch to dark theme";
+    themeBtn.setAttribute("aria-label", label);
+    themeBtn.setAttribute("title", label);
+  }
+
+  syncThemeButton();
+
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var next = doc.dataset.theme === "dark" ? "light" : "dark";
+      doc.dataset.theme = next;
+      try {
+        localStorage.setItem("momosend-theme", next);
+      } catch (e) {
+        /* Storage can be blocked; the toggle still works for this page. */
+      }
+      syncThemeButton();
+    });
+  }
+
+  /* Reading progress and active table of contents entry */
+
+  var progressFill = document.getElementById("reading-progress-fill");
+  var headings = Array.prototype.slice.call(
+    document.querySelectorAll(".prose h2[id], .prose h3[id]")
+  );
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc-link[href^='#']"));
+  var activeId = null;
+  var ticking = false;
+
+  function updateActiveToc() {
+    if (!headings.length) return;
+    var current = headings[0].id;
+    for (var i = 0; i < headings.length; i++) {
+      if (headings[i].getBoundingClientRect().top <= 110) {
+        current = headings[i].id;
+      } else {
+        break;
+      }
+    }
+    if (current === activeId) return;
+    activeId = current;
+    tocLinks.forEach(function (link) {
+      var on = link.getAttribute("href") === "#" + current;
+      link.classList.toggle("is-active", on);
+      if (on) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  }
+
+  function onScroll() {
+    ticking = false;
+    if (progressFill) {
+      var max = doc.scrollHeight - window.innerHeight;
+      var ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      progressFill.style.transform = "scaleX(" + ratio + ")";
+    }
+    updateActiveToc();
+  }
+
+  function requestScrollUpdate() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(onScroll);
+    }
+  }
+
+  window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+  window.addEventListener("resize", requestScrollUpdate, { passive: true });
+
+  /* Task checkboxes with saved progress */
+
+  var TASK_KEY = "momosend-progress-v1";
+  var stored = {};
+  try {
+    stored = JSON.parse(localStorage.getItem(TASK_KEY) || "{}") || {};
+  } catch (e) {
+    stored = {};
+  }
+
+  var boxes = Array.prototype.slice.call(
+    document.querySelectorAll("input[type='checkbox'][data-task]")
+  );
+
+  function saveTasks() {
+    try {
+      localStorage.setItem(TASK_KEY, JSON.stringify(stored));
+    } catch (e) {
+      /* Progress still updates on this page. */
+    }
+  }
+
+  function refreshTasks() {
+    var done = 0;
+    boxes.forEach(function (box) {
+      var on = Boolean(stored[box.dataset.task]);
+      box.checked = on;
+      var li = box.closest("li");
+      if (li) li.classList.toggle("is-done", on);
+      if (on) done++;
+    });
+
+    var total = boxes.length;
+    var trackers = Array.prototype.slice.call(document.querySelectorAll(".tracker"));
+    trackers.forEach(function (tracker) {
+      tracker.hidden = total === 0;
+      var unit = tracker.dataset.unit || "tasks";
+      tracker.querySelectorAll(".tracker-count").forEach(function (el) {
+        el.textContent = done + " of " + total + " " + unit + " done";
+      });
+      tracker.querySelectorAll(".tracker-bar-fill").forEach(function (el) {
+        el.style.transform = "scaleX(" + (total ? done / total : 0) + ")";
+      });
+      tracker.querySelectorAll(".tracker-bar").forEach(function (el) {
+        el.setAttribute("aria-valuemax", String(total));
+        el.setAttribute("aria-valuenow", String(done));
+      });
+    });
+  }
+
+  boxes.forEach(function (box) {
+    box.addEventListener("change", function () {
+      if (box.checked) {
+        stored[box.dataset.task] = true;
+      } else {
+        delete stored[box.dataset.task];
+      }
+      saveTasks();
+      refreshTasks();
+    });
+  });
+
+  document.querySelectorAll(".tracker-reset").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      stored = {};
+      saveTasks();
+      refreshTasks();
+    });
+  });
+
+  refreshTasks();
+
+  /* Close the mobile contents panel after jumping to a section */
+
+  document.querySelectorAll(".mobile-toc a[href^='#']").forEach(function (link) {
+    link.addEventListener("click", function () {
+      var details = link.closest("details");
+      if (details) details.open = false;
+    });
+  });
+
+  onScroll();
+})();
+
+  </script>
+</body>
+</html>

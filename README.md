@@ -11,9 +11,10 @@ Planning. Nothing implemented yet.
 Open these in a browser. They work offline and remember your progress and theme.
 
 - [Course: learning and building plan](index.html)
+- [Lessons M0 to M9](lessons/m0.html), linked from the Lessons section of the course. Each lesson has full explanations, examples, common mistakes, and check-yourself questions.
 - [System design primer](primer.html)
 
-The Markdown files ([PLAN.md](PLAN.md) and [docs/system-design-primer.md](docs/system-design-primer.md)) are the source for these pages. After editing them, rebuild the HTML with `node scripts/build-reading.mjs` (requires pandoc).
+The Markdown files ([PLAN.md](PLAN.md), [docs/system-design-primer.md](docs/system-design-primer.md), and [docs/lessons/](docs/lessons/)) are the source for these pages. After editing them, rebuild the HTML with `node scripts/build-reading.mjs` (requires pandoc).
 
 ## Shape
 

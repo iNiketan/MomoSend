@@ -712,6 +712,17 @@ input:focus-visible {
   text-decoration: underline;
 }
 
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+}
+
+.footer-sep {
+  color: var(--border-strong);
+}
+
 /* Responsive */
 
 @media (max-width: 1000px) {
@@ -845,6 +856,7 @@ input:focus-visible {
     </a>
     <nav class="topnav" aria-label="Primary">
       <a href="index.html" class="is-active" aria-current="page">Course</a>
+      <a href="index.html#lessons">Lessons</a>
       <a href="primer.html">Primer</a>
       <a href="https://github.com/iNiketan/MomoSend" rel="noopener">GitHub</a>
       <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
@@ -857,8 +869,8 @@ input:focus-visible {
   <div class="layout">
     <aside class="sidebar" aria-label="On this page">
       <p class="sidebar-label">On this page</p>
-      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#how-the-course-works">How the course works</a></li><li><a class="toc-link toc-h2" href="#scope-for-v1">Scope for v1</a></li><li><a class="toc-link toc-h2" href="#the-system-in-one-picture">The system in one picture</a></li><li><a class="toc-link toc-h2" href="#the-scale-ladder">The scale ladder</a></li><li><a class="toc-link toc-h2" href="#recommended-stack">Recommended stack</a></li><li><a class="toc-link toc-h2" href="#roadmap-at-a-glance">Roadmap at a glance</a></li><li><a class="toc-link toc-h2" href="#m0-how-systems-are-designed-and-project-setup">M0. How systems are designed, and project setup</a></li><li><a class="toc-link toc-h2" href="#m1-one-server-and-the-mailbox">M1. One server and the mailbox</a></li><li><a class="toc-link toc-h2" href="#m2-direct-p2p-and-the-servers-role">M2. Direct P2P and the server's role</a></li><li><a class="toc-link toc-h2" href="#m3-reliable-messaging">M3. Reliable messaging</a></li><li><a class="toc-link toc-h2" href="#m4-end-to-end-encryption-and-trust">M4. End-to-end encryption and trust</a></li><li><a class="toc-link toc-h2" href="#m5-presence-and-live-signals">M5. Presence and live signals</a></li><li><a class="toc-link toc-h2" href="#m6-load-balancing-and-the-realtime-tier">M6. Load balancing and the realtime tier</a></li><li><a class="toc-link toc-h2" href="#m7-the-data-layer-at-scale">M7. The data layer at scale</a></li><li><a class="toc-link toc-h2" href="#m8-production-readiness">M8. Production readiness</a></li><li><a class="toc-link toc-h2" href="#m9-stretch-frontiers">M9. Stretch frontiers</a></li><li><a class="toc-link toc-h2" href="#where-files-go">Where files go</a></li><li><a class="toc-link toc-h2" href="#first-step">First step</a></li></ul>
-      <div class="tracker">
+      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#how-the-course-works">How the course works</a></li><li><a class="toc-link toc-h2" href="#scope-for-v1">Scope for v1</a></li><li><a class="toc-link toc-h2" href="#the-system-in-one-picture">The system in one picture</a></li><li><a class="toc-link toc-h2" href="#the-scale-ladder">The scale ladder</a></li><li><a class="toc-link toc-h2" href="#recommended-stack">Recommended stack</a></li><li><a class="toc-link toc-h2" href="#roadmap-at-a-glance">Roadmap at a glance</a></li><li><a class="toc-link toc-h2" href="#lessons">Lessons</a></li><li><a class="toc-link toc-h2" href="#m0-how-systems-are-designed-and-project-setup">M0. How systems are designed, and project setup</a></li><li><a class="toc-link toc-h2" href="#m1-one-server-and-the-mailbox">M1. One server and the mailbox</a></li><li><a class="toc-link toc-h2" href="#m2-direct-p2p-and-the-servers-role">M2. Direct P2P and the server's role</a></li><li><a class="toc-link toc-h2" href="#m3-reliable-messaging">M3. Reliable messaging</a></li><li><a class="toc-link toc-h2" href="#m4-end-to-end-encryption-and-trust">M4. End-to-end encryption and trust</a></li><li><a class="toc-link toc-h2" href="#m5-presence-and-live-signals">M5. Presence and live signals</a></li><li><a class="toc-link toc-h2" href="#m6-load-balancing-and-the-realtime-tier">M6. Load balancing and the realtime tier</a></li><li><a class="toc-link toc-h2" href="#m7-the-data-layer-at-scale">M7. The data layer at scale</a></li><li><a class="toc-link toc-h2" href="#m8-production-readiness">M8. Production readiness</a></li><li><a class="toc-link toc-h2" href="#m9-stretch-frontiers">M9. Stretch frontiers</a></li><li><a class="toc-link toc-h2" href="#where-files-go">Where files go</a></li><li><a class="toc-link toc-h2" href="#first-step">First step</a></li></ul>
+      <div class="tracker" data-unit="tasks">
         <p class="tracker-title">Your progress</p>
         <p class="tracker-count">0 of 0 tasks done</p>
         <div class="tracker-bar" role="progressbar" aria-label="Course tasks completed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="tracker-bar-fill"></span></div>
@@ -870,8 +882,8 @@ input:focus-visible {
       <div class="mobile-bar">
         <details class="mobile-toc">
           <summary>Contents &amp; progress</summary>
-          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#how-the-course-works">How the course works</a></li><li><a class="toc-link toc-h2" href="#scope-for-v1">Scope for v1</a></li><li><a class="toc-link toc-h2" href="#the-system-in-one-picture">The system in one picture</a></li><li><a class="toc-link toc-h2" href="#the-scale-ladder">The scale ladder</a></li><li><a class="toc-link toc-h2" href="#recommended-stack">Recommended stack</a></li><li><a class="toc-link toc-h2" href="#roadmap-at-a-glance">Roadmap at a glance</a></li><li><a class="toc-link toc-h2" href="#m0-how-systems-are-designed-and-project-setup">M0. How systems are designed, and project setup</a></li><li><a class="toc-link toc-h2" href="#m1-one-server-and-the-mailbox">M1. One server and the mailbox</a></li><li><a class="toc-link toc-h2" href="#m2-direct-p2p-and-the-servers-role">M2. Direct P2P and the server's role</a></li><li><a class="toc-link toc-h2" href="#m3-reliable-messaging">M3. Reliable messaging</a></li><li><a class="toc-link toc-h2" href="#m4-end-to-end-encryption-and-trust">M4. End-to-end encryption and trust</a></li><li><a class="toc-link toc-h2" href="#m5-presence-and-live-signals">M5. Presence and live signals</a></li><li><a class="toc-link toc-h2" href="#m6-load-balancing-and-the-realtime-tier">M6. Load balancing and the realtime tier</a></li><li><a class="toc-link toc-h2" href="#m7-the-data-layer-at-scale">M7. The data layer at scale</a></li><li><a class="toc-link toc-h2" href="#m8-production-readiness">M8. Production readiness</a></li><li><a class="toc-link toc-h2" href="#m9-stretch-frontiers">M9. Stretch frontiers</a></li><li><a class="toc-link toc-h2" href="#where-files-go">Where files go</a></li><li><a class="toc-link toc-h2" href="#first-step">First step</a></li></ul></div>
-          <div class="tracker">
+          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#how-the-course-works">How the course works</a></li><li><a class="toc-link toc-h2" href="#scope-for-v1">Scope for v1</a></li><li><a class="toc-link toc-h2" href="#the-system-in-one-picture">The system in one picture</a></li><li><a class="toc-link toc-h2" href="#the-scale-ladder">The scale ladder</a></li><li><a class="toc-link toc-h2" href="#recommended-stack">Recommended stack</a></li><li><a class="toc-link toc-h2" href="#roadmap-at-a-glance">Roadmap at a glance</a></li><li><a class="toc-link toc-h2" href="#lessons">Lessons</a></li><li><a class="toc-link toc-h2" href="#m0-how-systems-are-designed-and-project-setup">M0. How systems are designed, and project setup</a></li><li><a class="toc-link toc-h2" href="#m1-one-server-and-the-mailbox">M1. One server and the mailbox</a></li><li><a class="toc-link toc-h2" href="#m2-direct-p2p-and-the-servers-role">M2. Direct P2P and the server's role</a></li><li><a class="toc-link toc-h2" href="#m3-reliable-messaging">M3. Reliable messaging</a></li><li><a class="toc-link toc-h2" href="#m4-end-to-end-encryption-and-trust">M4. End-to-end encryption and trust</a></li><li><a class="toc-link toc-h2" href="#m5-presence-and-live-signals">M5. Presence and live signals</a></li><li><a class="toc-link toc-h2" href="#m6-load-balancing-and-the-realtime-tier">M6. Load balancing and the realtime tier</a></li><li><a class="toc-link toc-h2" href="#m7-the-data-layer-at-scale">M7. The data layer at scale</a></li><li><a class="toc-link toc-h2" href="#m8-production-readiness">M8. Production readiness</a></li><li><a class="toc-link toc-h2" href="#m9-stretch-frontiers">M9. Stretch frontiers</a></li><li><a class="toc-link toc-h2" href="#where-files-go">Where files go</a></li><li><a class="toc-link toc-h2" href="#first-step">First step</a></li></ul></div>
+          <div class="tracker" data-unit="tasks">
         <p class="tracker-title">Your progress</p>
         <p class="tracker-count">0 of 0 tasks done</p>
         <div class="tracker-bar" role="progressbar" aria-label="Course tasks completed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="tracker-bar-fill"></span></div>
@@ -884,7 +896,7 @@ input:focus-visible {
 <p class="kicker">MomoSend · Learning course</p>
 <h1 id="momosend-learning-and-building-course">MomoSend learning and building course</h1>
 <p>This course teaches system design by building MomoSend, a 1:1 peer-to-peer messenger with a self-hosted fallback server. You do not need prior system design knowledge. Each concept is introduced in plain language at the moment you need it, then used in code, then stretched in a design exercise.</p>
-<p>Pair this file with <a href="primer.html">System design primer</a>. The primer explains the vocabulary: load balancing, state, queues, caching, consistency, failure, observability. Read sections 1 to 4 before module 0 and return to it as modules point to it.</p>
+<p>Pair this file with <a href="primer.html">System design primer</a>. The primer explains the vocabulary: load balancing, state, queues, caching, consistency, failure, observability. Read sections 1 to 4 before module 0 and return to it as modules point to it. Every module also has a full lesson with explanations, worked examples, and check-yourself questions; see <a href="#lessons">Lessons</a>.</p>
 <h2 id="how-the-course-works">How the course works</h2>
 <p>Every module has four parts.</p>
 <ol type="1">
@@ -1141,9 +1153,73 @@ input:focus-visible {
 </tr>
 </tbody>
 </table></div>
+<h2 id="lessons">Lessons</h2>
+<p>Each module has a full lesson with explanations, worked examples, common mistakes, and check-yourself questions. You can read ahead; the build tasks tell you when a concept is needed. Each lesson is linked from its module below.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Lesson</th>
+<th>What it covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M0</td>
+<td><a href="lessons/m0.html">How systems are designed</a></td>
+<td>Design loop, requirements, estimates, envelope, ADRs</td>
+</tr>
+<tr>
+<td>M1</td>
+<td><a href="lessons/m1.html">One server and the mailbox</a></td>
+<td>Requests, SQLite schema, delivery semantics, idempotency, cursors</td>
+</tr>
+<tr>
+<td>M2</td>
+<td><a href="lessons/m2.html">Direct P2P and the server's role</a></td>
+<td>NAT, STUN, TURN, signaling, connection manager, fallbacks</td>
+</tr>
+<tr>
+<td>M3</td>
+<td><a href="lessons/m3.html">Reliable messaging</a></td>
+<td>State machine, ack layers, ordering, backoff, read receipts</td>
+</tr>
+<tr>
+<td>M4</td>
+<td><a href="lessons/m4.html">End-to-end encryption and trust</a></td>
+<td>AEAD, key exchange, safety numbers, forward secrecy, metadata</td>
+</tr>
+<tr>
+<td>M5</td>
+<td><a href="lessons/m5.html">Presence and live signals</a></td>
+<td>Heartbeats, typing, reconnect storms, unread counts</td>
+</tr>
+<tr>
+<td>M6</td>
+<td><a href="lessons/m6.html">Load balancing and the realtime tier</a></td>
+<td>L4 and L7, algorithms, health checks, Redis fan-out, load tests</td>
+</tr>
+<tr>
+<td>M7</td>
+<td><a href="lessons/m7.html">The data layer at scale</a></td>
+<td>Query plans, indexes, replication, sharding, caches, queues</td>
+</tr>
+<tr>
+<td>M8</td>
+<td><a href="lessons/m8.html">Production readiness</a></td>
+<td>Auth, rate limits, retention, observability, SLOs, chaos, backups</td>
+</tr>
+<tr>
+<td>M9</td>
+<td><a href="lessons/m9.html">Stretch frontiers</a></td>
+<td>Groups, attachments, push, multi-device, TURN, federation, geo</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="m0-how-systems-are-designed-and-project-setup">M0. How systems are designed, and project setup</h2>
 <p>Goal: learn the design loop, write down what MomoSend is, estimate its size, and get an empty loop running: server starts, client opens, CI checks every push.</p>
 <p>Primer sections: 1, 2, 3, 8.</p>
+<p>Lesson: <a href="lessons/m0.html">M0 lesson</a>. Read it before starting the learn items below, or alongside them.</p>
 <p>Learn:</p>
 <ul>
 <li>What system design is: turning requirements and constraints into components and tradeoffs. There is rarely one right answer, only answers that fit constraints.</li>
@@ -1174,6 +1250,7 @@ input:focus-visible {
 <h2 id="m1-one-server-and-the-mailbox">M1. One server and the mailbox</h2>
 <p>Goal: two clients chat through your local server. If the recipient is offline, the message waits and arrives on reconnect. No P2P yet. This is rung 0.</p>
 <p>Primer sections: 2, 3, 5.</p>
+<p>Lesson: <a href="lessons/m1.html">M1 lesson</a>. Read it before starting the learn items below, or alongside them.</p>
 <p>Learn:</p>
 <ul>
 <li>The life of a request: client, HTTP, server handler, database, response. Where time goes and where failures hide.</li>
@@ -1206,6 +1283,7 @@ input:focus-visible {
 <h2 id="m2-direct-p2p-and-the-servers-role">M2. Direct P2P and the server's role</h2>
 <p>Goal: when both peers are online, messages travel directly between devices. The server sets up the connection. If the direct path fails, messages fall back to the server without user action. This is rung 1.</p>
 <p>Primer sections: 3, 4, 7.</p>
+<p>Lesson: <a href="lessons/m2.html">M2 lesson</a>. Read it before starting the learn items below, or alongside them.</p>
 <p>Learn:</p>
 <ul>
 <li>Peer-to-peer versus client-server. What direct connections save the server, and what they do not.</li>
@@ -1236,6 +1314,7 @@ input:focus-visible {
 <h2 id="m3-reliable-messaging">M3. Reliable messaging</h2>
 <p>Goal: every message has a visible state, arrives exactly once in effect, and stays in order per conversation.</p>
 <p>Primer sections: 2, 5, 7.</p>
+<p>Lesson: <a href="lessons/m3.html">M3 lesson</a>. Read it before starting the learn items below, or alongside them.</p>
 <p>Learn:</p>
 <ul>
 <li>Acknowledgement layers. Server receipt says nothing about the recipient reading the message.</li>
@@ -1265,6 +1344,7 @@ input:focus-visible {
 <h2 id="m4-end-to-end-encryption-and-trust">M4. End-to-end encryption and trust</h2>
 <p>Goal: plaintext exists only on the two devices. The server and its database see ciphertext.</p>
 <p>Primer sections: 5, 7.</p>
+<p>Lesson: <a href="lessons/m4.html">M4 lesson</a>. Read it before starting the learn items below, or alongside them.</p>
 <p>Learn:</p>
 <ul>
 <li>Symmetric and public-key encryption, and why you need both.</li>
@@ -1296,6 +1376,7 @@ input:focus-visible {
 <h2 id="m5-presence-and-live-signals">M5. Presence and live signals</h2>
 <p>Goal: the app feels live without weakening the delivery guarantees.</p>
 <p>Primer sections: 2, 4, 7.</p>
+<p>Lesson: <a href="lessons/m5.html">M5 lesson</a>. Read it before starting the learn items below, or alongside them.</p>
 <p>Learn:</p>
 <ul>
 <li>Durable versus ephemeral data. Typing and presence are hints. Messages are facts. Never let a hint change message state.</li>
@@ -1322,6 +1403,7 @@ input:focus-visible {
 <h2 id="m6-load-balancing-and-the-realtime-tier">M6. Load balancing and the realtime tier</h2>
 <p>Goal: move from one server to several app servers behind a load balancer, share state through Redis and Postgres, and keep messages reliable when an instance is killed under load. This is rung 2 and the heart of the course.</p>
 <p>Primer sections: 3, 4, 5, 6, 7.</p>
+<p>Lesson: <a href="lessons/m6.html">M6 lesson</a>. Read it before starting the learn items below, or alongside them.</p>
 <p>Learn:</p>
 <ul>
 <li>Horizontal versus vertical scaling. Why horizontal scaling needs shared state or stateless services.</li>
@@ -1363,6 +1445,7 @@ input:focus-visible {
 <h2 id="m7-the-data-layer-at-scale">M7. The data layer at scale</h2>
 <p>Goal: understand how storage grows past one database, and add each tool only when a benchmark or an access pattern justifies it. This is rung 3.</p>
 <p>Primer sections: 5, 6, 8.</p>
+<p>Lesson: <a href="lessons/m7.html">M7 lesson</a>. Read it before starting the learn items below, or alongside them.</p>
 <p>Learn:</p>
 <ul>
 <li>Postgres at scale: indexes, query plans, connection pooling, transactions. Why a connection pool is mandatory once many app servers exist.</li>
@@ -1388,6 +1471,7 @@ input:focus-visible {
 <h2 id="m8-production-readiness">M8. Production readiness</h2>
 <p>Goal: run the service reliably, securely, and know when it is broken. This is rung 4.</p>
 <p>Primer sections: 7, 8.</p>
+<p>Lesson: <a href="lessons/m8.html">M8 lesson</a>. Read it before starting the learn items below, or alongside them.</p>
 <p>Learn:</p>
 <ul>
 <li>Authentication versus authorization. Encryption hides content; auth decides who may act.</li>
@@ -1416,7 +1500,7 @@ input:focus-visible {
 <p>Done when: killing Redis does not lose messages, killing an app server does not lose messages, unauthorized requests are rejected, the restore drill succeeds, the dashboard shows traffic and errors, and both SLOs are measured.</p>
 <p>Can explain: what users experience when Redis dies versus when Postgres dies, why an SLO is a range of acceptable behavior and not a promise of perfection, and what your retention policy deletes and when.</p>
 <h2 id="m9-stretch-frontiers">M9. Stretch frontiers</h2>
-<p>Pick these only after M8. Each one becomes its own module with its own lessons, build tasks, and design lab.</p>
+<p>Pick these only after M8. Each one becomes its own module with its own lessons, build tasks, and design lab. The <a href="lessons/m9.html">M9 lesson</a> gives an overview of each frontier so you can choose one.</p>
 <ul>
 <li>Group chats. Fan-out strategies, sender keys, membership changes, ordering across many senders.</li>
 <li>Encrypted attachments. Blob storage, chunking, keys in the message, content addressing.</li>
@@ -1437,6 +1521,7 @@ docs/design/000-capacity.md   capacity estimates from M0
 docs/design/001-data-at-scale.md   data scaling design from M7
 docs/design/002-failure-modes.md   failure table and threat model from M8
 docs/system-design-primer.md  vocabulary and load balancing reference
+docs/lessons/                 one full lesson per module, M0 to M9
 server/                       local server
 client/                       web client
 shared/                       envelope types and protocol definitions</code></pre>
@@ -1447,7 +1532,7 @@ shared/                       envelope types and protocol definitions</code></pr
 
       <footer class="page-footer">
         <p>Built from <code>PLAN.md</code> with <code>scripts/build-reading.mjs</code>.</p>
-        <a href="primer.html">Next: System design primer →</a>
+        <div class="footer-links"><a href="lessons/m0.html">Start with M0 lesson →</a></div>
       </footer>
     </main>
   </div>
@@ -1576,8 +1661,9 @@ shared/                       envelope types and protocol definitions</code></pr
     var trackers = Array.prototype.slice.call(document.querySelectorAll(".tracker"));
     trackers.forEach(function (tracker) {
       tracker.hidden = total === 0;
+      var unit = tracker.dataset.unit || "tasks";
       tracker.querySelectorAll(".tracker-count").forEach(function (el) {
-        el.textContent = done + " of " + total + " tasks done";
+        el.textContent = done + " of " + total + " " + unit + " done";
       });
       tracker.querySelectorAll(".tracker-bar-fill").forEach(function (el) {
         el.style.transform = "scaleX(" + (total ? done / total : 0) + ")";

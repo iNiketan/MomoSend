@@ -1,0 +1,1198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>M5 lesson: Presence and live signals · MomoSend</title>
+  <meta name="description" content="Lesson M5: durable facts versus ephemeral hints, heartbeats, typing indicators, reconnect storms, and unread counts." />
+  <meta name="color-scheme" content="light dark" />
+  <script>(function(){try{var t=localStorage.getItem("momosend-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="light";}})();</script>
+  <style>
+/* MomoSend reading theme. Inlined into generated HTML pages. */
+
+:root {
+  color-scheme: light;
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --surface-2: #f4f1ea;
+  --text: #1d2329;
+  --text-soft: #3c4650;
+  --muted: #66717c;
+  --border: #e4dfd2;
+  --border-strong: #d3ccba;
+  --accent: #0c6b60;
+  --accent-strong: #084f47;
+  --accent-soft: #e2f1ee;
+  --code-bg: #f3f0e8;
+  --code-border: #e2dccd;
+  --topbar-bg: rgba(251, 250, 247, 0.86);
+  --shadow: 0 1px 2px rgba(24, 30, 36, 0.04), 0 10px 28px rgba(24, 30, 36, 0.06);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101416;
+  --surface: #171c1f;
+  --surface-2: #1d2327;
+  --text: #e8e4dc;
+  --text-soft: #c9c4ba;
+  --muted: #96a1aa;
+  --border: #2a3238;
+  --border-strong: #3a444c;
+  --accent: #62cdbb;
+  --accent-strong: #8fe0d2;
+  --accent-soft: #13312c;
+  --code-bg: #1a2125;
+  --code-border: #2a3238;
+  --topbar-bg: rgba(16, 20, 22, 0.86);
+  --shadow: none;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 86px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.68;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--accent-strong);
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.5rem 0.9rem;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.5rem;
+}
+
+/* Reading progress bar */
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.reading-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* Top bar */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem clamp(1rem, 3vw, 2rem);
+  background: var(--topbar-bg);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--text);
+}
+
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .brand-mark {
+  color: #0c1413;
+}
+
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+}
+
+.topnav a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.42rem 0.7rem;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.topnav a:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.topnav a.is-active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin-left: 0.25rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.icon-btn svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.icon-sun {
+  display: none;
+}
+
+.icon-moon {
+  display: block;
+}
+
+:root[data-theme="dark"] .icon-sun {
+  display: block;
+}
+
+:root[data-theme="dark"] .icon-moon {
+  display: none;
+}
+
+/* Layout */
+
+.layout {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 2.2rem clamp(1.25rem, 3vw, 2.5rem) 5rem;
+}
+
+.sidebar {
+  position: sticky;
+  top: 5.2rem;
+  align-self: start;
+  max-height: calc(100vh - 6.2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 0.35rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.sidebar-label {
+  margin: 0 0 0.6rem 0.6rem;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.toc-list,
+.toc-sublist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc-list > li {
+  margin: 0.05rem 0;
+}
+
+.toc-link {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  line-height: 1.35;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.36rem 0.6rem;
+  border-left: 2px solid transparent;
+  border-radius: 0 7px 7px 0;
+}
+
+.toc-link:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.toc-link.is-active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.toc-sublist {
+  margin: 0.1rem 0 0.35rem;
+}
+
+.toc-h3 {
+  padding-left: 1.15rem;
+  font-size: 0.79rem;
+}
+
+/* Progress tracker */
+
+.tracker {
+  margin-top: 1.5rem;
+  padding: 1rem 1.05rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.tracker-title {
+  margin: 0 0 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.tracker-count {
+  margin: 0 0 0.55rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.tracker-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.tracker-bar-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.25s ease;
+}
+
+.tracker-reset {
+  margin-top: 0.7rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.78rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.tracker-reset:hover {
+  color: var(--accent);
+}
+
+/* Article */
+
+.content {
+  min-width: 0;
+}
+
+.prose {
+  max-width: 780px;
+}
+
+.kicker {
+  margin: 0 0 0.8rem;
+  font-family: var(--sans);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.prose h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.05rem, 4.4vw, 2.8rem);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.prose > h1 + p {
+  font-size: 1.14rem;
+  line-height: 1.6;
+  color: var(--text-soft);
+  margin-bottom: 1.2em;
+}
+
+.prose h2,
+.prose h3 {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.prose h2 {
+  margin: 3rem 0 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  font-size: clamp(1.5rem, 2.4vw, 1.8rem);
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 86px;
+}
+
+.prose h3 {
+  margin: 2rem 0 0.75rem;
+  font-family: var(--sans);
+  font-size: 1.08rem;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  scroll-margin-top: 86px;
+}
+
+.prose p {
+  margin: 0 0 1.1em;
+}
+
+.prose strong {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 1.15em;
+  padding-left: 1.35em;
+}
+
+.prose li {
+  margin: 0.32em 0;
+  padding-left: 0.15em;
+}
+
+.prose li > ul,
+.prose li > ol {
+  margin-top: 0.3em;
+  margin-bottom: 0.3em;
+}
+
+.prose li::marker {
+  color: var(--muted);
+}
+
+.prose code {
+  font-family: var(--mono);
+  font-size: 0.84em;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 5px;
+  padding: 0.1em 0.36em;
+  overflow-wrap: anywhere;
+}
+
+.prose pre {
+  margin: 1.4rem 0;
+  padding: 1rem 1.15rem;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 10px;
+  overflow-x: auto;
+  font-size: 0.83rem;
+  line-height: 1.55;
+  tab-size: 2;
+}
+
+.prose pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+
+.prose hr {
+  margin: 2.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.prose blockquote {
+  margin: 1.4rem 0;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--accent);
+  color: var(--text-soft);
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Tables */
+
+.table-wrap {
+  margin: 1.4rem 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.prose th,
+.prose td {
+  padding: 0.62rem 0.85rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.prose th {
+  background: var(--surface-2);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.prose tr:last-child td {
+  border-bottom: 0;
+}
+
+.prose td code {
+  font-size: 0.82em;
+}
+
+/* Task checklists */
+
+.prose ul.task-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 1rem 0 1.4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+}
+
+.prose ul.task-list li.task {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.prose ul.task-list li.task label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  min-width: 0;
+  padding: 0.62rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 0.97em;
+  line-height: 1.55;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.prose ul.task-list li.task label:hover {
+  border-color: var(--accent);
+}
+
+.prose ul.task-list .task-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.prose ul.task-list input[type="checkbox"] {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0.28rem 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.prose ul.task-list li.task.is-done label {
+  background: var(--surface-2);
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.prose ul.task-list li.task.is-done label code {
+  opacity: 0.82;
+}
+
+/* Mobile contents */
+
+.mobile-bar {
+  display: none;
+}
+
+.mobile-toc {
+  font-family: var(--sans);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.5rem 0.9rem;
+  margin-bottom: 1.8rem;
+  box-shadow: var(--shadow);
+}
+
+.mobile-toc summary {
+  cursor: pointer;
+  padding: 0.4rem 0;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.mobile-toc[open] summary {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.5rem;
+}
+
+.mobile-toc .toc-wrap {
+  max-height: 55vh;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.mobile-toc .toc-link {
+  padding: 0.45rem 0.55rem;
+  font-size: 0.88rem;
+}
+
+.mobile-toc .tracker {
+  box-shadow: none;
+  margin: 0.75rem 0 0.25rem;
+}
+
+/* Footer */
+
+.page-footer {
+  max-width: 780px;
+  margin-top: 3.2rem;
+  padding-top: 1.3rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.page-footer p {
+  margin: 0;
+}
+
+.page-footer code {
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+
+.page-footer a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.page-footer a:hover {
+  text-decoration: underline;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+}
+
+.footer-sep {
+  color: var(--border-strong);
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    max-width: 860px;
+    padding-top: 1.4rem;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .mobile-bar {
+    display: block;
+  }
+
+  .prose {
+    max-width: none;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    font-size: 17px;
+  }
+
+  .topbar {
+    padding: 0.6rem 0.85rem;
+  }
+
+  .topnav {
+    gap: 0.05rem;
+    font-size: 0.84rem;
+  }
+
+  .topnav a {
+    padding: 0.4rem 0.5rem;
+  }
+
+  .layout {
+    padding-left: 1.05rem;
+    padding-right: 1.05rem;
+    padding-bottom: 4rem;
+  }
+
+  .prose h2 {
+    margin-top: 2.4rem;
+    padding-top: 1.25rem;
+  }
+
+  .prose pre {
+    font-size: 0.78rem;
+    padding: 0.85rem 0.9rem;
+  }
+
+  .prose ul.task-list li.task label {
+    padding: 0.58rem 0.65rem;
+  }
+}
+
+@media (max-width: 440px) {
+  .brand-text {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .tracker-bar-fill,
+  .prose ul.task-list li.task label {
+    transition: none;
+  }
+}
+
+@media print {
+  .reading-progress,
+  .topbar,
+  .sidebar,
+  .mobile-bar,
+  .tracker,
+  .page-footer {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+    font-size: 11pt;
+  }
+
+  .layout {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+
+  .prose {
+    max-width: none;
+  }
+
+  .prose pre,
+  .table-wrap {
+    break-inside: avoid;
+  }
+
+  .prose h2,
+  .prose h3 {
+    break-after: avoid;
+  }
+
+  a {
+    color: #000000;
+  }
+}
+
+  </style>
+</head>
+<body data-page="lesson">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="reading-progress" aria-hidden="true"><div class="reading-progress-fill" id="reading-progress-fill"></div></div>
+
+  <header class="topbar">
+    <a class="brand" href="../index.html" aria-label="MomoSend home">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="brand-text">MomoSend</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../index.html">Course</a>
+      <a href="../index.html#lessons" class="is-active" aria-current="page">Lessons</a>
+      <a href="../primer.html">Primer</a>
+      <a href="https://github.com/iNiketan/MomoSend" rel="noopener">GitHub</a>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="On this page">
+      <p class="sidebar-label">On this page</p>
+      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#durable-facts-and-ephemeral-hints">Durable facts and ephemeral hints</a></li><li><a class="toc-link toc-h2" href="#how-presence-works">How presence works</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#choosing-heartbeat-and-timeout-values">Choosing heartbeat and timeout values</a></li><li><a class="toc-link toc-h3" href="#presence-privacy">Presence privacy</a></li></ul></li><li><a class="toc-link toc-h2" href="#typing-indicators-and-other-ephemeral-signals">Typing indicators and other ephemeral signals</a></li><li><a class="toc-link toc-h2" href="#reconnect-logic-that-does-not-stampede">Reconnect logic that does not stampede</a></li><li><a class="toc-link toc-h2" href="#event-ordering-for-hints">Event ordering for hints</a></li><li><a class="toc-link toc-h2" href="#unread-counts-and-notifications">Unread counts and notifications</a></li><li><a class="toc-link toc-h2" href="#how-m5-changes-the-pieces-you-already-have">How M5 changes the pieces you already have</a></li><li><a class="toc-link toc-h2" href="#testing-live-behavior">Testing live behavior</a></li><li><a class="toc-link toc-h2" href="#design-lab-guide">Design lab guide</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul>
+      <div class="tracker" data-unit="checks">
+        <p class="tracker-title">Lesson check</p>
+        <p class="tracker-count">0 of 0 checks done</p>
+        <div class="tracker-bar" role="progressbar" aria-label="Lesson checks completed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="tracker-bar-fill"></span></div>
+        <button class="tracker-reset" type="button">Reset progress</button>
+      </div>
+    </aside>
+
+    <main class="content" id="content">
+      <div class="mobile-bar">
+        <details class="mobile-toc">
+          <summary>Contents &amp; progress</summary>
+          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#durable-facts-and-ephemeral-hints">Durable facts and ephemeral hints</a></li><li><a class="toc-link toc-h2" href="#how-presence-works">How presence works</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#choosing-heartbeat-and-timeout-values">Choosing heartbeat and timeout values</a></li><li><a class="toc-link toc-h3" href="#presence-privacy">Presence privacy</a></li></ul></li><li><a class="toc-link toc-h2" href="#typing-indicators-and-other-ephemeral-signals">Typing indicators and other ephemeral signals</a></li><li><a class="toc-link toc-h2" href="#reconnect-logic-that-does-not-stampede">Reconnect logic that does not stampede</a></li><li><a class="toc-link toc-h2" href="#event-ordering-for-hints">Event ordering for hints</a></li><li><a class="toc-link toc-h2" href="#unread-counts-and-notifications">Unread counts and notifications</a></li><li><a class="toc-link toc-h2" href="#how-m5-changes-the-pieces-you-already-have">How M5 changes the pieces you already have</a></li><li><a class="toc-link toc-h2" href="#testing-live-behavior">Testing live behavior</a></li><li><a class="toc-link toc-h2" href="#design-lab-guide">Design lab guide</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul></div>
+          <div class="tracker" data-unit="checks">
+        <p class="tracker-title">Lesson check</p>
+        <p class="tracker-count">0 of 0 checks done</p>
+        <div class="tracker-bar" role="progressbar" aria-label="Lesson checks completed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="tracker-bar-fill"></span></div>
+        <button class="tracker-reset" type="button">Reset progress</button>
+      </div>
+        </details>
+      </div>
+
+      <article class="prose">
+<p class="kicker">MomoSend · Lesson M5</p>
+<h1 id="m5-lesson-presence-and-live-signals">M5 lesson: Presence and live signals</h1>
+<p>Presence is the feature that makes a chat feel alive: a green dot, "typing...", "last seen 10 minutes ago", an unread badge, a notification. All of it is optional information about the present moment. None of it should ever put a message at risk.</p>
+<p>Read primer sections 2, 4, and 7 alongside this lesson.</p>
+<h2 id="durable-facts-and-ephemeral-hints">Durable facts and ephemeral hints</h2>
+<p>MomoSend now has two kinds of data.</p>
+<p>Durable facts are messages, delivery acks, and receipts. They are stored in the mailbox, retried until acknowledged, deduplicated by id, and survive restarts. If a durable fact is lost, the user is harmed.</p>
+<p>Ephemeral hints are presence, typing indicators, and unread badges derived from local state. They describe right now. If a hint is lost, the worst outcome is a stale dot or a missing typing animation. They should never be queued in the mailbox, should never be retried for minutes, and should never be allowed to change a message state.</p>
+<p>This split gives a simple rule for every live signal:</p>
+<ul>
+<li>If losing it would confuse the user about what messages exist, it is durable and goes through the outbox.</li>
+<li>If losing it only makes the UI briefly wrong, it is a hint, sent best effort and expired by a timer.</li>
+</ul>
+<p>Typing "..." that stays forever because a durable queue retried it is a classic bug. So is marking a message failed because a presence update timed out.</p>
+<h2 id="how-presence-works">How presence works</h2>
+<p>Presence answers a simple question: does this device currently have a live connection to the service?</p>
+<p>On a single server, the answer can live in memory. The signaling WebSocket from M2 is already a persistent connection per online device. Keep a map:</p>
+<pre><code>online: Map&lt;deviceId, { socket, lastHeartbeatAt }&gt;</code></pre>
+<p>A device is online when its socket is open and its most recent heartbeat is within the timeout window. The basic lifecycle:</p>
+<ol type="1">
+<li>Device connects over WebSocket and authenticates.</li>
+<li>Register: server adds the device to the map and notifies devices that care, or lets them query.</li>
+<li>Heartbeat: client sends a small ping every interval, for example 25 seconds. Server replies with pong and updates <code>lastHeartbeatAt</code>. A server-side sweep marks entries stale after, say, 60 seconds without a heartbeat.</li>
+<li>Disconnect: socket closes, server removes the entry and broadcasts offline with a last-seen timestamp.</li>
+<li>Timeout without close: sometimes the TCP connection never closes. A phone goes through a tunnel, a laptop sleeps, a NAT expires the mapping silently. The heartbeat sweep catches these and marks the device offline.</li>
+</ol>
+<p>Online means the server has a live socket. It does not mean the user is looking at the app, is not in a meeting, or has the chat open. Those are different signals and you should not fake them. "Typing" comes from the app, and "read" comes from the chat view.</p>
+<p>Last seen is the time of the last heartbeat or disconnect. It is a hint and can be slightly wrong. Do not treat it as a timestamp with legal precision.</p>
+<h3 id="choosing-heartbeat-and-timeout-values">Choosing heartbeat and timeout values</h3>
+<p>Two intervals matter: how often the client pings, and how long the server waits before declaring the device gone. They trade detection speed against traffic and battery.</p>
+<p>If the heartbeat is 30 seconds and the timeout is 90 seconds, a silent disconnect is noticed in 90 seconds. That is fine for chat presence. Typing indicators expire faster in the UI, around 5 seconds, because they come as events and the UI clears them on a timer.</p>
+<p>The key rule from the scale lab: heartbeats must never become database writes. One million online devices heartbeating every 30 seconds produce about 33,000 heartbeats per second. Writing each to Postgres would dwarf actual message traffic. Presence lives in memory on a single node, or in Redis with a time to live when there are several nodes. M6 makes that move.</p>
+<h3 id="presence-privacy">Presence privacy</h3>
+<p>Presence leaks activity patterns. Some users turn off last seen or online status. For v1, keep presence simple and local to your own devices. Note in the architecture doc that presence is metadata, just like message timing. If you later add privacy toggles, the server must not send what a user disabled.</p>
+<h2 id="typing-indicators-and-other-ephemeral-signals">Typing indicators and other ephemeral signals</h2>
+<p>A typing indicator is one small ephemeral message:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span> <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;typing&quot;</span><span class="fu">,</span> <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;alice&quot;</span><span class="fu">,</span> <span class="dt">&quot;to&quot;</span><span class="fu">:</span> <span class="st">&quot;bob&quot;</span><span class="fu">,</span> <span class="dt">&quot;state&quot;</span><span class="fu">:</span> <span class="st">&quot;started&quot;</span><span class="fu">,</span> <span class="dt">&quot;at&quot;</span><span class="fu">:</span> <span class="dv">1766000010000</span> <span class="fu">}</span></span></code></pre></div>
+<p>Rules that keep it harmless:</p>
+<ul>
+<li>Send it over the direct channel when one is open, otherwise over the WebSocket to the server. The server forwards it if the recipient has a live socket and drops it otherwise.</li>
+<li>Never store it in the mailbox. Never retry it. If it is lost, nobody cares.</li>
+<li>Throttle. Send "started" at most once every two or three seconds while the user keeps typing, and send "stopped" when the input is cleared or after a few seconds of inactivity.</li>
+<li>Expire on the receiver. The UI shows "typing" for at most five seconds after the last event, then clears it. Do not rely on a "stopped" event arriving.</li>
+<li>Ignore typing from a device whose message channel is not authenticated. It is cosmetic, so a dropped or forged typing event is not a security incident, but do not let it carry data.</li>
+<li>On reconnect, do not replay old typing events.</li>
+</ul>
+<p>The same pattern fits other live hints later: recording audio, dragging a file, or "Alice is on this chat". Treat them all as expiring, best-effort events. Your test for whether something is ephemeral: if the server restarts, is it fine to forget it? If yes, it is a hint.</p>
+<h2 id="reconnect-logic-that-does-not-stampede">Reconnect logic that does not stampede</h2>
+<p>Networks drop. Tabs sleep. Servers deploy. The client needs a reconnect loop for both the WebSocket and the direct channels.</p>
+<p>A good loop has these parts:</p>
+<ul>
+<li>Detect the drop. A WebSocket <code>close</code> or <code>error</code> event, a missed heartbeat pong, or a failed fetch. For direct channels, ICE connection state changes to <code>disconnected</code> or <code>failed</code>, or the data channel closes.</li>
+<li>Back off. Retry immediately once, then wait with exponential backoff and jitter, just like M3. For example 1 second, 2, 4, 8, up to 30 seconds, with random jitter. Reset the delay after a successful connection.</li>
+<li>React to real network changes. Browsers fire <code>online</code> and <code>offline</code> events, and some expose connection type changes. On <code>online</code>, try once right away instead of waiting out a long backoff.</li>
+<li>Re-establish state in the right order after connecting: authenticate and register presence, re-subscribe to notifications, fetch pending messages from the saved cursor, send delivery acks for anything newly saved, and then resume sending the outbox.</li>
+<li>Never assume the server remembers you across a reconnect. Your device id and token identify you; the new socket is a new session.</li>
+</ul>
+<p>Why jitter matters becomes obvious after a server restart. Suppose 10,000 clients were connected and the server comes back after five seconds. Without jitter and with a fixed one-second retry, all of them reconnect at the same instant, twice. With exponential backoff and jitter, reconnects spread over several seconds, and the server and database can keep up. You will see this directly in M6 Experiment E, but build the habit now.</p>
+<p>Presence must also recover. If the client reconnects to a different server process later, that process has never heard of this device until it registers again. Registering on every connect, not just on app start, is what keeps presence honest.</p>
+<h2 id="event-ordering-for-hints">Event ordering for hints</h2>
+<p>Hints can arrive out of order because they travel on different paths or are delayed. A "typing stopped" event sent after "typing started" can arrive before it. A presence offline event can arrive after the message that was sent before the disconnect.</p>
+<p>A few habits keep the UI sane:</p>
+<ul>
+<li>Timestamp every hint with the sender's clock and treat it as a hint that expires. For typing, the receiver shows it only if the timestamp is recent.</li>
+<li>Attach a short-lived sequence or version to presence transitions if the UI needs to ignore older ones. For v1, a simple rule such as "offline wins over a stale online event" is enough.</li>
+<li>Never derive message state from presence. A message sent just before Bob went offline is still sent and pending, not failed.</li>
+<li>When in doubt, recompute from durable state. On reconnect, the mailbox and local inbox are the truth. Hints are rebuilt from the new connection.</li>
+</ul>
+<h2 id="unread-counts-and-notifications">Unread counts and notifications</h2>
+<p>Unread counts are local state. Store a read cursor per conversation on the device: the highest peer sequence number the user has seen in that chat. Unread count is the number of saved messages above that cursor. When the chat is open and visible, advance the cursor and send a read receipt. When it is closed, the count stays. This keeps unread badges correct without any server-side counter.</p>
+<p>Browser notifications are an ephemeral UI feature with a permission prompt. Good rules:</p>
+<ul>
+<li>Ask for permission only after the user has engaged, not on first page load.</li>
+<li>Notify only for messages from other people when the chat is not focused or the tab is hidden. Never notify for your own messages or for messages already visible.</li>
+<li>Include the sender name and a generic "New message" if you want to avoid showing content on a lock screen. After M4, the notification is generated on the client after decryption anyway.</li>
+<li>Clicking a notification focuses the tab and opens that chat, which is the natural moment to send the read receipt.</li>
+<li>Deduplicate notifications by message id so a redelivered message does not notify twice.</li>
+</ul>
+<p>Unread counts and notifications should be derived from the inbox and read cursor. If they ever disagree with the message list, recompute them from durable data instead of adding another counter to keep in sync.</p>
+<h2 id="how-m5-changes-the-pieces-you-already-have">How M5 changes the pieces you already have</h2>
+<p>The signaling WebSocket from M2 now carries three kinds of traffic: signaling messages, presence updates with heartbeats, and ephemeral hints like typing. Keep them distinguishable by a <code>kind</code> field and a small router on both ends. Durable messages still go through the outbox and the mailbox. Typing and presence never enter the outbox.</p>
+<p>The client gains a connection supervisor. It owns the WebSocket reconnect loop, presence registration, heartbeat timer, online/offline indicators, and a visible "connecting" state. A user who sees "connecting" understands why a message is still queued. A stuck spinner with no state is worse than an honest "offline, message will send when connected".</p>
+<p>The server gains a heartbeat sweep and a presence map. On a single node these are small. Write them so they can move to Redis later. The shape of the Redis version is the same: a key per device with a time to live, refreshed on heartbeat, and a publish when state changes.</p>
+<h2 id="testing-live-behavior">Testing live behavior</h2>
+<p>Test failures, not just the happy path:</p>
+<ul>
+<li>Open two profiles, confirm online and typing appear and clear.</li>
+<li>Stop the server process for ten seconds. Both clients should show offline, keep outbox messages queued, and reconnect with spread out attempts when it returns.</li>
+<li>Disconnect only the signaling WebSocket and keep the direct channel. Existing direct messages should still flow, and presence should show reconnecting or offline until the socket returns.</li>
+<li>Put a device to sleep or disable its network without closing the tab. Presence should expire after the timeout, not stay online forever. On wake, it should re-register and recover.</li>
+<li>Open two tabs for the same device and confirm unread counts do not double count.</li>
+<li>Throttle the network and confirm typing indicators time out instead of sticking.</li>
+</ul>
+<h2 id="design-lab-guide">Design lab guide</h2>
+<p>The M5 lab asks you to reason about presence at a million connections before building for it.</p>
+<p>First, estimate heartbeat load: one million sockets pinging every 30 seconds is 33,333 pings per second. Thirty thousand small messages per second is cheap for a WebSocket server tier, but writing each to a relational database is not. So presence should be kept in process memory or Redis, with a time to live, and only state transitions published to interested devices.</p>
+<p>Second, think about what happens when an instance dies. If presence lives in one process's memory, its million keys vanish with it, and clients reconnect elsewhere and re-register. That is acceptable for hints. If presence lives in Redis with a 60-second time to live, dead entries expire naturally, with up to 60 seconds of ghost presence. On graceful shutdown, delete the keys belonging to the instance. Compare those two failure modes in a short paragraph.</p>
+<p>Third, design the five-minute outage. Fifty thousand clients are waiting to reconnect. What is the backoff curve? How is jitter added? What is the maximum reconnect rate the server pool can accept? Should presence registration be batched? You do not need exact numbers, but show that you understand the burst shape. M6 will let you test it with a load generator.</p>
+<h2 id="check-yourself">Check yourself</h2>
+<p>Tick each item when you can explain it without notes.</p>
+<ul class="task-list">
+<li class="task"><label><input type="checkbox" data-task="e7119127ba" /><span class="task-text">I can explain the difference between durable facts and ephemeral hints and give two examples of each.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="a28fcc1f95" /><span class="task-text">I can describe the full lifecycle of presence from connect through heartbeat, timeout, and disconnect.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="b6760f35bf" /><span class="task-text">I can explain why heartbeats must not be written to the main database at large scale.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="c3b0cb6a19" /><span class="task-text">I can list the rules that keep a typing indicator harmless.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="91f60c2aaa" /><span class="task-text">I can write a reconnect loop with exponential backoff and jitter and explain why jitter matters after an outage.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="653887b601" /><span class="task-text">I can say where unread counts should come from and why.</span></label></li>
+</ul>
+<h3 id="answer-guide">Answer guide</h3>
+<ol type="1">
+<li>Durable facts are messages, delivery acks, and read receipts. They are persisted, retried, and deduplicated. Ephemeral hints are presence, typing indicators, and live connection state. Losing a hint only makes the UI briefly wrong, so hints are best effort, expire on the receiver, and never change message state.</li>
+<li>A device opens its socket, authenticates, and registers in the presence map. Heartbeats refresh its last-seen time. A sweep removes entries that miss their timeout, catching half-open connections. A close removes the entry immediately. Offline state records the last-seen time. Recovery means registering again on every reconnect.</li>
+<li>At one million connections and a 30-second interval, heartbeats are about 33,000 per second. Writing that to Postgres would compete with real message writes and disk. Presence belongs in memory or a key-value store with expiry.</li>
+<li>Typing goes direct when possible or over the server WebSocket for forwarding only. It is never stored in the mailbox, never retried, throttled on send, and expired on the receiver after a few seconds. On reconnect it is not replayed.</li>
+<li>On a drop, retry with exponential backoff and random jitter, reset on success, and attempt immediately when the browser reports the network is back. Jitter spreads many simultaneous reconnects over time so a recovering server is not hit by every client at once.</li>
+<li>Unread counts derive from messages in the local inbox above the conversation's read cursor. The read cursor advances when the chat is open and visible, which also triggers a read receipt. Recompute from the inbox if the badge ever disagrees.</li>
+</ol>
+<p>When these feel solid, return to the course and start the M5 build tasks.</p>
+
+      </article>
+
+      <footer class="page-footer">
+        <p>Built from <code>docs/lessons/m5-presence.md</code> with <code>scripts/build-reading.mjs</code>.</p>
+        <div class="footer-links"><a href="m4.html">← M4 lesson</a><span class="footer-sep" aria-hidden="true">·</span><a href="m6.html">M6 lesson →</a></div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+/* MomoSend reading theme behaviour. Inlined into generated HTML pages. */
+
+(function () {
+  "use strict";
+
+  var doc = document.documentElement;
+
+  /* Theme toggle */
+
+  var themeBtn = document.getElementById("theme-toggle");
+
+  function syncThemeButton() {
+    if (!themeBtn) return;
+    var dark = doc.dataset.theme === "dark";
+    var label = dark ? "Switch to light theme" : "Switch to dark theme";
+    themeBtn.setAttribute("aria-label", label);
+    themeBtn.setAttribute("title", label);
+  }
+
+  syncThemeButton();
+
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var next = doc.dataset.theme === "dark" ? "light" : "dark";
+      doc.dataset.theme = next;
+      try {
+        localStorage.setItem("momosend-theme", next);
+      } catch (e) {
+        /* Storage can be blocked; the toggle still works for this page. */
+      }
+      syncThemeButton();
+    });
+  }
+
+  /* Reading progress and active table of contents entry */
+
+  var progressFill = document.getElementById("reading-progress-fill");
+  var headings = Array.prototype.slice.call(
+    document.querySelectorAll(".prose h2[id], .prose h3[id]")
+  );
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc-link[href^='#']"));
+  var activeId = null;
+  var ticking = false;
+
+  function updateActiveToc() {
+    if (!headings.length) return;
+    var current = headings[0].id;
+    for (var i = 0; i < headings.length; i++) {
+      if (headings[i].getBoundingClientRect().top <= 110) {
+        current = headings[i].id;
+      } else {
+        break;
+      }
+    }
+    if (current === activeId) return;
+    activeId = current;
+    tocLinks.forEach(function (link) {
+      var on = link.getAttribute("href") === "#" + current;
+      link.classList.toggle("is-active", on);
+      if (on) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  }
+
+  function onScroll() {
+    ticking = false;
+    if (progressFill) {
+      var max = doc.scrollHeight - window.innerHeight;
+      var ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      progressFill.style.transform = "scaleX(" + ratio + ")";
+    }
+    updateActiveToc();
+  }
+
+  function requestScrollUpdate() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(onScroll);
+    }
+  }
+
+  window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+  window.addEventListener("resize", requestScrollUpdate, { passive: true });
+
+  /* Task checkboxes with saved progress */
+
+  var TASK_KEY = "momosend-progress-v1";
+  var stored = {};
+  try {
+    stored = JSON.parse(localStorage.getItem(TASK_KEY) || "{}") || {};
+  } catch (e) {
+    stored = {};
+  }
+
+  var boxes = Array.prototype.slice.call(
+    document.querySelectorAll("input[type='checkbox'][data-task]")
+  );
+
+  function saveTasks() {
+    try {
+      localStorage.setItem(TASK_KEY, JSON.stringify(stored));
+    } catch (e) {
+      /* Progress still updates on this page. */
+    }
+  }
+
+  function refreshTasks() {
+    var done = 0;
+    boxes.forEach(function (box) {
+      var on = Boolean(stored[box.dataset.task]);
+      box.checked = on;
+      var li = box.closest("li");
+      if (li) li.classList.toggle("is-done", on);
+      if (on) done++;
+    });
+
+    var total = boxes.length;
+    var trackers = Array.prototype.slice.call(document.querySelectorAll(".tracker"));
+    trackers.forEach(function (tracker) {
+      tracker.hidden = total === 0;
+      var unit = tracker.dataset.unit || "tasks";
+      tracker.querySelectorAll(".tracker-count").forEach(function (el) {
+        el.textContent = done + " of " + total + " " + unit + " done";
+      });
+      tracker.querySelectorAll(".tracker-bar-fill").forEach(function (el) {
+        el.style.transform = "scaleX(" + (total ? done / total : 0) + ")";
+      });
+      tracker.querySelectorAll(".tracker-bar").forEach(function (el) {
+        el.setAttribute("aria-valuemax", String(total));
+        el.setAttribute("aria-valuenow", String(done));
+      });
+    });
+  }
+
+  boxes.forEach(function (box) {
+    box.addEventListener("change", function () {
+      if (box.checked) {
+        stored[box.dataset.task] = true;
+      } else {
+        delete stored[box.dataset.task];
+      }
+      saveTasks();
+      refreshTasks();
+    });
+  });
+
+  document.querySelectorAll(".tracker-reset").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      stored = {};
+      saveTasks();
+      refreshTasks();
+    });
+  });
+
+  refreshTasks();
+
+  /* Close the mobile contents panel after jumping to a section */
+
+  document.querySelectorAll(".mobile-toc a[href^='#']").forEach(function (link) {
+    link.addEventListener("click", function () {
+      var details = link.closest("details");
+      if (details) details.open = false;
+    });
+  });
+
+  onScroll();
+})();
+
+  </script>
+</body>
+</html>

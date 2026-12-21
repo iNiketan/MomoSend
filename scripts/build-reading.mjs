@@ -5,35 +5,155 @@
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(scriptDir, "..");
 
+const lessonSpecs = [
+  {
+    num: 0,
+    slug: "m0",
+    src: "docs/lessons/m0-foundations.md",
+    name: "How systems are designed, and project setup",
+    blurb:
+      "Lesson M0: requirements, back-of-envelope estimates, envelopes, ADRs, and the project skeleton for MomoSend.",
+  },
+  {
+    num: 1,
+    slug: "m1",
+    src: "docs/lessons/m1-mailbox.md",
+    name: "One server and the mailbox",
+    blurb:
+      "Lesson M1: HTTP request flow, SQLite schema, at-least-once delivery, idempotency, cursors, and the offline delivery test.",
+  },
+  {
+    num: 2,
+    slug: "m2",
+    src: "docs/lessons/m2-p2p.md",
+    name: "Direct P2P and the server's role",
+    blurb:
+      "Lesson M2: NAT, STUN, TURN, WebRTC signaling, the client connection manager, and fallback triggers.",
+  },
+  {
+    num: 3,
+    slug: "m3",
+    src: "docs/lessons/m3-reliability.md",
+    name: "Reliable messaging",
+    blurb:
+      "Lesson M3: message state machines, acknowledgement layers, deduplication, ordering, backoff with jitter, and read receipts.",
+  },
+  {
+    num: 4,
+    slug: "m4",
+    src: "docs/lessons/m4-encryption.md",
+    name: "End-to-end encryption and trust",
+    blurb:
+      "Lesson M4: AEAD, key exchange, safety numbers, man-in-the-middle attacks, forward secrecy, and metadata.",
+  },
+  {
+    num: 5,
+    slug: "m5",
+    src: "docs/lessons/m5-presence.md",
+    name: "Presence and live signals",
+    blurb:
+      "Lesson M5: durable facts versus ephemeral hints, heartbeats, typing indicators, reconnect storms, and unread counts.",
+  },
+  {
+    num: 6,
+    slug: "m6",
+    src: "docs/lessons/m6-load-balancing.md",
+    name: "Load balancing and the realtime tier",
+    blurb:
+      "Lesson M6: layer 4 and layer 7 load balancing, algorithms, health checks, WebSockets behind a balancer, Redis fan-out, graceful shutdown, and load testing.",
+  },
+  {
+    num: 7,
+    slug: "m7",
+    src: "docs/lessons/m7-data-at-scale.md",
+    name: "The data layer at scale",
+    blurb:
+      "Lesson M7: query plans, indexes, connection pools, replication, sharding, caching, queues, and consistency choices.",
+  },
+  {
+    num: 8,
+    slug: "m8",
+    src: "docs/lessons/m8-production.md",
+    name: "Production readiness",
+    blurb:
+      "Lesson M8: authentication, authorization, rate limits, retention, observability, SLOs, rolling deploys, backups, and chaos testing.",
+  },
+  {
+    num: 9,
+    slug: "m9",
+    src: "docs/lessons/m9-stretch.md",
+    name: "Stretch frontiers",
+    blurb:
+      "Lesson M9: a map of group chats, encrypted attachments, push notifications, multi-device, TURN, federation, and geo distribution.",
+  },
+];
+
+const lessonFor = (num) => lessonSpecs.find((lesson) => lesson.num === num);
+
 const pages = [
   {
     src: "PLAN.md",
     out: "index.html",
     kind: "course",
+    nav: "course",
     title: "MomoSend learning and building course",
     kicker: "MomoSend · Learning course",
     description:
       "A hands-on course that teaches system design by building a peer-to-peer messenger with a self-hosted fallback server, load balancing, and production practices.",
-    tracker: true,
+    tracker: { label: "Your progress", unit: "tasks", aria: "Course tasks completed" },
   },
   {
     src: "docs/system-design-primer.md",
     out: "primer.html",
     kind: "primer",
+    nav: "primer",
     title: "System design primer · MomoSend",
     kicker: "MomoSend · Reference primer",
     description:
       "A from-scratch primer on system design, load balancing, databases, caching, queues, failure, and observability, written for the MomoSend project.",
-    tracker: false,
+    tracker: null,
   },
+  ...lessonSpecs.map((lesson) => ({
+    src: lesson.src,
+    out: `lessons/${lesson.slug}.html`,
+    kind: "lesson",
+    nav: "lessons",
+    lessonNum: lesson.num,
+    title: `M${lesson.num} lesson: ${lesson.name} · MomoSend`,
+    kicker: `MomoSend · Lesson M${lesson.num}`,
+    description: lesson.blurb,
+    tracker: { label: "Lesson check", unit: "checks", aria: "Lesson checks completed" },
+  })),
 ];
+
+// Previous and next links for the footer of each page.
+for (const page of pages) {
+  if (page.kind === "course") {
+    page.next = { to: "lessons/m0.html", label: "Start with M0 lesson →" };
+  } else if (page.kind === "primer") {
+    page.prev = { to: "index.html", label: "← Course" };
+    page.next = { to: "lessons/m0.html", label: "M0 lesson →" };
+  } else if (page.kind === "lesson") {
+    const prevLesson = lessonFor(page.lessonNum - 1);
+    const nextLesson = lessonFor(page.lessonNum + 1);
+    page.prev = prevLesson
+      ? { to: `lessons/${prevLesson.slug}.html`, label: `← M${prevLesson.num} lesson` }
+      : { to: "index.html", label: "← Course" };
+    page.next = nextLesson
+      ? { to: `lessons/${nextLesson.slug}.html`, label: `M${nextLesson.num} lesson →` }
+      : { to: "index.html", label: "Back to course →" };
+  }
+}
+
+// Map every Markdown source to its generated page so links between docs work in HTML.
+const linkMap = new Map(pages.map((page) => [path.join(root, page.src), page.out]));
 
 const css = readFileSync(path.join(scriptDir, "reading.css"), "utf8");
 const js = readFileSync(path.join(scriptDir, "reading.js"), "utf8");
@@ -56,6 +176,11 @@ function decodeEntities(text) {
     .replace(/&#x27;/g, "'");
 }
 
+function relLink(fromOut, toOut, hash = "") {
+  const rel = path.posix.relative(path.posix.dirname(fromOut), toOut);
+  return rel + hash;
+}
+
 function runPandoc(srcPath) {
   try {
     return execFileSync(
@@ -65,7 +190,9 @@ function runPandoc(srcPath) {
     );
   } catch (err) {
     if (err && err.code === "ENOENT") {
-      console.error("pandoc is required to build the reading pages: https://pandoc.org/installing.html");
+      console.error(
+        "pandoc is required to build the reading pages: https://pandoc.org/installing.html"
+      );
       process.exit(1);
     }
     throw err;
@@ -99,23 +226,36 @@ function buildToc(headings) {
   return `<ul class="toc-list">${items}</ul>`;
 }
 
-const trackerHtml = `<div class="tracker">
-        <p class="tracker-title">Your progress</p>
-        <p class="tracker-count">0 of 0 tasks done</p>
-        <div class="tracker-bar" role="progressbar" aria-label="Course tasks completed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="tracker-bar-fill"></span></div>
+function trackerHtml(tracker) {
+  return `<div class="tracker" data-unit="${escapeHtml(tracker.unit)}">
+        <p class="tracker-title">${escapeHtml(tracker.label)}</p>
+        <p class="tracker-count">0 of 0 ${escapeHtml(tracker.unit)} done</p>
+        <div class="tracker-bar" role="progressbar" aria-label="${escapeHtml(tracker.aria)}" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="tracker-bar-fill"></span></div>
         <button class="tracker-reset" type="button">Reset progress</button>
       </div>`;
+}
 
 function transformBody(raw, page) {
   let body = raw;
 
-  // Point Markdown cross-links at the HTML pages.
+  // Keep the friendly link text for the primer link in the course intro.
   body = body.replace(
     /<a href="docs\/system-design-primer\.md">docs\/system-design-primer\.md<\/a>/g,
-    '<a href="primer.html">System design primer</a>'
+    '<a href="docs/system-design-primer.md">System design primer</a>'
   );
-  body = body.replace(/href="docs\/system-design-primer\.md"/g, 'href="primer.html"');
-  body = body.replace(/href="PLAN\.md"/g, 'href="index.html"');
+
+  // Rewrite links to Markdown sources so they point at the matching HTML page.
+  body = body.replace(/href="([^"]+)"/g, (match, href) => {
+    if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(href) || !href.includes(".md")) {
+      return match;
+    }
+    const [filePart, hash] = href.split("#");
+    if (!filePart.endsWith(".md")) return match;
+    const abs = path.resolve(path.dirname(path.join(root, page.src)), filePart);
+    const target = linkMap.get(abs);
+    if (!target) return match;
+    return `href="${relLink(page.out, target)}${hash ? `#${hash}` : ""}"`;
+  });
 
   // Section rules before headings are redundant with the heading border.
   body = body.replace(/<hr\s*\/?>\s*(?=<h2)/g, "");
@@ -163,14 +303,25 @@ function transformBody(raw, page) {
 }
 
 function renderPage(page, body, headings) {
-  const other =
-    page.kind === "course"
-      ? { href: "primer.html", label: "Next: System design primer →" }
-      : { href: "index.html", label: "← Back to the course" };
   const toc = buildToc(headings);
-  const tracker = page.tracker ? trackerHtml : "";
+  const tracker = page.tracker ? trackerHtml(page.tracker) : "";
   const mobileSummary = page.tracker ? "Contents &amp; progress" : "Contents";
-  const isCourse = page.kind === "course";
+
+  const homeHref = relLink(page.out, "index.html");
+  const lessonsHref = relLink(page.out, "index.html", "#lessons");
+  const primerHref = relLink(page.out, "primer.html");
+
+  const navLink = (key, href, label) =>
+    `<a href="${href}"${page.nav === key ? ' class="is-active" aria-current="page"' : ""}>${label}</a>`;
+
+  const footerParts = [];
+  if (page.prev) {
+    footerParts.push(`<a href="${relLink(page.out, page.prev.to)}">${escapeHtml(page.prev.label)}</a>`);
+  }
+  if (page.next) {
+    footerParts.push(`<a href="${relLink(page.out, page.next.to)}">${escapeHtml(page.next.label)}</a>`);
+  }
+  const footerLinks = `<div class="footer-links">${footerParts.join('<span class="footer-sep" aria-hidden="true">·</span>')}</div>`;
 
   const headThemeScript = `(function(){try{var t=localStorage.getItem("momosend-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="light";}})();`;
 
@@ -192,13 +343,14 @@ ${css}
   <div class="reading-progress" aria-hidden="true"><div class="reading-progress-fill" id="reading-progress-fill"></div></div>
 
   <header class="topbar">
-    <a class="brand" href="index.html" aria-label="MomoSend home">
+    <a class="brand" href="${homeHref}" aria-label="MomoSend home">
       <span class="brand-mark" aria-hidden="true">M</span>
       <span class="brand-text">MomoSend</span>
     </a>
     <nav class="topnav" aria-label="Primary">
-      <a href="index.html"${isCourse ? ' class="is-active" aria-current="page"' : ""}>Course</a>
-      <a href="primer.html"${!isCourse ? ' class="is-active" aria-current="page"' : ""}>Primer</a>
+      ${navLink("course", homeHref, "Course")}
+      ${navLink("lessons", lessonsHref, "Lessons")}
+      ${navLink("primer", primerHref, "Primer")}
       <a href="https://github.com/iNiketan/MomoSend" rel="noopener">GitHub</a>
       <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -229,7 +381,7 @@ ${body}
 
       <footer class="page-footer">
         <p>Built from <code>${page.src}</code> with <code>scripts/build-reading.mjs</code>.</p>
-        <a href="${other.href}">${other.label}</a>
+        ${footerLinks}
       </footer>
     </main>
   </div>
@@ -248,7 +400,11 @@ for (const page of pages) {
   const fragment = runPandoc(srcPath);
   const { body, headings } = transformBody(fragment, page);
   const html = renderPage(page, body, headings);
+  mkdirSync(path.dirname(outPath), { recursive: true });
   writeFileSync(outPath, html, "utf8");
   const taskCount = (fragment.match(/<input type="checkbox" \/>/g) || []).length;
-  console.log(`${page.out}  <-  ${page.src}  (${headings.length} headings, ${taskCount} tasks)`);
+  const unit = page.tracker ? page.tracker.unit : "tasks";
+  console.log(
+    `${page.out}  <-  ${page.src}  (${headings.length} headings, ${taskCount} ${unit})`
+  );
 }

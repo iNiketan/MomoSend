@@ -2,7 +2,7 @@
 
 This course teaches system design by building MomoSend, a 1:1 peer-to-peer messenger with a self-hosted fallback server. You do not need prior system design knowledge. Each concept is introduced in plain language at the moment you need it, then used in code, then stretched in a design exercise.
 
-Pair this file with [docs/system-design-primer.md](docs/system-design-primer.md). The primer explains the vocabulary: load balancing, state, queues, caching, consistency, failure, observability. Read sections 1 to 4 before module 0 and return to it as modules point to it.
+Pair this file with [docs/system-design-primer.md](docs/system-design-primer.md). The primer explains the vocabulary: load balancing, state, queues, caching, consistency, failure, observability. Read sections 1 to 4 before module 0 and return to it as modules point to it. Every module also has a full lesson with explanations, worked examples, and check-yourself questions; see [Lessons](#lessons).
 
 ## How the course works
 
@@ -107,6 +107,23 @@ Alternatives that also fit: Go with libp2p, Rust with iroh, Flutter with a Rust 
 | 8 | Production readiness | Service survives failures, has limits, metrics, SLOs, backups | Auth, limits, observability, chaos, deployment |
 | 9 | Stretch frontiers | Pick what interests you | Groups, media, push, multi-device, geo |
 
+## Lessons
+
+Each module has a full lesson with explanations, worked examples, common mistakes, and check-yourself questions. You can read ahead; the build tasks tell you when a concept is needed. Each lesson is linked from its module below.
+
+| Module | Lesson | What it covers |
+| --- | --- | --- |
+| M0 | [How systems are designed](docs/lessons/m0-foundations.md) | Design loop, requirements, estimates, envelope, ADRs |
+| M1 | [One server and the mailbox](docs/lessons/m1-mailbox.md) | Requests, SQLite schema, delivery semantics, idempotency, cursors |
+| M2 | [Direct P2P and the server's role](docs/lessons/m2-p2p.md) | NAT, STUN, TURN, signaling, connection manager, fallbacks |
+| M3 | [Reliable messaging](docs/lessons/m3-reliability.md) | State machine, ack layers, ordering, backoff, read receipts |
+| M4 | [End-to-end encryption and trust](docs/lessons/m4-encryption.md) | AEAD, key exchange, safety numbers, forward secrecy, metadata |
+| M5 | [Presence and live signals](docs/lessons/m5-presence.md) | Heartbeats, typing, reconnect storms, unread counts |
+| M6 | [Load balancing and the realtime tier](docs/lessons/m6-load-balancing.md) | L4 and L7, algorithms, health checks, Redis fan-out, load tests |
+| M7 | [The data layer at scale](docs/lessons/m7-data-at-scale.md) | Query plans, indexes, replication, sharding, caches, queues |
+| M8 | [Production readiness](docs/lessons/m8-production.md) | Auth, rate limits, retention, observability, SLOs, chaos, backups |
+| M9 | [Stretch frontiers](docs/lessons/m9-stretch.md) | Groups, attachments, push, multi-device, TURN, federation, geo |
+
 ---
 
 ## M0. How systems are designed, and project setup
@@ -114,6 +131,8 @@ Alternatives that also fit: Go with libp2p, Rust with iroh, Flutter with a Rust 
 Goal: learn the design loop, write down what MomoSend is, estimate its size, and get an empty loop running: server starts, client opens, CI checks every push.
 
 Primer sections: 1, 2, 3, 8.
+
+Lesson: [M0 lesson](docs/lessons/m0-foundations.md). Read it before starting the learn items below, or alongside them.
 
 Learn:
 
@@ -151,6 +170,8 @@ Can explain: why requirements come before technology, and what a bottleneck is.
 Goal: two clients chat through your local server. If the recipient is offline, the message waits and arrives on reconnect. No P2P yet. This is rung 0.
 
 Primer sections: 2, 3, 5.
+
+Lesson: [M1 lesson](docs/lessons/m1-mailbox.md). Read it before starting the learn items below, or alongside them.
 
 Learn:
 
@@ -191,6 +212,8 @@ Goal: when both peers are online, messages travel directly between devices. The 
 
 Primer sections: 3, 4, 7.
 
+Lesson: [M2 lesson](docs/lessons/m2-p2p.md). Read it before starting the learn items below, or alongside them.
+
 Learn:
 
 - Peer-to-peer versus client-server. What direct connections save the server, and what they do not.
@@ -228,6 +251,8 @@ Goal: every message has a visible state, arrives exactly once in effect, and sta
 
 Primer sections: 2, 5, 7.
 
+Lesson: [M3 lesson](docs/lessons/m3-reliability.md). Read it before starting the learn items below, or alongside them.
+
 Learn:
 
 - Acknowledgement layers. Server receipt says nothing about the recipient reading the message.
@@ -263,6 +288,8 @@ Can explain: how a message can be sent twice over the wire but appear once, and 
 Goal: plaintext exists only on the two devices. The server and its database see ciphertext.
 
 Primer sections: 5, 7.
+
+Lesson: [M4 lesson](docs/lessons/m4-encryption.md). Read it before starting the learn items below, or alongside them.
 
 Learn:
 
@@ -302,6 +329,8 @@ Goal: the app feels live without weakening the delivery guarantees.
 
 Primer sections: 2, 4, 7.
 
+Lesson: [M5 lesson](docs/lessons/m5-presence.md). Read it before starting the learn items below, or alongside them.
+
 Learn:
 
 - Durable versus ephemeral data. Typing and presence are hints. Messages are facts. Never let a hint change message state.
@@ -334,6 +363,8 @@ Can explain: why a typing indicator must never be queued in the mailbox, and how
 Goal: move from one server to several app servers behind a load balancer, share state through Redis and Postgres, and keep messages reliable when an instance is killed under load. This is rung 2 and the heart of the course.
 
 Primer sections: 3, 4, 5, 6, 7.
+
+Lesson: [M6 lesson](docs/lessons/m6-load-balancing.md). Read it before starting the learn items below, or alongside them.
 
 Learn:
 
@@ -383,6 +414,8 @@ Goal: understand how storage grows past one database, and add each tool only whe
 
 Primer sections: 5, 6, 8.
 
+Lesson: [M7 lesson](docs/lessons/m7-data-at-scale.md). Read it before starting the learn items below, or alongside them.
+
 Learn:
 
 - Postgres at scale: indexes, query plans, connection pooling, transactions. Why a connection pool is mandatory once many app servers exist.
@@ -414,6 +447,8 @@ Can explain: why you shard messages by conversation rather than by time, what re
 Goal: run the service reliably, securely, and know when it is broken. This is rung 4.
 
 Primer sections: 7, 8.
+
+Lesson: [M8 lesson](docs/lessons/m8-production.md). Read it before starting the learn items below, or alongside them.
 
 Learn:
 
@@ -448,7 +483,7 @@ Can explain: what users experience when Redis dies versus when Postgres dies, wh
 
 ## M9. Stretch frontiers
 
-Pick these only after M8. Each one becomes its own module with its own lessons, build tasks, and design lab.
+Pick these only after M8. Each one becomes its own module with its own lessons, build tasks, and design lab. The [M9 lesson](docs/lessons/m9-stretch.md) gives an overview of each frontier so you can choose one.
 
 - Group chats. Fan-out strategies, sender keys, membership changes, ordering across many senders.
 - Encrypted attachments. Blob storage, chunking, keys in the message, content addressing.
@@ -471,6 +506,7 @@ docs/design/000-capacity.md   capacity estimates from M0
 docs/design/001-data-at-scale.md   data scaling design from M7
 docs/design/002-failure-modes.md   failure table and threat model from M8
 docs/system-design-primer.md  vocabulary and load balancing reference
+docs/lessons/                 one full lesson per module, M0 to M9
 server/                       local server
 client/                       web client
 shared/                       envelope types and protocol definitions

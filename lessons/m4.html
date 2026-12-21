@@ -1,0 +1,1260 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>M4 lesson: End-to-end encryption and trust · MomoSend</title>
+  <meta name="description" content="Lesson M4: AEAD, key exchange, safety numbers, man-in-the-middle attacks, forward secrecy, and metadata." />
+  <meta name="color-scheme" content="light dark" />
+  <script>(function(){try{var t=localStorage.getItem("momosend-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="light";}})();</script>
+  <style>
+/* MomoSend reading theme. Inlined into generated HTML pages. */
+
+:root {
+  color-scheme: light;
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --surface-2: #f4f1ea;
+  --text: #1d2329;
+  --text-soft: #3c4650;
+  --muted: #66717c;
+  --border: #e4dfd2;
+  --border-strong: #d3ccba;
+  --accent: #0c6b60;
+  --accent-strong: #084f47;
+  --accent-soft: #e2f1ee;
+  --code-bg: #f3f0e8;
+  --code-border: #e2dccd;
+  --topbar-bg: rgba(251, 250, 247, 0.86);
+  --shadow: 0 1px 2px rgba(24, 30, 36, 0.04), 0 10px 28px rgba(24, 30, 36, 0.06);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101416;
+  --surface: #171c1f;
+  --surface-2: #1d2327;
+  --text: #e8e4dc;
+  --text-soft: #c9c4ba;
+  --muted: #96a1aa;
+  --border: #2a3238;
+  --border-strong: #3a444c;
+  --accent: #62cdbb;
+  --accent-strong: #8fe0d2;
+  --accent-soft: #13312c;
+  --code-bg: #1a2125;
+  --code-border: #2a3238;
+  --topbar-bg: rgba(16, 20, 22, 0.86);
+  --shadow: none;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 86px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.68;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--accent-strong);
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.5rem 0.9rem;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.5rem;
+}
+
+/* Reading progress bar */
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.reading-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* Top bar */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem clamp(1rem, 3vw, 2rem);
+  background: var(--topbar-bg);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--text);
+}
+
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .brand-mark {
+  color: #0c1413;
+}
+
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+}
+
+.topnav a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.42rem 0.7rem;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.topnav a:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.topnav a.is-active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin-left: 0.25rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.icon-btn svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.icon-sun {
+  display: none;
+}
+
+.icon-moon {
+  display: block;
+}
+
+:root[data-theme="dark"] .icon-sun {
+  display: block;
+}
+
+:root[data-theme="dark"] .icon-moon {
+  display: none;
+}
+
+/* Layout */
+
+.layout {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 2.2rem clamp(1.25rem, 3vw, 2.5rem) 5rem;
+}
+
+.sidebar {
+  position: sticky;
+  top: 5.2rem;
+  align-self: start;
+  max-height: calc(100vh - 6.2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 0.35rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.sidebar-label {
+  margin: 0 0 0.6rem 0.6rem;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.toc-list,
+.toc-sublist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc-list > li {
+  margin: 0.05rem 0;
+}
+
+.toc-link {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  line-height: 1.35;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.36rem 0.6rem;
+  border-left: 2px solid transparent;
+  border-radius: 0 7px 7px 0;
+}
+
+.toc-link:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.toc-link.is-active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.toc-sublist {
+  margin: 0.1rem 0 0.35rem;
+}
+
+.toc-h3 {
+  padding-left: 1.15rem;
+  font-size: 0.79rem;
+}
+
+/* Progress tracker */
+
+.tracker {
+  margin-top: 1.5rem;
+  padding: 1rem 1.05rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.tracker-title {
+  margin: 0 0 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.tracker-count {
+  margin: 0 0 0.55rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.tracker-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.tracker-bar-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.25s ease;
+}
+
+.tracker-reset {
+  margin-top: 0.7rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.78rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.tracker-reset:hover {
+  color: var(--accent);
+}
+
+/* Article */
+
+.content {
+  min-width: 0;
+}
+
+.prose {
+  max-width: 780px;
+}
+
+.kicker {
+  margin: 0 0 0.8rem;
+  font-family: var(--sans);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.prose h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.05rem, 4.4vw, 2.8rem);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.prose > h1 + p {
+  font-size: 1.14rem;
+  line-height: 1.6;
+  color: var(--text-soft);
+  margin-bottom: 1.2em;
+}
+
+.prose h2,
+.prose h3 {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.prose h2 {
+  margin: 3rem 0 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  font-size: clamp(1.5rem, 2.4vw, 1.8rem);
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 86px;
+}
+
+.prose h3 {
+  margin: 2rem 0 0.75rem;
+  font-family: var(--sans);
+  font-size: 1.08rem;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  scroll-margin-top: 86px;
+}
+
+.prose p {
+  margin: 0 0 1.1em;
+}
+
+.prose strong {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 1.15em;
+  padding-left: 1.35em;
+}
+
+.prose li {
+  margin: 0.32em 0;
+  padding-left: 0.15em;
+}
+
+.prose li > ul,
+.prose li > ol {
+  margin-top: 0.3em;
+  margin-bottom: 0.3em;
+}
+
+.prose li::marker {
+  color: var(--muted);
+}
+
+.prose code {
+  font-family: var(--mono);
+  font-size: 0.84em;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 5px;
+  padding: 0.1em 0.36em;
+  overflow-wrap: anywhere;
+}
+
+.prose pre {
+  margin: 1.4rem 0;
+  padding: 1rem 1.15rem;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 10px;
+  overflow-x: auto;
+  font-size: 0.83rem;
+  line-height: 1.55;
+  tab-size: 2;
+}
+
+.prose pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+
+.prose hr {
+  margin: 2.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.prose blockquote {
+  margin: 1.4rem 0;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--accent);
+  color: var(--text-soft);
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Tables */
+
+.table-wrap {
+  margin: 1.4rem 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.prose th,
+.prose td {
+  padding: 0.62rem 0.85rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.prose th {
+  background: var(--surface-2);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.prose tr:last-child td {
+  border-bottom: 0;
+}
+
+.prose td code {
+  font-size: 0.82em;
+}
+
+/* Task checklists */
+
+.prose ul.task-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 1rem 0 1.4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+}
+
+.prose ul.task-list li.task {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.prose ul.task-list li.task label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  min-width: 0;
+  padding: 0.62rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 0.97em;
+  line-height: 1.55;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.prose ul.task-list li.task label:hover {
+  border-color: var(--accent);
+}
+
+.prose ul.task-list .task-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.prose ul.task-list input[type="checkbox"] {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0.28rem 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.prose ul.task-list li.task.is-done label {
+  background: var(--surface-2);
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.prose ul.task-list li.task.is-done label code {
+  opacity: 0.82;
+}
+
+/* Mobile contents */
+
+.mobile-bar {
+  display: none;
+}
+
+.mobile-toc {
+  font-family: var(--sans);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.5rem 0.9rem;
+  margin-bottom: 1.8rem;
+  box-shadow: var(--shadow);
+}
+
+.mobile-toc summary {
+  cursor: pointer;
+  padding: 0.4rem 0;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.mobile-toc[open] summary {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.5rem;
+}
+
+.mobile-toc .toc-wrap {
+  max-height: 55vh;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.mobile-toc .toc-link {
+  padding: 0.45rem 0.55rem;
+  font-size: 0.88rem;
+}
+
+.mobile-toc .tracker {
+  box-shadow: none;
+  margin: 0.75rem 0 0.25rem;
+}
+
+/* Footer */
+
+.page-footer {
+  max-width: 780px;
+  margin-top: 3.2rem;
+  padding-top: 1.3rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.page-footer p {
+  margin: 0;
+}
+
+.page-footer code {
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+
+.page-footer a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.page-footer a:hover {
+  text-decoration: underline;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+}
+
+.footer-sep {
+  color: var(--border-strong);
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    max-width: 860px;
+    padding-top: 1.4rem;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .mobile-bar {
+    display: block;
+  }
+
+  .prose {
+    max-width: none;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    font-size: 17px;
+  }
+
+  .topbar {
+    padding: 0.6rem 0.85rem;
+  }
+
+  .topnav {
+    gap: 0.05rem;
+    font-size: 0.84rem;
+  }
+
+  .topnav a {
+    padding: 0.4rem 0.5rem;
+  }
+
+  .layout {
+    padding-left: 1.05rem;
+    padding-right: 1.05rem;
+    padding-bottom: 4rem;
+  }
+
+  .prose h2 {
+    margin-top: 2.4rem;
+    padding-top: 1.25rem;
+  }
+
+  .prose pre {
+    font-size: 0.78rem;
+    padding: 0.85rem 0.9rem;
+  }
+
+  .prose ul.task-list li.task label {
+    padding: 0.58rem 0.65rem;
+  }
+}
+
+@media (max-width: 440px) {
+  .brand-text {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .tracker-bar-fill,
+  .prose ul.task-list li.task label {
+    transition: none;
+  }
+}
+
+@media print {
+  .reading-progress,
+  .topbar,
+  .sidebar,
+  .mobile-bar,
+  .tracker,
+  .page-footer {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+    font-size: 11pt;
+  }
+
+  .layout {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+
+  .prose {
+    max-width: none;
+  }
+
+  .prose pre,
+  .table-wrap {
+    break-inside: avoid;
+  }
+
+  .prose h2,
+  .prose h3 {
+    break-after: avoid;
+  }
+
+  a {
+    color: #000000;
+  }
+}
+
+  </style>
+</head>
+<body data-page="lesson">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="reading-progress" aria-hidden="true"><div class="reading-progress-fill" id="reading-progress-fill"></div></div>
+
+  <header class="topbar">
+    <a class="brand" href="../index.html" aria-label="MomoSend home">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="brand-text">MomoSend</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../index.html">Course</a>
+      <a href="../index.html#lessons" class="is-active" aria-current="page">Lessons</a>
+      <a href="../primer.html">Primer</a>
+      <a href="https://github.com/iNiketan/MomoSend" rel="noopener">GitHub</a>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="On this page">
+      <p class="sidebar-label">On this page</p>
+      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#what-end-to-end-encryption-protects-and-what-it-does-not">What end-to-end encryption protects and what it does not</a></li><li><a class="toc-link toc-h2" href="#the-crypto-building-blocks-in-plain-words">The crypto building blocks, in plain words</a></li><li><a class="toc-link toc-h2" href="#keys-on-devices-and-in-the-directory">Keys on devices and in the directory</a></li><li><a class="toc-link toc-h2" href="#encrypting-one-message">Encrypting one message</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#offline-delivery-already-works-this-way">Offline delivery already works this way</a></li></ul></li><li><a class="toc-link toc-h2" href="#the-man-in-the-middle">The man in the middle</a></li><li><a class="toc-link toc-h2" href="#forward-secrecy-and-post-compromise-security">Forward secrecy and post-compromise security</a></li><li><a class="toc-link toc-h2" href="#metadata-and-product-costs">Metadata and product costs</a></li><li><a class="toc-link toc-h2" href="#practical-libsodium-notes">Practical libsodium notes</a></li><li><a class="toc-link toc-h2" href="#design-lab-guide">Design lab guide</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul>
+      <div class="tracker" data-unit="checks">
+        <p class="tracker-title">Lesson check</p>
+        <p class="tracker-count">0 of 0 checks done</p>
+        <div class="tracker-bar" role="progressbar" aria-label="Lesson checks completed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="tracker-bar-fill"></span></div>
+        <button class="tracker-reset" type="button">Reset progress</button>
+      </div>
+    </aside>
+
+    <main class="content" id="content">
+      <div class="mobile-bar">
+        <details class="mobile-toc">
+          <summary>Contents &amp; progress</summary>
+          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#what-end-to-end-encryption-protects-and-what-it-does-not">What end-to-end encryption protects and what it does not</a></li><li><a class="toc-link toc-h2" href="#the-crypto-building-blocks-in-plain-words">The crypto building blocks, in plain words</a></li><li><a class="toc-link toc-h2" href="#keys-on-devices-and-in-the-directory">Keys on devices and in the directory</a></li><li><a class="toc-link toc-h2" href="#encrypting-one-message">Encrypting one message</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#offline-delivery-already-works-this-way">Offline delivery already works this way</a></li></ul></li><li><a class="toc-link toc-h2" href="#the-man-in-the-middle">The man in the middle</a></li><li><a class="toc-link toc-h2" href="#forward-secrecy-and-post-compromise-security">Forward secrecy and post-compromise security</a></li><li><a class="toc-link toc-h2" href="#metadata-and-product-costs">Metadata and product costs</a></li><li><a class="toc-link toc-h2" href="#practical-libsodium-notes">Practical libsodium notes</a></li><li><a class="toc-link toc-h2" href="#design-lab-guide">Design lab guide</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul></div>
+          <div class="tracker" data-unit="checks">
+        <p class="tracker-title">Lesson check</p>
+        <p class="tracker-count">0 of 0 checks done</p>
+        <div class="tracker-bar" role="progressbar" aria-label="Lesson checks completed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="tracker-bar-fill"></span></div>
+        <button class="tracker-reset" type="button">Reset progress</button>
+      </div>
+        </details>
+      </div>
+
+      <article class="prose">
+<p class="kicker">MomoSend · Lesson M4</p>
+<h1 id="m4-lesson-end-to-end-encryption-and-trust">M4 lesson: End-to-end encryption and trust</h1>
+<p>Until now the server could read every message. That was useful while debugging. M4 changes the trust model: message bodies are encrypted on the sender's device and decrypted only on the recipient's device. The server stores ciphertext it cannot read.</p>
+<p>This is the lesson where it is most tempting to invent your own crypto. Do not. Use libsodium's high-level constructions, follow the flow below, and your job is to handle keys, nonces, identity verification, and metadata honestly.</p>
+<p>Read primer sections 5 and 7 alongside this lesson.</p>
+<h2 id="what-end-to-end-encryption-protects-and-what-it-does-not">What end-to-end encryption protects and what it does not</h2>
+<p>Start with the threat model. Who are you protecting messages from?</p>
+<ul>
+<li>The server and anyone who can read its database or backups.</li>
+<li>A passive network eavesdropper.</li>
+<li>A malicious relay that forwards messages.</li>
+</ul>
+<p>Who are you not protecting against? A compromised phone or browser tab. If malware or a malicious script runs where the plaintext or the private key lives, encryption does not help. Encryption protects data in transit through untrusted infrastructure, not a compromised endpoint.</p>
+<p>And what does E2EE not hide? Metadata. The server still sees which device talks to which device, when, how often, and roughly how large each message is. In M4 you keep routing fields readable on purpose so the server can route. That means the server learns a social graph even though it cannot read a word. Write that down in your architecture notes.</p>
+<h2 id="the-crypto-building-blocks-in-plain-words">The crypto building blocks, in plain words</h2>
+<p>You need three ideas.</p>
+<p>Symmetric encryption uses one key to both lock and unlock data. Modern symmetric encryption is AEAD, authenticated encryption with associated data. One key gives you confidentiality and tamper detection: if anyone changes the ciphertext or the associated data, decryption fails. The associated data is extra input that is authenticated but not encrypted, which makes it perfect for binding routing fields to the ciphertext. XChaCha20-Poly1305 is a good AEAD from libsodium. Every encryption must use a nonce, a number used once with the same key. Reusing a nonce with the same key breaks confidentiality and often integrity, so generate a fresh random 24-byte nonce for every message with XChaCha20-Poly1305.</p>
+<p>Public-key cryptography gives each device two mathematically linked keys. Anything encrypted with the public key can only be decrypted with the private key, and vice versa. Devices can publish public keys freely; private keys never leave the device.</p>
+<p>Key exchange turns public keys into a shared secret. Diffie-Hellman lets Alice combine her private key with Bob's public key, and Bob combine his private key with Alice's public key, and both arrive at the same secret value that nobody listening to the public keys can compute. X25519 is the modern curve used by libsodium.</p>
+<p>That is enough to send encrypted messages. Alice fetches Bob's public key, computes a shared secret with her private key, derives a symmetric key from it, and encrypts the message with an AEAD. Bob does the same computation from the other side and gets the same symmetric key. The server sees ciphertext and public keys.</p>
+<p>Do not implement the algebra yourself. Use libsodium through <code>libsodium-wrappers</code>. The library handles constant-time operations, key clamping, and safe defaults. Your mistakes will be in protocol design, not in the math: nonce reuse, skipping verification, or binding the wrong fields.</p>
+<h2 id="keys-on-devices-and-in-the-directory">Keys on devices and in the directory</h2>
+<p>Each device creates its keys when it is registered and stores the private key locally. Two common shapes:</p>
+<ul>
+<li>One long-term key-agreement key pair per device, used directly with libsodium's public-key box (<code>crypto_box_*</code>). Simplest to start. Safety numbers are derived from the public keys.</li>
+<li>A long-term identity signing key (Ed25519) plus a key-agreement key (X25519) whose public bundle is signed by the identity key. This is closer to how mature messengers work and makes key rotation and verification cleaner. If you choose this, the safety number covers the identity keys, and a device verifies signatures on public bundles before trusting them.</li>
+</ul>
+<p>Whichever you choose, write down what is signed by what. "The server gave me this key" is not verification.</p>
+<p>The server becomes a key directory: device id to public key bundle. It does not need private keys and must never receive them. The server is also untrusted for correctness: it could hand Alice a fake public key for Bob, substitute its own, and decrypt everything Alice sends. You cannot prevent that on the server side. You detect it on the devices with verification.</p>
+<h2 id="encrypting-one-message">Encrypting one message</h2>
+<p>Suppose Alice has a private key and Bob's correct public key. Here is one simple protocol for M4:</p>
+<ol type="1">
+<li>Alice computes a shared secret from her private key and Bob's public key, using X25519 through libsodium.</li>
+<li>Both sides derive a symmetric key from the shared secret with a key derivation function, including context: a protocol version string, the sender device id, and the recipient device id. Separate labels or separate derivations for Alice-to-Bob and Bob-to-Alice avoid key reuse across directions.</li>
+<li>Alice generates a fresh random nonce.</li>
+<li>Alice builds the associated data from the routing fields: message id, sender, recipient, and kind, encoded unambiguously.</li>
+<li>Alice encrypts the body with XChaCha20-Poly1305 using the symmetric key, nonce, and associated data.</li>
+<li>Alice sends the envelope with the routing fields in the clear and a body containing the nonce and ciphertext, for example <code>{"nonce": "...", "ciphertext": "..."}</code>.</li>
+<li>Bob receives the envelope, derives the same key, decrypts with the associated data, and checks that the envelope's id, sender, and recipient match what he expects.</li>
+</ol>
+<p>Why include associated data? It binds the ciphertext to the routing fields. If someone changes the recipient field to redirect a message, or replays a ciphertext under a different message id, decryption fails. The nonce prevents the same plaintext from producing the same ciphertext twice. The random 24-byte nonce is large enough that collisions are negligible for a long time, as long as the key is unique per device pair and direction.</p>
+<p>What the server sees after M4:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;msg-8&quot;</span><span class="fu">,</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;device-alice-7f3a&quot;</span><span class="fu">,</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;to&quot;</span><span class="fu">:</span> <span class="st">&quot;device-bob-91c2&quot;</span><span class="fu">,</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;sent_at&quot;</span><span class="fu">:</span> <span class="dv">1766000000200</span><span class="fu">,</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;message&quot;</span><span class="fu">,</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;body&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;nonce&quot;</span><span class="fu">:</span> <span class="st">&quot;+3mQ...&quot;</span><span class="fu">,</span> <span class="dt">&quot;ciphertext&quot;</span><span class="fu">:</span> <span class="st">&quot;8Kd1...&quot;</span> <span class="fu">}</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>The server still deduplicates by id, routes by recipient, and stores the row. Nothing else in M1 through M3 changes. This is the payoff of splitting envelope from body in M0.</p>
+<p>Encrypt every message kind that carries user content. Delivery acks and receipts can stay in the clear for v1 because they only contain ids, or you can encrypt them too once the session works. Typing indicators do not need encryption beyond the transport, but they should not leak more than necessary.</p>
+<h3 id="offline-delivery-already-works-this-way">Offline delivery already works this way</h3>
+<p>Bob is offline, so there is no session to establish interactively. Alice encrypts directly to Bob's published public key and puts the ciphertext in the mailbox. The server stores data it cannot open. When Bob returns, he fetches, derives the same key from his private key and Alice's public key, and decrypts.</p>
+<p>Static keys make this simple, and they come with a known limit: no forward secrecy. If Bob's private key is stolen next year, and the attacker recorded the mailbox or extracted stored ciphertexts, they can decrypt everything encrypted to that key in the past. One-time prekeys and a ratchet, discussed later, are how real messengers address that.</p>
+<h2 id="the-man-in-the-middle">The man in the middle</h2>
+<p>Your server is operated by you today, but the protocol should not rely on the server being honest. The attack is simple.</p>
+<ol type="1">
+<li>Alice asks the server for Bob's public key.</li>
+<li>A malicious server replies with a public key it controls, not Bob's.</li>
+<li>Alice encrypts the message to that key. The server decrypts it, reads it, and can re-encrypt a copy to Bob's real key and forward it. Neither Alice nor Bob notices anything in the message flow.</li>
+</ol>
+<p>No amount of clever encryption prevents this if Alice has no other way to check which key belongs to Bob. The fix is verification out of band: a code derived from both devices' identity keys that Alice and Bob compare through a channel the server does not control, such as meeting in person or a phone call.</p>
+<p>A safety number works like this:</p>
+<ol type="1">
+<li>Take both devices' public identity keys, sorted in a fixed order so both sides compute the same value.</li>
+<li>Hash them together with a domain-separated hash, for example <code>BLAKE2b("MomoSend safety number v1" || keyA || keyB)</code>.</li>
+<li>Render the hash as groups of decimal digits, for example twelve groups of five digits. Digits are easy to compare and read aloud.</li>
+<li>Both apps show the same safety number if they have the same view of each other's keys.</li>
+</ol>
+<p>If the server swapped in a different key, Alice's computed safety number and Bob's computed safety number differ. When they compare, the attack is visible. Even a shortened rendering, say 8 groups, has enough entropy for manual comparison.</p>
+<p>The verification flow:</p>
+<ul>
+<li>On first contact, store Bob's public key and mark it as unverified, alongside the safety number.</li>
+<li>Show a warning on the first chat: "Verify Bob's safety number to be sure this chat is private."</li>
+<li>Provide a way to mark a device verified after comparing the number out of band.</li>
+<li>If Bob's key changes later, show a strong warning and require re-verification. A key change is either a legitimate new device or an attack.</li>
+<li>Never silently replace a stored key without telling the user.</li>
+</ul>
+<p>Trust on first use, or TOFU, means accepting the first key seen and remembering it. It stops a passive attacker who shows up later but does not stop a server that lies from the start. Verified safety numbers are what turn TOFU into real protection against a malicious directory.</p>
+<p>For the lab, actually perform the attack. Temporarily make the server return Alice's own generated key as Bob's key, or swap Bob's published key for a fresh one. Watch Alice encrypt to the wrong key, watch Bob fail to decrypt, and watch the safety numbers differ. Then restore the correct key. Having seen it once, you will design key handling more carefully.</p>
+<h2 id="forward-secrecy-and-post-compromise-security">Forward secrecy and post-compromise security</h2>
+<p>Two properties define modern secure messaging beyond basic E2EE.</p>
+<p>Forward secrecy means that if a device's long-term private key is compromised later, past messages stay safe. A new key is used for each message or small group of messages, and old keys are deleted. An attacker who steals the current key cannot go back and decrypt old ciphertexts.</p>
+<p>Post-compromise security means that after a compromise, the conversation can recover once new keys are exchanged. If an attacker gets one ratchet state, they lose access again once the devices perform a fresh key exchange that the attacker cannot observe.</p>
+<p>Static long-term keys have neither property. Every offline message is encrypted to the same public key forever. The standard design for asynchronous messaging combines:</p>
+<ul>
+<li>Prekeys. The device uploads a signed medium-term prekey and a batch of one-time prekeys to the directory. A sender takes one prekey bundle to derive an initial shared secret for the first message, even while the recipient is offline. The server removes a one-time prekey after handing it out.</li>
+<li>A ratchet, specifically a double ratchet, which advances symmetric keys with every message and performs new Diffie-Hellman exchanges as replies arrive. Old message keys are deleted after use.</li>
+</ul>
+<p>This is the core of the Signal protocol and similar designs. It is real work to implement correctly. The course marks it as a stretch for M4, only after static-key encryption, offline delivery, and key verification all work and are tested.</p>
+<h2 id="metadata-and-product-costs">Metadata and product costs</h2>
+<p>Write down what the server knows after M4:</p>
+<ul>
+<li>Which device ids exchange messages, how often, and at what times.</li>
+<li>Message ids, sizes (approximate content length), and delivery states.</li>
+<li>Device IP addresses and online patterns, through HTTP and WebSocket connections.</li>
+<li>Public keys and device registrations.</li>
+<li>Whether messages go through the mailbox or the direct path. Direct messages bypass the server for content, though signaling and mailbox fallback still reveal some activity.</li>
+</ul>
+<p>Mitigations you could study later: padding messages to hide size, hiding sender identity from the server so it cannot build a social graph (sealed sender), routing through a TURN server that only sees encrypted packets, and minimizing retained logs. Each adds complexity and makes abuse prevention or diagnostics harder.</p>
+<p>E2EE also changes what the product can do on the server:</p>
+<ul>
+<li>The server cannot search message text, build link previews from content, or scan content for spam or malware. Search, if wanted, moves to the client.</li>
+<li>Push notifications can still say "new message from Alice" if metadata is acceptable, or nothing at all. They cannot include the body unless the client decrypts first.</li>
+<li>Account recovery gets harder. If Bob loses his private key and has no backup, nobody can decrypt his messages. The server cannot help. Decide the backup story explicitly.</li>
+<li>Multi-device is harder because each device has its own keys. That is M9 territory.</li>
+</ul>
+<p>None of these are reasons to skip E2EE. They are costs to state honestly in the design doc.</p>
+<h2 id="practical-libsodium-notes">Practical libsodium notes</h2>
+<ul>
+<li>Use <code>sodium.ready</code> before any crypto call. The wrapper library loads WebAssembly asynchronously.</li>
+<li>Generate keys with <code>crypto_box_keypair()</code> or <code>crypto_kx_keypair()</code> / <code>crypto_sign_keypair()</code>, depending on the design you picked. Generate nonces with <code>randombytes_buf(sodium.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES)</code>.</li>
+<li>Prefer one clear high-level path over mixing primitives. Either use <code>crypto_box_easy</code> / <code>crypto_box_open_easy</code> with its 24-byte nonce, or derive a key with a proper KDF and use XChaCha20-Poly1305 with associated data. Do not hand-roll your own derivation from raw hash outputs.</li>
+<li>Encode keys, nonces, and ciphertext as base64 or hex for JSON transport. Pick one encoding and stick to it.</li>
+<li>Compare values in constant time only where libsodium provides it; for UI-level things like message ids, normal comparison is fine.</li>
+<li>Keep private keys out of logs, error messages, URLs, and analytics.</li>
+<li>In a browser, store private keys in IndexedDB for the learning build and note that any script on the same origin can read them. A production client would use hardware-backed or non-extractable keys where available.</li>
+</ul>
+<h2 id="design-lab-guide">Design lab guide</h2>
+<p>For the M4 design lab, write a short document with three parts.</p>
+<p>First, a table of knowledge:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Server knows it</th>
+<th>Server can tamper with it</th>
+<th>Protected by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Message content</td>
+<td>No, only ciphertext</td>
+<td>Can drop or replace ciphertext, detection causes decrypt failure</td>
+<td>AEAD, keys</td>
+</tr>
+<tr>
+<td>Message id, sender, recipient</td>
+<td>Yes</td>
+<td>Can change routing fields, but associated data makes decryption fail or mismatch</td>
+<td>Associated data, checks</td>
+</tr>
+<tr>
+<td>Public keys</td>
+<td>Yes</td>
+<td>Can substitute keys, detected by safety number comparison</td>
+<td>Out-of-band verification</td>
+</tr>
+<tr>
+<td>Social graph and timing</td>
+<td>Yes</td>
+<td>No</td>
+<td>Not protected in this version</td>
+</tr>
+</tbody>
+</table></div>
+<p>Second, the key lookup estimate. If every offline message needs the recipient's public key, lookups happen at send time. Keys change rarely. Estimate lookups per second at 10 million users and decide whether caching the directory is justified, and how a changed key invalidates the cache. This connects directly to M7.</p>
+<p>Third, the product tradeoffs. List three features you give up or make harder with E2EE and decide whether you accept each one. Server-side search, content-based spam filtering, and reading message content in push notifications are good candidates.</p>
+<h2 id="check-yourself">Check yourself</h2>
+<p>Tick each item when you can explain it without notes.</p>
+<ul class="task-list">
+<li class="task"><label><input type="checkbox" data-task="cac08f6c16" /><span class="task-text">I can describe who E2EE protects against, who it does not, and which metadata still leaks to the server.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="5b101bbb15" /><span class="task-text">I can explain why a nonce must never repeat with the same key, and what associated data is for.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="991b162088" /><span class="task-text">I can trace how Alice and Bob derive the same symmetric key without ever sending it.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="e3c9308171" /><span class="task-text">I can explain the man-in-the-middle attack on a key directory and how a safety number detects it.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="e0039fcbe2" /><span class="task-text">I can explain forward secrecy and why static long-term keys do not provide it.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="ed7d540828" /><span class="task-text">I can name three product features that become harder after E2EE.</span></label></li>
+</ul>
+<h3 id="answer-guide">Answer guide</h3>
+<ol type="1">
+<li>It protects content from the server, database readers, and network eavesdroppers. It does not protect against a compromised endpoint. Metadata such as who talks to whom, when, message sizes, and IP addresses remains visible to the infrastructure.</li>
+<li>Reusing a nonce with the same key leaks relationships between plaintexts and can break authenticity. Associated data is authenticated but not encrypted, so changing routing fields such as recipient or message id makes decryption fail.</li>
+<li>Alice combines her private key with Bob's public key; Bob combines his private key with Alice's public key. Diffie-Hellman gives the same shared secret to both. A KDF turns it into a symmetric key, and the AEAD uses it with a fresh nonce.</li>
+<li>A malicious server gives Alice its own key while claiming it is Bob's. Alice encrypts to the wrong key, and the server can read and re-encrypt. Safety numbers are derived from both devices' real public keys; if a key was substituted, Alice and Bob compute different numbers and notice when they compare out of band.</li>
+<li>Forward secrecy means past messages stay safe if a long-term key is compromised later, because per-message keys were deleted. Static keys encrypt every offline message to the same public key forever, so a stolen private key plus recorded ciphertexts reveals the history.</li>
+<li>Server-side search, server-generated link previews or content scans, message content in push notifications, account recovery without the key, and easy multi-device support all become harder or move to the client.</li>
+</ol>
+<p>When these feel solid, return to the course and start the M4 build tasks.</p>
+
+      </article>
+
+      <footer class="page-footer">
+        <p>Built from <code>docs/lessons/m4-encryption.md</code> with <code>scripts/build-reading.mjs</code>.</p>
+        <div class="footer-links"><a href="m3.html">← M3 lesson</a><span class="footer-sep" aria-hidden="true">·</span><a href="m5.html">M5 lesson →</a></div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+/* MomoSend reading theme behaviour. Inlined into generated HTML pages. */
+
+(function () {
+  "use strict";
+
+  var doc = document.documentElement;
+
+  /* Theme toggle */
+
+  var themeBtn = document.getElementById("theme-toggle");
+
+  function syncThemeButton() {
+    if (!themeBtn) return;
+    var dark = doc.dataset.theme === "dark";
+    var label = dark ? "Switch to light theme" : "Switch to dark theme";
+    themeBtn.setAttribute("aria-label", label);
+    themeBtn.setAttribute("title", label);
+  }
+
+  syncThemeButton();
+
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var next = doc.dataset.theme === "dark" ? "light" : "dark";
+      doc.dataset.theme = next;
+      try {
+        localStorage.setItem("momosend-theme", next);
+      } catch (e) {
+        /* Storage can be blocked; the toggle still works for this page. */
+      }
+      syncThemeButton();
+    });
+  }
+
+  /* Reading progress and active table of contents entry */
+
+  var progressFill = document.getElementById("reading-progress-fill");
+  var headings = Array.prototype.slice.call(
+    document.querySelectorAll(".prose h2[id], .prose h3[id]")
+  );
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc-link[href^='#']"));
+  var activeId = null;
+  var ticking = false;
+
+  function updateActiveToc() {
+    if (!headings.length) return;
+    var current = headings[0].id;
+    for (var i = 0; i < headings.length; i++) {
+      if (headings[i].getBoundingClientRect().top <= 110) {
+        current = headings[i].id;
+      } else {
+        break;
+      }
+    }
+    if (current === activeId) return;
+    activeId = current;
+    tocLinks.forEach(function (link) {
+      var on = link.getAttribute("href") === "#" + current;
+      link.classList.toggle("is-active", on);
+      if (on) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  }
+
+  function onScroll() {
+    ticking = false;
+    if (progressFill) {
+      var max = doc.scrollHeight - window.innerHeight;
+      var ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      progressFill.style.transform = "scaleX(" + ratio + ")";
+    }
+    updateActiveToc();
+  }
+
+  function requestScrollUpdate() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(onScroll);
+    }
+  }
+
+  window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+  window.addEventListener("resize", requestScrollUpdate, { passive: true });
+
+  /* Task checkboxes with saved progress */
+
+  var TASK_KEY = "momosend-progress-v1";
+  var stored = {};
+  try {
+    stored = JSON.parse(localStorage.getItem(TASK_KEY) || "{}") || {};
+  } catch (e) {
+    stored = {};
+  }
+
+  var boxes = Array.prototype.slice.call(
+    document.querySelectorAll("input[type='checkbox'][data-task]")
+  );
+
+  function saveTasks() {
+    try {
+      localStorage.setItem(TASK_KEY, JSON.stringify(stored));
+    } catch (e) {
+      /* Progress still updates on this page. */
+    }
+  }
+
+  function refreshTasks() {
+    var done = 0;
+    boxes.forEach(function (box) {
+      var on = Boolean(stored[box.dataset.task]);
+      box.checked = on;
+      var li = box.closest("li");
+      if (li) li.classList.toggle("is-done", on);
+      if (on) done++;
+    });
+
+    var total = boxes.length;
+    var trackers = Array.prototype.slice.call(document.querySelectorAll(".tracker"));
+    trackers.forEach(function (tracker) {
+      tracker.hidden = total === 0;
+      var unit = tracker.dataset.unit || "tasks";
+      tracker.querySelectorAll(".tracker-count").forEach(function (el) {
+        el.textContent = done + " of " + total + " " + unit + " done";
+      });
+      tracker.querySelectorAll(".tracker-bar-fill").forEach(function (el) {
+        el.style.transform = "scaleX(" + (total ? done / total : 0) + ")";
+      });
+      tracker.querySelectorAll(".tracker-bar").forEach(function (el) {
+        el.setAttribute("aria-valuemax", String(total));
+        el.setAttribute("aria-valuenow", String(done));
+      });
+    });
+  }
+
+  boxes.forEach(function (box) {
+    box.addEventListener("change", function () {
+      if (box.checked) {
+        stored[box.dataset.task] = true;
+      } else {
+        delete stored[box.dataset.task];
+      }
+      saveTasks();
+      refreshTasks();
+    });
+  });
+
+  document.querySelectorAll(".tracker-reset").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      stored = {};
+      saveTasks();
+      refreshTasks();
+    });
+  });
+
+  refreshTasks();
+
+  /* Close the mobile contents panel after jumping to a section */
+
+  document.querySelectorAll(".mobile-toc a[href^='#']").forEach(function (link) {
+    link.addEventListener("click", function () {
+      var details = link.closest("details");
+      if (details) details.open = false;
+    });
+  });
+
+  onScroll();
+})();
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,1196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>M9 lesson: Stretch frontiers · MomoSend</title>
+  <meta name="description" content="Lesson M9: a map of group chats, encrypted attachments, push notifications, multi-device, TURN, federation, and geo distribution." />
+  <meta name="color-scheme" content="light dark" />
+  <script>(function(){try{var t=localStorage.getItem("momosend-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="light";}})();</script>
+  <style>
+/* MomoSend reading theme. Inlined into generated HTML pages. */
+
+:root {
+  color-scheme: light;
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --surface-2: #f4f1ea;
+  --text: #1d2329;
+  --text-soft: #3c4650;
+  --muted: #66717c;
+  --border: #e4dfd2;
+  --border-strong: #d3ccba;
+  --accent: #0c6b60;
+  --accent-strong: #084f47;
+  --accent-soft: #e2f1ee;
+  --code-bg: #f3f0e8;
+  --code-border: #e2dccd;
+  --topbar-bg: rgba(251, 250, 247, 0.86);
+  --shadow: 0 1px 2px rgba(24, 30, 36, 0.04), 0 10px 28px rgba(24, 30, 36, 0.06);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101416;
+  --surface: #171c1f;
+  --surface-2: #1d2327;
+  --text: #e8e4dc;
+  --text-soft: #c9c4ba;
+  --muted: #96a1aa;
+  --border: #2a3238;
+  --border-strong: #3a444c;
+  --accent: #62cdbb;
+  --accent-strong: #8fe0d2;
+  --accent-soft: #13312c;
+  --code-bg: #1a2125;
+  --code-border: #2a3238;
+  --topbar-bg: rgba(16, 20, 22, 0.86);
+  --shadow: none;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 86px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.68;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--accent-strong);
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.5rem 0.9rem;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.5rem;
+}
+
+/* Reading progress bar */
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.reading-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* Top bar */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem clamp(1rem, 3vw, 2rem);
+  background: var(--topbar-bg);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--text);
+}
+
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .brand-mark {
+  color: #0c1413;
+}
+
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+}
+
+.topnav a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.42rem 0.7rem;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.topnav a:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.topnav a.is-active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin-left: 0.25rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.icon-btn svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.icon-sun {
+  display: none;
+}
+
+.icon-moon {
+  display: block;
+}
+
+:root[data-theme="dark"] .icon-sun {
+  display: block;
+}
+
+:root[data-theme="dark"] .icon-moon {
+  display: none;
+}
+
+/* Layout */
+
+.layout {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 2.2rem clamp(1.25rem, 3vw, 2.5rem) 5rem;
+}
+
+.sidebar {
+  position: sticky;
+  top: 5.2rem;
+  align-self: start;
+  max-height: calc(100vh - 6.2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 0.35rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.sidebar-label {
+  margin: 0 0 0.6rem 0.6rem;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.toc-list,
+.toc-sublist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc-list > li {
+  margin: 0.05rem 0;
+}
+
+.toc-link {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  line-height: 1.35;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.36rem 0.6rem;
+  border-left: 2px solid transparent;
+  border-radius: 0 7px 7px 0;
+}
+
+.toc-link:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.toc-link.is-active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.toc-sublist {
+  margin: 0.1rem 0 0.35rem;
+}
+
+.toc-h3 {
+  padding-left: 1.15rem;
+  font-size: 0.79rem;
+}
+
+/* Progress tracker */
+
+.tracker {
+  margin-top: 1.5rem;
+  padding: 1rem 1.05rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.tracker-title {
+  margin: 0 0 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.tracker-count {
+  margin: 0 0 0.55rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.tracker-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.tracker-bar-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.25s ease;
+}
+
+.tracker-reset {
+  margin-top: 0.7rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.78rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.tracker-reset:hover {
+  color: var(--accent);
+}
+
+/* Article */
+
+.content {
+  min-width: 0;
+}
+
+.prose {
+  max-width: 780px;
+}
+
+.kicker {
+  margin: 0 0 0.8rem;
+  font-family: var(--sans);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.prose h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.05rem, 4.4vw, 2.8rem);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.prose > h1 + p {
+  font-size: 1.14rem;
+  line-height: 1.6;
+  color: var(--text-soft);
+  margin-bottom: 1.2em;
+}
+
+.prose h2,
+.prose h3 {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.prose h2 {
+  margin: 3rem 0 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  font-size: clamp(1.5rem, 2.4vw, 1.8rem);
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 86px;
+}
+
+.prose h3 {
+  margin: 2rem 0 0.75rem;
+  font-family: var(--sans);
+  font-size: 1.08rem;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  scroll-margin-top: 86px;
+}
+
+.prose p {
+  margin: 0 0 1.1em;
+}
+
+.prose strong {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 1.15em;
+  padding-left: 1.35em;
+}
+
+.prose li {
+  margin: 0.32em 0;
+  padding-left: 0.15em;
+}
+
+.prose li > ul,
+.prose li > ol {
+  margin-top: 0.3em;
+  margin-bottom: 0.3em;
+}
+
+.prose li::marker {
+  color: var(--muted);
+}
+
+.prose code {
+  font-family: var(--mono);
+  font-size: 0.84em;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 5px;
+  padding: 0.1em 0.36em;
+  overflow-wrap: anywhere;
+}
+
+.prose pre {
+  margin: 1.4rem 0;
+  padding: 1rem 1.15rem;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 10px;
+  overflow-x: auto;
+  font-size: 0.83rem;
+  line-height: 1.55;
+  tab-size: 2;
+}
+
+.prose pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+
+.prose hr {
+  margin: 2.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.prose blockquote {
+  margin: 1.4rem 0;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--accent);
+  color: var(--text-soft);
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Tables */
+
+.table-wrap {
+  margin: 1.4rem 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.prose th,
+.prose td {
+  padding: 0.62rem 0.85rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.prose th {
+  background: var(--surface-2);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.prose tr:last-child td {
+  border-bottom: 0;
+}
+
+.prose td code {
+  font-size: 0.82em;
+}
+
+/* Task checklists */
+
+.prose ul.task-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 1rem 0 1.4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+}
+
+.prose ul.task-list li.task {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.prose ul.task-list li.task label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  min-width: 0;
+  padding: 0.62rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 0.97em;
+  line-height: 1.55;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.prose ul.task-list li.task label:hover {
+  border-color: var(--accent);
+}
+
+.prose ul.task-list .task-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.prose ul.task-list input[type="checkbox"] {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0.28rem 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.prose ul.task-list li.task.is-done label {
+  background: var(--surface-2);
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.prose ul.task-list li.task.is-done label code {
+  opacity: 0.82;
+}
+
+/* Mobile contents */
+
+.mobile-bar {
+  display: none;
+}
+
+.mobile-toc {
+  font-family: var(--sans);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.5rem 0.9rem;
+  margin-bottom: 1.8rem;
+  box-shadow: var(--shadow);
+}
+
+.mobile-toc summary {
+  cursor: pointer;
+  padding: 0.4rem 0;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.mobile-toc[open] summary {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.5rem;
+}
+
+.mobile-toc .toc-wrap {
+  max-height: 55vh;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.mobile-toc .toc-link {
+  padding: 0.45rem 0.55rem;
+  font-size: 0.88rem;
+}
+
+.mobile-toc .tracker {
+  box-shadow: none;
+  margin: 0.75rem 0 0.25rem;
+}
+
+/* Footer */
+
+.page-footer {
+  max-width: 780px;
+  margin-top: 3.2rem;
+  padding-top: 1.3rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.page-footer p {
+  margin: 0;
+}
+
+.page-footer code {
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+
+.page-footer a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.page-footer a:hover {
+  text-decoration: underline;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+}
+
+.footer-sep {
+  color: var(--border-strong);
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    max-width: 860px;
+    padding-top: 1.4rem;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .mobile-bar {
+    display: block;
+  }
+
+  .prose {
+    max-width: none;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    font-size: 17px;
+  }
+
+  .topbar {
+    padding: 0.6rem 0.85rem;
+  }
+
+  .topnav {
+    gap: 0.05rem;
+    font-size: 0.84rem;
+  }
+
+  .topnav a {
+    padding: 0.4rem 0.5rem;
+  }
+
+  .layout {
+    padding-left: 1.05rem;
+    padding-right: 1.05rem;
+    padding-bottom: 4rem;
+  }
+
+  .prose h2 {
+    margin-top: 2.4rem;
+    padding-top: 1.25rem;
+  }
+
+  .prose pre {
+    font-size: 0.78rem;
+    padding: 0.85rem 0.9rem;
+  }
+
+  .prose ul.task-list li.task label {
+    padding: 0.58rem 0.65rem;
+  }
+}
+
+@media (max-width: 440px) {
+  .brand-text {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .tracker-bar-fill,
+  .prose ul.task-list li.task label {
+    transition: none;
+  }
+}
+
+@media print {
+  .reading-progress,
+  .topbar,
+  .sidebar,
+  .mobile-bar,
+  .tracker,
+  .page-footer {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+    font-size: 11pt;
+  }
+
+  .layout {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+
+  .prose {
+    max-width: none;
+  }
+
+  .prose pre,
+  .table-wrap {
+    break-inside: avoid;
+  }
+
+  .prose h2,
+  .prose h3 {
+    break-after: avoid;
+  }
+
+  a {
+    color: #000000;
+  }
+}
+
+  </style>
+</head>
+<body data-page="lesson">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="reading-progress" aria-hidden="true"><div class="reading-progress-fill" id="reading-progress-fill"></div></div>
+
+  <header class="topbar">
+    <a class="brand" href="../index.html" aria-label="MomoSend home">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="brand-text">MomoSend</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="../index.html">Course</a>
+      <a href="../index.html#lessons" class="is-active" aria-current="page">Lessons</a>
+      <a href="../primer.html">Primer</a>
+      <a href="https://github.com/iNiketan/MomoSend" rel="noopener">GitHub</a>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="On this page">
+      <p class="sidebar-label">On this page</p>
+      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#how-to-turn-a-frontier-into-a-module">How to turn a frontier into a module</a></li><li><a class="toc-link toc-h2" href="#group-chats">Group chats</a></li><li><a class="toc-link toc-h2" href="#encrypted-attachments">Encrypted attachments</a></li><li><a class="toc-link toc-h2" href="#push-notifications">Push notifications</a></li><li><a class="toc-link toc-h2" href="#multiple-devices-per-account">Multiple devices per account</a></li><li><a class="toc-link toc-h2" href="#real-mobile-clients">Real mobile clients</a></li><li><a class="toc-link toc-h2" href="#turn-at-scale">TURN at scale</a></li><li><a class="toc-link toc-h2" href="#federation">Federation</a></li><li><a class="toc-link toc-h2" href="#geo-distribution">Geo distribution</a></li><li><a class="toc-link toc-h2" href="#kubernetes-when-it-earns-its-place">Kubernetes, when it earns its place</a></li><li><a class="toc-link toc-h2" href="#picking-your-next-frontier">Picking your next frontier</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul>
+      <div class="tracker" data-unit="checks">
+        <p class="tracker-title">Lesson check</p>
+        <p class="tracker-count">0 of 0 checks done</p>
+        <div class="tracker-bar" role="progressbar" aria-label="Lesson checks completed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="tracker-bar-fill"></span></div>
+        <button class="tracker-reset" type="button">Reset progress</button>
+      </div>
+    </aside>
+
+    <main class="content" id="content">
+      <div class="mobile-bar">
+        <details class="mobile-toc">
+          <summary>Contents &amp; progress</summary>
+          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#how-to-turn-a-frontier-into-a-module">How to turn a frontier into a module</a></li><li><a class="toc-link toc-h2" href="#group-chats">Group chats</a></li><li><a class="toc-link toc-h2" href="#encrypted-attachments">Encrypted attachments</a></li><li><a class="toc-link toc-h2" href="#push-notifications">Push notifications</a></li><li><a class="toc-link toc-h2" href="#multiple-devices-per-account">Multiple devices per account</a></li><li><a class="toc-link toc-h2" href="#real-mobile-clients">Real mobile clients</a></li><li><a class="toc-link toc-h2" href="#turn-at-scale">TURN at scale</a></li><li><a class="toc-link toc-h2" href="#federation">Federation</a></li><li><a class="toc-link toc-h2" href="#geo-distribution">Geo distribution</a></li><li><a class="toc-link toc-h2" href="#kubernetes-when-it-earns-its-place">Kubernetes, when it earns its place</a></li><li><a class="toc-link toc-h2" href="#picking-your-next-frontier">Picking your next frontier</a></li><li><a class="toc-link toc-h2" href="#check-yourself">Check yourself</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#answer-guide">Answer guide</a></li></ul></li></ul></div>
+          <div class="tracker" data-unit="checks">
+        <p class="tracker-title">Lesson check</p>
+        <p class="tracker-count">0 of 0 checks done</p>
+        <div class="tracker-bar" role="progressbar" aria-label="Lesson checks completed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="tracker-bar-fill"></span></div>
+        <button class="tracker-reset" type="button">Reset progress</button>
+      </div>
+        </details>
+      </div>
+
+      <article class="prose">
+<p class="kicker">MomoSend · Lesson M9</p>
+<h1 id="m9-lesson-stretch-frontiers">M9 lesson: Stretch frontiers</h1>
+<p>After M8 you have a working one-to-one messenger with a direct P2P path, a durable fallback mailbox, receipts, end-to-end encryption, presence, a load-balanced realtime tier, a scaled data story, and production habits. That is already more system than most learning projects ever reach.</p>
+<p>M9 is a map, not a task list. Each frontier below could become its own module with the same rhythm as M0 through M8: concepts, build tasks, a design lab, and a teach-back. Pick one that teaches the thing you want to learn next. Do not start six at once.</p>
+<h2 id="how-to-turn-a-frontier-into-a-module">How to turn a frontier into a module</h2>
+<p>For any idea, write four things before coding:</p>
+<ol type="1">
+<li>Requirements. What user problem does it solve, and which M0 through M8 guarantees must stay true? For example, adding attachments must not break delivery dedupe or E2EE.</li>
+<li>Design lab. An estimate or failure exercise on paper for a scale larger than your laptop.</li>
+<li>Smallest build. The thinnest slice that demonstrates the core mechanism, even if it only works between two browser tabs.</li>
+<li>Teach-back. The two or three questions you must be able to answer without notes.</li>
+</ol>
+<p>Then add it as a new file in <code>docs/lessons/</code> and a new row in the course table.</p>
+<h2 id="group-chats">Group chats</h2>
+<p>A group chat looks like a small change from one-to-one. It changes membership, fan-out, ordering, and key management all at once.</p>
+<p>What gets harder:</p>
+<ul>
+<li>Membership. Who is in the group, who can add or remove people, and what happens to messages sent before someone joined. Membership changes need an order, and every device must agree on it.</li>
+<li>Fan-out. One message from Alice must reach every member. The naive approach makes one envelope per recipient, so a 100-member group multiplies storage and delivery by 100. Server-side fan-out can write once and track per-member delivery cursors, at the cost of the server knowing the group structure and the message still being encrypted per member or per group key.</li>
+<li>Ordering. With many senders, per-sender sequences still work for each sender's stream. A single group-wide order needs a sequencer or a server-assigned sequence. Decide whether slight cross-sender disagreement is acceptable as it is in 1:1 chat.</li>
+<li>Encryption. Encrypting separately to each member's key is pairwise fan-out, simple but costly at scale. Sender keys let each member distribute a group key once to the others with pairwise encryption, then encrypt each message once. The modern standard for larger groups is MLS, which handles membership changes and forward secrecy formally. Both are advanced topics; pairwise fan-out is a fine first learning step.</li>
+<li>Hot conversations. A huge group concentrates writes on one conversation and one shard. This is the hot partition problem from M7 made real.</li>
+</ul>
+<p>The design lab: estimate storage and delivery work for a 100-member group with 1,000 messages per day, with pairwise copies versus a shared group key. Add one member and describe how they get the group key without reading old messages you do not want them to have.</p>
+<h2 id="encrypted-attachments">Encrypted attachments</h2>
+<p>Text messages are small. Photos, voice notes, and files are large, and they should not travel inside the JSON envelope or sit in Postgres as base64.</p>
+<p>The usual shape:</p>
+<ol type="1">
+<li>The sender encrypts the file on the device with a fresh random key.</li>
+<li>The sender uploads the ciphertext blob to a blob store or a simple file endpoint on the server.</li>
+<li>The sender sends a normal E2EE message whose body contains the blob id, decryption key, file name, size, and content type.</li>
+<li>The recipient reads the message, fetches the ciphertext blob, decrypts locally, and saves or displays it.</li>
+</ol>
+<p>Concepts to learn: chunked uploads and resumable transfers, content addressing by hash, range requests for large media, blob retention and orphan cleanup, bandwidth estimation, and the fact that the server cannot generate thumbnails or scan content it cannot read. Thumbnails and transcoding happen on the client. If each file uses a new random key, the server cannot deduplicate identical files by content hash unless you accept weaker privacy, which is a tradeoff worth understanding.</p>
+<p>The design lab: if 10 percent of 100,000 users' 40 daily messages are 1 MB photos, how much blob storage and upload bandwidth per day is that, and where would you store it?</p>
+<h2 id="push-notifications">Push notifications</h2>
+<p>Web push and mobile push wake a device when the app is not running. On the web, the browser's push service handles delivery. On mobile, Apple Push Notification service and Firebase Cloud Messaging do. Your server sends a small payload to the push service addressed to a device token.</p>
+<p>Two questions matter for MomoSend:</p>
+<ul>
+<li>Wake-up or content? A generic "new message" wake-up tells the client to connect and fetch, which preserves E2EE and leaks only timing to the push provider. Including sender name or decrypted content in the push requires the server to know it, which conflicts with E2EE. Real messengers usually send a generic wake-up, or let the sender include an encrypted preview only the device can read, with metadata visible to the push service.</li>
+<li>Token lifecycle. Push tokens expire and rotate. The server stores a token per device, handles failures, and removes dead tokens. Rate and collapse notifications per conversation so a burst does not produce fifty buzzes.</li>
+</ul>
+<p>The lab: write a table comparing three payload choices, generic wake-up, sender name only, and full preview, for privacy, battery, and usefulness. Push providers are third parties, so treat them as untrusted infrastructure.</p>
+<h2 id="multiple-devices-per-account">Multiple devices per account</h2>
+<p>MomoSend treats each install as one device with one identity. Real messengers let one person use a phone and a laptop under one account.</p>
+<p>That introduces:</p>
+<ul>
+<li>An account identity above device identities, linked by a QR code or recovery key. Devices prove they belong to the same account.</li>
+<li>Per-device keys. A message from Alice must go to every device of Bob, and to Alice's other devices as sender copies, otherwise her laptop never shows what her phone sent. Fan-out grows with device count.</li>
+<li>History sync. A newly linked device needs old messages. Options include encrypted device-to-device transfer or an encrypted history backup on the server only the account's keys can open. Forward secrecy and history backups pull in opposite directions, a tradeoff worth studying.</li>
+<li>Device revocation. Removing a lost phone must stop new messages from being encrypted to its key, and other devices need to learn about the change.</li>
+</ul>
+<p>The lab: for a conversation between two people with three devices each, count how many encryptions one message needs under pairwise fan-out. Then describe how you would revoke one device.</p>
+<h2 id="real-mobile-clients">Real mobile clients</h2>
+<p>The web client works in two browser profiles, which is ideal for learning. A real app brings platform constraints:</p>
+<ul>
+<li>Background limits. Mobile operating systems suspend apps and close sockets. A message may only arrive when a push wakes the app or the user opens it.</li>
+<li>Secure key storage. Private keys should live in the device keychain or keystore, not browser local storage, when the platform offers it.</li>
+<li>Packaging choices. A installable PWA is the smallest step, then a WebView wrapper such as Capacitor, then a native or React Native client. Each trades access to native APIs against more platform code.</li>
+<li>Battery, data, and reconnection. Heartbeat intervals, backoff, and push interact. Measure on a real device before trusting assumptions.</li>
+</ul>
+<p>The lab: describe how delivery works when the app is closed, and which parts of your current protocol remain unchanged.</p>
+<h2 id="turn-at-scale">TURN at scale</h2>
+<p>In M2 TURN was optional. In production it may carry a meaningful share of direct-path traffic. Running coturn or a hosted TURN service teaches:</p>
+<ul>
+<li>Relay fraction measurement and how network types affect it.</li>
+<li>Bandwidth cost: every relayed byte crosses the relay twice, and voice or video multiplies bytes per second by orders of magnitude compared with text.</li>
+<li>Ephemeral credentials. The app server issues short-lived TURN credentials, for example time-limited HMAC credentials from a shared secret, so random internet users cannot use your relay as an open proxy.</li>
+<li>Transport choices. UDP is preferred for latency. TCP and TLS on port 443 get through restrictive firewalls at higher overhead. Relay ports need to be opened on the firewall and load balanced carefully.</li>
+</ul>
+<p>The lab: estimate TURN bandwidth for 10,000 concurrent users at 30 percent relay fraction for text, then again if one in ten has a five-minute voice call at 50 kbps each way. The second number is why voice and TURN capacity belong together.</p>
+<h2 id="federation">Federation</h2>
+<p>Federation lets MomoSend servers run by different people exchange messages, like email or Matrix. User ids gain a server part, such as <code>alice@momo.example</code>.</p>
+<p>What you would learn:</p>
+<ul>
+<li>Server-to-server authentication using TLS, DNS records, and signed requests.</li>
+<li>Discovery of remote users and key directories across servers.</li>
+<li>Store-and-forward between servers when the recipient's server is temporarily down, with retries and bounce or failure notices.</li>
+<li>Abuse handling across administrative boundaries, which is one of the hardest parts of email's history.</li>
+<li>How E2EE survives federation: servers still just carry ciphertext and public keys; trust in remote key directories is no stronger than before.</li>
+</ul>
+<p>Existing protocols such as XMPP and Matrix are worth reading as design references even if you build your own toy version. The lab: trace a message from Alice on server A to Bob on server B when B is offline for an hour, and mark where it is stored along the way.</p>
+<h2 id="geo-distribution">Geo distribution</h2>
+<p>One day the server is not in your room. Multiple regions bring latency and law into the design.</p>
+<ul>
+<li>Users connect to the nearest region, but their mailbox lives somewhere. A user's home region keeps writes simple; remote regions act as caches or read replicas.</li>
+<li>Data residency rules may require messages to stay in a country. That conflicts with global backups and replication.</li>
+<li>Active-active writes in several regions need conflict resolution. CRDTs handle counters and sets; "last writer wins" loses data in subtle ways. Message delivery and read state need careful ordering when replicas diverge.</li>
+<li>Clock assumptions and network partitions get worse. The CAP and PACELC tradeoffs from M7 become daily decisions.</li>
+</ul>
+<p>The lab: sketch a two-region MomoSend where each user has a home region, and decide where a message between users in different regions is stored, how it is delivered, and what happens during a transatlantic partition.</p>
+<h2 id="kubernetes-when-it-earns-its-place">Kubernetes, when it earns its place</h2>
+<p>You may see Kubernetes in job descriptions and feel you should use it. For this project, Docker Compose teaches the same mental model with less machinery. Kubernetes becomes worth learning when you have many services, many instances, or a need for automated rescheduling and rollout that a single machine cannot provide.</p>
+<p>If you do learn it, map it to what you already built: a Deployment is your app container with replicas; a Service is an internal load balancer; an Ingress is your edge proxy; ConfigMaps and Secrets hold configuration; HorizontalPodAutoscaler scales replicas on metrics; StatefulSets are for stateful systems like databases, which usually run better on managed services. Run one small service on a local cluster and watch a pod get killed and rescheduled before you move MomoSend there.</p>
+<h2 id="picking-your-next-frontier">Picking your next frontier</h2>
+<p>If you want stronger cryptography, pick MLS or the double ratchet from M4. If you want distributed data, pick multi-device history sync or federation. If you want operations, pick TURN at scale or a multi-region deployment. If you want product engineering, pick attachments or groups.</p>
+<p>Whatever you choose, keep the M0 through M8 test suite passing. A new feature that quietly breaks idempotency or loses a message has broken the most valuable thing you built.</p>
+<h2 id="check-yourself">Check yourself</h2>
+<ul class="task-list">
+<li class="task"><label><input type="checkbox" data-task="0e08df5de2" /><span class="task-text">I can explain why group chats make fan-out, membership, and key management harder than 1:1 chat.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="1ddc0986fb" /><span class="task-text">I can describe the encrypted attachment flow and why the server cannot create previews.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="b8b2426bcb" /><span class="task-text">I can compare push notification payload options for privacy and usefulness.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="70284e24f7" /><span class="task-text">I can explain why multiple devices per account increase encryption fan-out.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="b1ae824cb1" /><span class="task-text">I can name the tradeoffs of running TURN, federating with another server, or writing in two regions.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="d351bcc360" /><span class="task-text">I can describe how I would scope one frontier into a module with requirements, a lab, a build, and a teach-back.</span></label></li>
+</ul>
+<h3 id="answer-guide">Answer guide</h3>
+<ol type="1">
+<li>One message must reach many recipients, so storage and delivery multiply unless you use group keys and smarter fan-out. Membership changes need an agreed order and key distribution. Many senders make ordering and hot conversations harder.</li>
+<li>Encrypt the file with a random key on the device, upload ciphertext, and send the key and blob id inside an E2EE message. The recipient downloads and decrypts. The server holds only ciphertext, so it cannot inspect content to generate thumbnails or scan it.</li>
+<li>Generic wake-up: best privacy, less useful preview, client fetches and decrypts. Sender name: leaks metadata to the push provider. Full preview: most useful, conflicts with E2EE unless encrypted for the device. All three make the push provider a third party in your trust model.</li>
+<li>Every sent message must be encrypted separately for each recipient device plus the sender's other devices, so encryptions grow with device count. Revocation needs other devices to stop encrypting to the removed device.</li>
+<li>TURN costs bandwidth and needs credentials and firewall planning. Federation adds server-to-server trust, offline forwarding, and abuse handling across domains. Multi-region adds residency, latency, and consistency tradeoffs under partitions.</li>
+<li>Write requirements that preserve existing guarantees, a design lab at a larger scale, the smallest end-to-end slice that demonstrates the mechanism, and two or three questions you must answer without notes.</li>
+</ol>
+<p>You have reached the end of the written course. Go back to the course page and start the next unchecked build task. The lessons will be updated as questions come up during building.</p>
+
+      </article>
+
+      <footer class="page-footer">
+        <p>Built from <code>docs/lessons/m9-stretch.md</code> with <code>scripts/build-reading.mjs</code>.</p>
+        <div class="footer-links"><a href="m8.html">← M8 lesson</a><span class="footer-sep" aria-hidden="true">·</span><a href="../index.html">Back to course →</a></div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+/* MomoSend reading theme behaviour. Inlined into generated HTML pages. */
+
+(function () {
+  "use strict";
+
+  var doc = document.documentElement;
+
+  /* Theme toggle */
+
+  var themeBtn = document.getElementById("theme-toggle");
+
+  function syncThemeButton() {
+    if (!themeBtn) return;
+    var dark = doc.dataset.theme === "dark";
+    var label = dark ? "Switch to light theme" : "Switch to dark theme";
+    themeBtn.setAttribute("aria-label", label);
+    themeBtn.setAttribute("title", label);
+  }
+
+  syncThemeButton();
+
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var next = doc.dataset.theme === "dark" ? "light" : "dark";
+      doc.dataset.theme = next;
+      try {
+        localStorage.setItem("momosend-theme", next);
+      } catch (e) {
+        /* Storage can be blocked; the toggle still works for this page. */
+      }
+      syncThemeButton();
+    });
+  }
+
+  /* Reading progress and active table of contents entry */
+
+  var progressFill = document.getElementById("reading-progress-fill");
+  var headings = Array.prototype.slice.call(
+    document.querySelectorAll(".prose h2[id], .prose h3[id]")
+  );
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc-link[href^='#']"));
+  var activeId = null;
+  var ticking = false;
+
+  function updateActiveToc() {
+    if (!headings.length) return;
+    var current = headings[0].id;
+    for (var i = 0; i < headings.length; i++) {
+      if (headings[i].getBoundingClientRect().top <= 110) {
+        current = headings[i].id;
+      } else {
+        break;
+      }
+    }
+    if (current === activeId) return;
+    activeId = current;
+    tocLinks.forEach(function (link) {
+      var on = link.getAttribute("href") === "#" + current;
+      link.classList.toggle("is-active", on);
+      if (on) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  }
+
+  function onScroll() {
+    ticking = false;
+    if (progressFill) {
+      var max = doc.scrollHeight - window.innerHeight;
+      var ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      progressFill.style.transform = "scaleX(" + ratio + ")";
+    }
+    updateActiveToc();
+  }
+
+  function requestScrollUpdate() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(onScroll);
+    }
+  }
+
+  window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+  window.addEventListener("resize", requestScrollUpdate, { passive: true });
+
+  /* Task checkboxes with saved progress */
+
+  var TASK_KEY = "momosend-progress-v1";
+  var stored = {};
+  try {
+    stored = JSON.parse(localStorage.getItem(TASK_KEY) || "{}") || {};
+  } catch (e) {
+    stored = {};
+  }
+
+  var boxes = Array.prototype.slice.call(
+    document.querySelectorAll("input[type='checkbox'][data-task]")
+  );
+
+  function saveTasks() {
+    try {
+      localStorage.setItem(TASK_KEY, JSON.stringify(stored));
+    } catch (e) {
+      /* Progress still updates on this page. */
+    }
+  }
+
+  function refreshTasks() {
+    var done = 0;
+    boxes.forEach(function (box) {
+      var on = Boolean(stored[box.dataset.task]);
+      box.checked = on;
+      var li = box.closest("li");
+      if (li) li.classList.toggle("is-done", on);
+      if (on) done++;
+    });
+
+    var total = boxes.length;
+    var trackers = Array.prototype.slice.call(document.querySelectorAll(".tracker"));
+    trackers.forEach(function (tracker) {
+      tracker.hidden = total === 0;
+      var unit = tracker.dataset.unit || "tasks";
+      tracker.querySelectorAll(".tracker-count").forEach(function (el) {
+        el.textContent = done + " of " + total + " " + unit + " done";
+      });
+      tracker.querySelectorAll(".tracker-bar-fill").forEach(function (el) {
+        el.style.transform = "scaleX(" + (total ? done / total : 0) + ")";
+      });
+      tracker.querySelectorAll(".tracker-bar").forEach(function (el) {
+        el.setAttribute("aria-valuemax", String(total));
+        el.setAttribute("aria-valuenow", String(done));
+      });
+    });
+  }
+
+  boxes.forEach(function (box) {
+    box.addEventListener("change", function () {
+      if (box.checked) {
+        stored[box.dataset.task] = true;
+      } else {
+        delete stored[box.dataset.task];
+      }
+      saveTasks();
+      refreshTasks();
+    });
+  });
+
+  document.querySelectorAll(".tracker-reset").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      stored = {};
+      saveTasks();
+      refreshTasks();
+    });
+  });
+
+  refreshTasks();
+
+  /* Close the mobile contents panel after jumping to a section */
+
+  document.querySelectorAll(".mobile-toc a[href^='#']").forEach(function (link) {
+    link.addEventListener("click", function () {
+      var details = link.closest("details");
+      if (details) details.open = false;
+    });
+  });
+
+  onScroll();
+})();
+
+  </script>
+</body>
+</html>
