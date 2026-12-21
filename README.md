@@ -6,7 +6,7 @@ A WhatsApp-style messaging app built as a learning project, with real system des
 
 Planning. Nothing implemented yet.
 
-See [PLAN.md](PLAN.md) for the learning and building plan.
+See [PLAN.md](PLAN.md) for the learning and building course, and [docs/system-design-primer.md](docs/system-design-primer.md) for the system design concepts it teaches.
 
 ## Shape
 
