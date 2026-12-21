@@ -1,0 +1,1711 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>System design primer · MomoSend</title>
+  <meta name="description" content="A from-scratch primer on system design, load balancing, databases, caching, queues, failure, and observability, written for the MomoSend project." />
+  <meta name="color-scheme" content="light dark" />
+  <script>(function(){try{var t=localStorage.getItem("momosend-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="light";}})();</script>
+  <style>
+/* MomoSend reading theme. Inlined into generated HTML pages. */
+
+:root {
+  color-scheme: light;
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --surface-2: #f4f1ea;
+  --text: #1d2329;
+  --text-soft: #3c4650;
+  --muted: #66717c;
+  --border: #e4dfd2;
+  --border-strong: #d3ccba;
+  --accent: #0c6b60;
+  --accent-strong: #084f47;
+  --accent-soft: #e2f1ee;
+  --code-bg: #f3f0e8;
+  --code-border: #e2dccd;
+  --topbar-bg: rgba(251, 250, 247, 0.86);
+  --shadow: 0 1px 2px rgba(24, 30, 36, 0.04), 0 10px 28px rgba(24, 30, 36, 0.06);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101416;
+  --surface: #171c1f;
+  --surface-2: #1d2327;
+  --text: #e8e4dc;
+  --text-soft: #c9c4ba;
+  --muted: #96a1aa;
+  --border: #2a3238;
+  --border-strong: #3a444c;
+  --accent: #62cdbb;
+  --accent-strong: #8fe0d2;
+  --accent-soft: #13312c;
+  --code-bg: #1a2125;
+  --code-border: #2a3238;
+  --topbar-bg: rgba(16, 20, 22, 0.86);
+  --shadow: none;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 86px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.68;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--accent-strong);
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.5rem 0.9rem;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.5rem;
+}
+
+/* Reading progress bar */
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.reading-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* Top bar */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem clamp(1rem, 3vw, 2rem);
+  background: var(--topbar-bg);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--text);
+}
+
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .brand-mark {
+  color: #0c1413;
+}
+
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+}
+
+.topnav a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.42rem 0.7rem;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.topnav a:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.topnav a.is-active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin-left: 0.25rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.icon-btn svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.icon-sun {
+  display: none;
+}
+
+.icon-moon {
+  display: block;
+}
+
+:root[data-theme="dark"] .icon-sun {
+  display: block;
+}
+
+:root[data-theme="dark"] .icon-moon {
+  display: none;
+}
+
+/* Layout */
+
+.layout {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 2.2rem clamp(1.25rem, 3vw, 2.5rem) 5rem;
+}
+
+.sidebar {
+  position: sticky;
+  top: 5.2rem;
+  align-self: start;
+  max-height: calc(100vh - 6.2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 0.35rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.sidebar-label {
+  margin: 0 0 0.6rem 0.6rem;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.toc-list,
+.toc-sublist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc-list > li {
+  margin: 0.05rem 0;
+}
+
+.toc-link {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  line-height: 1.35;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.36rem 0.6rem;
+  border-left: 2px solid transparent;
+  border-radius: 0 7px 7px 0;
+}
+
+.toc-link:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.toc-link.is-active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.toc-sublist {
+  margin: 0.1rem 0 0.35rem;
+}
+
+.toc-h3 {
+  padding-left: 1.15rem;
+  font-size: 0.79rem;
+}
+
+/* Progress tracker */
+
+.tracker {
+  margin-top: 1.5rem;
+  padding: 1rem 1.05rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.tracker-title {
+  margin: 0 0 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.tracker-count {
+  margin: 0 0 0.55rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.tracker-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.tracker-bar-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.25s ease;
+}
+
+.tracker-reset {
+  margin-top: 0.7rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.78rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.tracker-reset:hover {
+  color: var(--accent);
+}
+
+/* Article */
+
+.content {
+  min-width: 0;
+}
+
+.prose {
+  max-width: 780px;
+}
+
+.kicker {
+  margin: 0 0 0.8rem;
+  font-family: var(--sans);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.prose h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.05rem, 4.4vw, 2.8rem);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.prose > h1 + p {
+  font-size: 1.14rem;
+  line-height: 1.6;
+  color: var(--text-soft);
+  margin-bottom: 1.2em;
+}
+
+.prose h2,
+.prose h3 {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.prose h2 {
+  margin: 3rem 0 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  font-size: clamp(1.5rem, 2.4vw, 1.8rem);
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 86px;
+}
+
+.prose h3 {
+  margin: 2rem 0 0.75rem;
+  font-family: var(--sans);
+  font-size: 1.08rem;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  scroll-margin-top: 86px;
+}
+
+.prose p {
+  margin: 0 0 1.1em;
+}
+
+.prose strong {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 1.15em;
+  padding-left: 1.35em;
+}
+
+.prose li {
+  margin: 0.32em 0;
+  padding-left: 0.15em;
+}
+
+.prose li > ul,
+.prose li > ol {
+  margin-top: 0.3em;
+  margin-bottom: 0.3em;
+}
+
+.prose li::marker {
+  color: var(--muted);
+}
+
+.prose code {
+  font-family: var(--mono);
+  font-size: 0.84em;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 5px;
+  padding: 0.1em 0.36em;
+  overflow-wrap: anywhere;
+}
+
+.prose pre {
+  margin: 1.4rem 0;
+  padding: 1rem 1.15rem;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 10px;
+  overflow-x: auto;
+  font-size: 0.83rem;
+  line-height: 1.55;
+  tab-size: 2;
+}
+
+.prose pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+
+.prose hr {
+  margin: 2.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.prose blockquote {
+  margin: 1.4rem 0;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--accent);
+  color: var(--text-soft);
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Tables */
+
+.table-wrap {
+  margin: 1.4rem 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.prose th,
+.prose td {
+  padding: 0.62rem 0.85rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.prose th {
+  background: var(--surface-2);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.prose tr:last-child td {
+  border-bottom: 0;
+}
+
+.prose td code {
+  font-size: 0.82em;
+}
+
+/* Task checklists */
+
+.prose ul.task-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 1rem 0 1.4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+}
+
+.prose ul.task-list li.task {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.prose ul.task-list li.task label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  min-width: 0;
+  padding: 0.62rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 0.97em;
+  line-height: 1.55;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.prose ul.task-list li.task label:hover {
+  border-color: var(--accent);
+}
+
+.prose ul.task-list .task-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.prose ul.task-list input[type="checkbox"] {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0.28rem 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.prose ul.task-list li.task.is-done label {
+  background: var(--surface-2);
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.prose ul.task-list li.task.is-done label code {
+  opacity: 0.82;
+}
+
+/* Mobile contents */
+
+.mobile-bar {
+  display: none;
+}
+
+.mobile-toc {
+  font-family: var(--sans);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.5rem 0.9rem;
+  margin-bottom: 1.8rem;
+  box-shadow: var(--shadow);
+}
+
+.mobile-toc summary {
+  cursor: pointer;
+  padding: 0.4rem 0;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.mobile-toc[open] summary {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.5rem;
+}
+
+.mobile-toc .toc-wrap {
+  max-height: 55vh;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.mobile-toc .toc-link {
+  padding: 0.45rem 0.55rem;
+  font-size: 0.88rem;
+}
+
+.mobile-toc .tracker {
+  box-shadow: none;
+  margin: 0.75rem 0 0.25rem;
+}
+
+/* Footer */
+
+.page-footer {
+  max-width: 780px;
+  margin-top: 3.2rem;
+  padding-top: 1.3rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.page-footer p {
+  margin: 0;
+}
+
+.page-footer code {
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+
+.page-footer a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.page-footer a:hover {
+  text-decoration: underline;
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    max-width: 860px;
+    padding-top: 1.4rem;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .mobile-bar {
+    display: block;
+  }
+
+  .prose {
+    max-width: none;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    font-size: 17px;
+  }
+
+  .topbar {
+    padding: 0.6rem 0.85rem;
+  }
+
+  .topnav {
+    gap: 0.05rem;
+    font-size: 0.84rem;
+  }
+
+  .topnav a {
+    padding: 0.4rem 0.5rem;
+  }
+
+  .layout {
+    padding-left: 1.05rem;
+    padding-right: 1.05rem;
+    padding-bottom: 4rem;
+  }
+
+  .prose h2 {
+    margin-top: 2.4rem;
+    padding-top: 1.25rem;
+  }
+
+  .prose pre {
+    font-size: 0.78rem;
+    padding: 0.85rem 0.9rem;
+  }
+
+  .prose ul.task-list li.task label {
+    padding: 0.58rem 0.65rem;
+  }
+}
+
+@media (max-width: 440px) {
+  .brand-text {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .tracker-bar-fill,
+  .prose ul.task-list li.task label {
+    transition: none;
+  }
+}
+
+@media print {
+  .reading-progress,
+  .topbar,
+  .sidebar,
+  .mobile-bar,
+  .tracker,
+  .page-footer {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+    font-size: 11pt;
+  }
+
+  .layout {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+
+  .prose {
+    max-width: none;
+  }
+
+  .prose pre,
+  .table-wrap {
+    break-inside: avoid;
+  }
+
+  .prose h2,
+  .prose h3 {
+    break-after: avoid;
+  }
+
+  a {
+    color: #000000;
+  }
+}
+
+  </style>
+</head>
+<body data-page="primer">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="reading-progress" aria-hidden="true"><div class="reading-progress-fill" id="reading-progress-fill"></div></div>
+
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="MomoSend home">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="brand-text">MomoSend</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="index.html">Course</a>
+      <a href="primer.html" class="is-active" aria-current="page">Primer</a>
+      <a href="https://github.com/iNiketan/MomoSend" rel="noopener">GitHub</a>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="On this page">
+      <p class="sidebar-label">On this page</p>
+      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-what-system-design-is">1. What system design is</a></li><li><a class="toc-link toc-h2" href="#2-numbers-and-tradeoffs">2. Numbers and tradeoffs</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#latency-and-throughput">Latency and throughput</a></li><li><a class="toc-link toc-h3" href="#estimating">Estimating</a></li><li><a class="toc-link toc-h3" href="#bottlenecks">Bottlenecks</a></li><li><a class="toc-link toc-h3" href="#vertical-and-horizontal-scaling">Vertical and horizontal scaling</a></li><li><a class="toc-link toc-h3" href="#availability-and-single-points-of-failure">Availability and single points of failure</a></li></ul></li><li><a class="toc-link toc-h2" href="#3-the-path-of-a-message">3. The path of a message</a></li><li><a class="toc-link toc-h2" href="#4-load-balancing">4. Load balancing</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#what-a-load-balancer-does">What a load balancer does</a></li><li><a class="toc-link toc-h3" href="#algorithms-and-the-assumption-behind-each">Algorithms, and the assumption behind each</a></li><li><a class="toc-link toc-h3" href="#health-checks">Health checks</a></li><li><a class="toc-link toc-h3" href="#sticky-sessions">Sticky sessions</a></li><li><a class="toc-link toc-h3" href="#websockets-and-long-lived-connections">WebSockets and long-lived connections</a></li><li><a class="toc-link toc-h3" href="#the-load-balancer-is-also-a-single-point-of-failure">The load balancer is also a single point of failure</a></li></ul></li><li><a class="toc-link toc-h2" href="#5-state-data-and-consistency">5. State, data, and consistency</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#where-state-lives">Where state lives</a></li><li><a class="toc-link toc-h3" href="#databases">Databases</a></li><li><a class="toc-link toc-h3" href="#replication">Replication</a></li><li><a class="toc-link toc-h3" href="#partitioning-and-sharding">Partitioning and sharding</a></li><li><a class="toc-link toc-h3" href="#consistency">Consistency</a></li></ul></li><li><a class="toc-link toc-h2" href="#6-caches-queues-and-events">6. Caches, queues, and events</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#caches">Caches</a></li><li><a class="toc-link toc-h3" href="#queues">Queues</a></li><li><a class="toc-link toc-h3" href="#pubsub-and-durable-logs">Pub/sub and durable logs</a></li><li><a class="toc-link toc-h3" href="#the-outbox-pattern">The outbox pattern</a></li><li><a class="toc-link toc-h3" href="#backpressure">Backpressure</a></li></ul></li><li><a class="toc-link toc-h2" href="#7-failure-and-operations">7. Failure and operations</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#timeouts-retries-and-idempotency">Timeouts, retries, and idempotency</a></li><li><a class="toc-link toc-h3" href="#graceful-degradation">Graceful degradation</a></li><li><a class="toc-link toc-h3" href="#graceful-shutdown">Graceful shutdown</a></li><li><a class="toc-link toc-h3" href="#observability">Observability</a></li><li><a class="toc-link toc-h3" href="#load-testing">Load testing</a></li><li><a class="toc-link toc-h3" href="#deployment-and-security">Deployment and security</a></li></ul></li><li><a class="toc-link toc-h2" href="#8-worked-capacity-example-for-momosend">8. Worked capacity example for MomoSend</a></li><li><a class="toc-link toc-h2" href="#9-terms-in-one-line">9. Terms in one line</a></li></ul>
+      
+    </aside>
+
+    <main class="content" id="content">
+      <div class="mobile-bar">
+        <details class="mobile-toc">
+          <summary>Contents</summary>
+          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#1-what-system-design-is">1. What system design is</a></li><li><a class="toc-link toc-h2" href="#2-numbers-and-tradeoffs">2. Numbers and tradeoffs</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#latency-and-throughput">Latency and throughput</a></li><li><a class="toc-link toc-h3" href="#estimating">Estimating</a></li><li><a class="toc-link toc-h3" href="#bottlenecks">Bottlenecks</a></li><li><a class="toc-link toc-h3" href="#vertical-and-horizontal-scaling">Vertical and horizontal scaling</a></li><li><a class="toc-link toc-h3" href="#availability-and-single-points-of-failure">Availability and single points of failure</a></li></ul></li><li><a class="toc-link toc-h2" href="#3-the-path-of-a-message">3. The path of a message</a></li><li><a class="toc-link toc-h2" href="#4-load-balancing">4. Load balancing</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#what-a-load-balancer-does">What a load balancer does</a></li><li><a class="toc-link toc-h3" href="#algorithms-and-the-assumption-behind-each">Algorithms, and the assumption behind each</a></li><li><a class="toc-link toc-h3" href="#health-checks">Health checks</a></li><li><a class="toc-link toc-h3" href="#sticky-sessions">Sticky sessions</a></li><li><a class="toc-link toc-h3" href="#websockets-and-long-lived-connections">WebSockets and long-lived connections</a></li><li><a class="toc-link toc-h3" href="#the-load-balancer-is-also-a-single-point-of-failure">The load balancer is also a single point of failure</a></li></ul></li><li><a class="toc-link toc-h2" href="#5-state-data-and-consistency">5. State, data, and consistency</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#where-state-lives">Where state lives</a></li><li><a class="toc-link toc-h3" href="#databases">Databases</a></li><li><a class="toc-link toc-h3" href="#replication">Replication</a></li><li><a class="toc-link toc-h3" href="#partitioning-and-sharding">Partitioning and sharding</a></li><li><a class="toc-link toc-h3" href="#consistency">Consistency</a></li></ul></li><li><a class="toc-link toc-h2" href="#6-caches-queues-and-events">6. Caches, queues, and events</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#caches">Caches</a></li><li><a class="toc-link toc-h3" href="#queues">Queues</a></li><li><a class="toc-link toc-h3" href="#pubsub-and-durable-logs">Pub/sub and durable logs</a></li><li><a class="toc-link toc-h3" href="#the-outbox-pattern">The outbox pattern</a></li><li><a class="toc-link toc-h3" href="#backpressure">Backpressure</a></li></ul></li><li><a class="toc-link toc-h2" href="#7-failure-and-operations">7. Failure and operations</a><ul class="toc-sublist"><li><a class="toc-link toc-h3" href="#timeouts-retries-and-idempotency">Timeouts, retries, and idempotency</a></li><li><a class="toc-link toc-h3" href="#graceful-degradation">Graceful degradation</a></li><li><a class="toc-link toc-h3" href="#graceful-shutdown">Graceful shutdown</a></li><li><a class="toc-link toc-h3" href="#observability">Observability</a></li><li><a class="toc-link toc-h3" href="#load-testing">Load testing</a></li><li><a class="toc-link toc-h3" href="#deployment-and-security">Deployment and security</a></li></ul></li><li><a class="toc-link toc-h2" href="#8-worked-capacity-example-for-momosend">8. Worked capacity example for MomoSend</a></li><li><a class="toc-link toc-h2" href="#9-terms-in-one-line">9. Terms in one line</a></li></ul></div>
+          
+        </details>
+      </div>
+
+      <article class="prose">
+<p class="kicker">MomoSend · Reference primer</p>
+<h1 id="system-design-primer-for-momosend">System design primer for MomoSend</h1>
+<p>This primer assumes you have never studied system design. Read it for the mental model, not for memorized definitions. You can use the terms in a design conversation after one pass. Real understanding comes when you apply them in the modules.</p>
+<p>Suggested reading: sections 1 to 4 before module 0. Then revisit the sections each module points to.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Primer section</th>
+<th>Used in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. What system design is</td>
+<td>M0</td>
+</tr>
+<tr>
+<td>2. Numbers and tradeoffs</td>
+<td>M0 to M3, M5</td>
+</tr>
+<tr>
+<td>3. The path of a message</td>
+<td>M0 to M3, M6</td>
+</tr>
+<tr>
+<td>4. Load balancing</td>
+<td>M2, M5, M6</td>
+</tr>
+<tr>
+<td>5. State, data, consistency</td>
+<td>M1, M3, M4, M6, M7</td>
+</tr>
+<tr>
+<td>6. Caches, queues, events</td>
+<td>M6, M7</td>
+</tr>
+<tr>
+<td>7. Failure and operations</td>
+<td>M2 to M8</td>
+</tr>
+<tr>
+<td>8. Worked capacity example</td>
+<td>M0, M6, M8</td>
+</tr>
+<tr>
+<td>9. Terms in one line</td>
+<td>all</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1-what-system-design-is">1. What system design is</h2>
+<p>Software that runs on one laptop for one user is a program. Software that runs for many users, on many machines, over unreliable networks, for years, is a system. System design is how you choose the parts and make them work together.</p>
+<p>The loop looks like this:</p>
+<ol type="1">
+<li>Write down requirements. What must the system do, and how well?</li>
+<li>Estimate size. Users, requests per second, stored bytes, open connections.</li>
+<li>Sketch components. Client, server, database, queue, cache, load balancer, and the paths between them.</li>
+<li>Find the bottleneck. The slowest or most constrained part sets the limit.</li>
+<li>Make a tradeoff and write it down. Every fix buys something and costs something else.</li>
+</ol>
+<p>Two kinds of requirements matter.</p>
+<p>Functional requirements say what the system does. MomoSend sends a text message from Alice to Bob and tells Alice when it was delivered.</p>
+<p>Non-functional requirements say how well. Messages should usually arrive within two seconds when both users are online. The server must not lose an accepted message after a restart. Messages must be unreadable to the server. The system should cost less than X per month, or run on one small machine.</p>
+<p>Non-functional requirements decide the architecture more often than features do. "End-to-end encrypted" pushes you toward client-side keys. "Never lose a message" pushes you toward durable storage and acknowledgements. "Two second delivery" pushes you toward persistent connections and realtime push.</p>
+<p>There is rarely one right answer. There are answers that fit the requirements and the budget.</p>
+<p>Examples of tradeoffs you will meet in this project:</p>
+<ul>
+<li>Strong consistency for message delivery versus availability during a partition. MomoSend keeps the mailbox consistent and lets presence be approximate.</li>
+<li>End-to-end encryption versus server-side search and previews. The server cannot index what it cannot read.</li>
+<li>Direct peer-to-peer delivery versus a relay that always works. Direct is cheaper for the server and fails more often.</li>
+<li>Microservices versus one process. One process is easier to debug until teams and load force a split.</li>
+</ul>
+<p>A useful habit: whenever you add a component, finish the sentence "this solves X and costs Y".</p>
+<h2 id="2-numbers-and-tradeoffs">2. Numbers and tradeoffs</h2>
+<h3 id="latency-and-throughput">Latency and throughput</h3>
+<p>Latency is how long one request takes. Throughput is how many requests finish per second. They are different, and a system can be fast for one user and slow under load.</p>
+<p>Latency is usually reported as percentiles, not averages. p50 is the median request. p95 means 95 percent of requests were faster than this number. p99 is the slow tail. Users remember the tail, because one slow screen is the one they notice. When you see a load test result, look at p95 and p99 next to the average.</p>
+<p>Rough orders of magnitude are enough for early estimates:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Rough time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read from memory</td>
+<td>nanoseconds to a fraction of a microsecond</td>
+</tr>
+<tr>
+<td>Read from SSD</td>
+<td>around 100 microseconds</td>
+</tr>
+<tr>
+<td>Round trip inside one datacenter</td>
+<td>around half a millisecond</td>
+</tr>
+<tr>
+<td>Read a small row from a local database</td>
+<td>around a millisecond</td>
+</tr>
+<tr>
+<td>Round trip across a continent</td>
+<td>100 milliseconds or more</td>
+</tr>
+<tr>
+<td>DNS lookup that misses the cache</td>
+<td>tens of milliseconds</td>
+</tr>
+</tbody>
+</table></div>
+<p>The exact numbers do not matter. The ratios do. One database round trip costs hundreds of memory reads, and one cross-continent round trip costs hundreds of local database reads. This is why chat apps keep connections open close to users and why every extra network hop in a request path is a design decision.</p>
+<h3 id="estimating">Estimating</h3>
+<p>Back-of-envelope estimation is arithmetic with stated assumptions. It is how you find out whether a design needs one server or fifty before writing code.</p>
+<p>For a messenger, ask four questions.</p>
+<ul>
+<li>How many messages per second on average, and during peak?</li>
+<li>How many bytes does each message add per day, and per year?</li>
+<li>How many users have an open connection at the same time?</li>
+<li>How many control messages does one user message produce?</li>
+</ul>
+<p>You do not need precise numbers. Round hard and write assumptions down. Section 8 has a worked example.</p>
+<h3 id="bottlenecks">Bottlenecks</h3>
+<p>A bottleneck is the resource that saturates first. It might be CPU, memory, disk write speed, network bandwidth, database connections, or one person's attention.</p>
+<p>Adding servers does not help if they all wait on the same overloaded database. That should change how you think about scaling: find the bottleneck first, then fix that.</p>
+<p>Use Amdahl's law in spirit, not in math: speeding up the part that takes 10 percent of the time cannot speed up the whole by more than 10 percent.</p>
+<h3 id="vertical-and-horizontal-scaling">Vertical and horizontal scaling</h3>
+<p>Vertical scaling means a bigger machine: more CPU, more RAM, faster disk. It is simple, has no coordination problems, and stops at the largest machine you can buy or afford.</p>
+<p>Horizontal scaling means more machines. It removes the single-machine ceiling and adds a new problem: machines have to coordinate. Requests arrive at random servers, so any server must be able to serve any request, or the data it needs must be reachable from wherever the request lands.</p>
+<p>A stateless service is one where any instance can serve any request because the instance keeps no request-specific memory between calls. HTTP handlers that read and write the database are usually stateless. A WebSocket connection is stateful: it lives on one specific instance. Presence stored only in that instance's memory is stateful too. Horizontal scaling of stateful parts needs a routing or sharing plan.</p>
+<h3 id="availability-and-single-points-of-failure">Availability and single points of failure</h3>
+<p>Availability is the fraction of time the system works. Common targets:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Downtime per month</th>
+<th>Downtime per year</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>99 percent</td>
+<td>about 7 hours</td>
+<td>about 3.6 days</td>
+</tr>
+<tr>
+<td>99.9 percent</td>
+<td>about 43 minutes</td>
+<td>about 8.8 hours</td>
+</tr>
+<tr>
+<td>99.99 percent</td>
+<td>about 4.3 minutes</td>
+<td>about 53 minutes</td>
+</tr>
+</tbody>
+</table></div>
+<p>A single point of failure, or SPOF, is a component whose failure takes the whole service down. One server with the database on it is a SPOF. One load balancer is a SPOF. Redundancy removes SPOFs, and it costs money and adds coordination. For learning on local hardware, you will still have SPOFs. You should know where they are and be able to name them.</p>
+<h2 id="3-the-path-of-a-message">3. The path of a message</h2>
+<p>Here is MomoSend at the start of the course, one server.</p>
+<pre><code>Alice client  --HTTP /WebSocket--&gt;  app server  --SQL --&gt;  SQLite or Postgres
+                                         |
+                                         +--WebSocket push--&gt;  Bob client</code></pre>
+<p>One server does everything. Alice sends a message, the server writes it to the database, and if Bob is connected, the server notifies him. If Bob is offline, the row waits until his next fetch. This is a complete, honest messaging system. Most products should start here.</p>
+<p>Now here is MomoSend after M6, several servers.</p>
+<pre><code>                          +----------------------------+
+  clients --- TLS ---&gt;    |  load balancer             |   health checks, least connections
+                          +------+--------------+------+
+                                 |              |
+                          +------v---+   +------v---+
+                          |  app-1   |   |  app-2   |
+                          +---+------+   +------+---+
+                              |    \       /     |
+                  +-----------+     \     /      +-----------+
+                  |                  \   /                   |
+           +------v------+      +-----v-v------+       +-----v------+
+           |  Postgres   |      |    Redis     |       |  (no third |
+           |  mailbox,   |      |  presence,   |       |   datastore|
+           |  source of  |      |  pub/sub     |       |   yet)     |
+           |  truth      |      |  notifier    |       +------------+
+           +-------------+      +--------------+</code></pre>
+<p>Each new component has a job.</p>
+<ul>
+<li>The load balancer spreads client connections across app servers and stops sending traffic to unhealthy ones.</li>
+<li>Several app servers allow CPU and memory to scale horizontally.</li>
+<li>Postgres replaces SQLite so all app servers share one database with real concurrent writers.</li>
+<li>Redis holds presence with expiry and routes realtime notifications between instances, because Alice's app server cannot directly reach Bob's WebSocket if Bob is connected to a different app server.</li>
+</ul>
+<p>The important part is what does not change. The mailbox in Postgres is still the source of truth. Redis is only a notifier. If a realtime push through Redis is lost, Bob's reconnect fetch from the mailbox still delivers the message. Adding components did not change the delivery guarantee, it only made delivery faster when everything is up.</p>
+<p>When you look at any architecture diagram, ask: which component holds the truth, and what is merely an optimization? If you cannot answer, the design is fragile.</p>
+<h2 id="4-load-balancing">4. Load balancing</h2>
+<h3 id="what-a-load-balancer-does">What a load balancer does</h3>
+<p>A load balancer sits between clients and a pool of servers. It receives client connections and forwards each one to a backend. It also does some of these jobs:</p>
+<ul>
+<li>Spreads load so no single backend overwhelms.</li>
+<li>Stops routing to unhealthy backends after health checks fail, or after passive error tracking.</li>
+<li>Allows servers to be added and removed without changing the address clients use.</li>
+<li>Terminates TLS so backend servers do not each need certificates and handshake CPU.</li>
+<li>Sometimes rate limits or sheds excess traffic, and drains connections during deploys.</li>
+</ul>
+<p>Load balancers are often split into two layers.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Layer 4 load balancer</th>
+<th>Layer 7 load balancer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sees</td>
+<td>TCP and UDP packets, addresses, ports</td>
+<td>HTTP requests, paths, headers, cookies, WebSocket upgrade</td>
+</tr>
+<tr>
+<td>Speed</td>
+<td>Very fast, little parsing</td>
+<td>Fast, with some parsing cost</td>
+</tr>
+<tr>
+<td>Routing choices</td>
+<td>Per connection, based on address and port</td>
+<td>Per request, based on URL, header, cookie</td>
+</tr>
+<tr>
+<td>Sticky sessions</td>
+<td>Limited, often by client IP</td>
+<td>Cookie or header based</td>
+</tr>
+<tr>
+<td>TLS</td>
+<td>Usually passes through or terminates</td>
+<td>Often terminates TLS and inspects HTTP</td>
+</tr>
+<tr>
+<td>Typical tools</td>
+<td>Linux IPVS, cloud network load balancers</td>
+<td>HAProxy, nginx, Caddy, Envoy, Traefik</td>
+</tr>
+</tbody>
+</table></div>
+<p>For MomoSend you want a layer 7 load balancer, because it must route HTTP endpoints and handle WebSocket upgrades. HAProxy or Caddy both work locally. HAProxy shows the algorithms explicitly, which is useful for learning.</p>
+<p>A load balancer does not make a slow app fast and it does not fix a database bottleneck. It spreads load across backends that can handle it. If all backends hammer one overloaded database, adding a load balancer changes nothing. Find the bottleneck first.</p>
+<h3 id="algorithms-and-the-assumption-behind-each">Algorithms, and the assumption behind each</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>How it picks</th>
+<th>Good for</th>
+<th>Watch out for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Round robin</td>
+<td>Next backend in turn</td>
+<td>Short, similar cost requests</td>
+<td>A few slow requests pile up on unlucky backends</td>
+</tr>
+<tr>
+<td>Weighted round robin</td>
+<td>Turn-based, bigger weights get more turns</td>
+<td>Backends with different capacity</td>
+<td>Weights go stale as machines get busy</td>
+</tr>
+<tr>
+<td>Least connections</td>
+<td>Backend with fewest open connections</td>
+<td>Mixed durations and WebSocket</td>
+<td>A backend can have few connections that are each very heavy</td>
+</tr>
+<tr>
+<td>IP hash</td>
+<td>Hash of client IP chooses backend</td>
+<td>Cheap weak stickiness without shared state</td>
+<td>Clients behind one NAT share a backend, uneven spread, breaks when IP changes</td>
+</tr>
+<tr>
+<td>Consistent hashing</td>
+<td>Hash of a key placed on a ring of backends</td>
+<td>Stable mapping of keys to nodes, caches, shards</td>
+<td>Relies on even hash distribution, hot keys still concentrate</td>
+</tr>
+<tr>
+<td>Random two choices</td>
+<td>Pick two at random, use the less loaded</td>
+<td>Very large server pools</td>
+<td>Needs a way to know load, more complex to observe</td>
+</tr>
+</tbody>
+</table></div>
+<p>For MomoSend's HTTP endpoints, round robin or least connections is enough. For WebSockets, least connections makes more sense because each connection is long-lived and some may carry more traffic than others. If you need a user to reach the same cache or shard, hash by user id with consistent hashing, not by IP.</p>
+<p>The algorithm does not matter if the backends are uneven in capacity or one request costs a thousand times another. Measure per-backend load, do not assume a clever algorithm saved you.</p>
+<h3 id="health-checks">Health checks</h3>
+<p>An active health check has the load balancer call a known endpoint, such as <code>/health</code>, on a schedule. A passive check watches real responses and stops sending to a backend that is timing out or returning errors.</p>
+<p>A readiness check answers "can this backend serve traffic right now". A liveness check answers "is this process alive, or should it be restarted". Keep them separate. A backend that is starting up, running a migration, or draining for shutdown should fail readiness while it is still alive.</p>
+<p>Health checks need care. If the health check hits the database, then a database outage marks every backend unhealthy at once. If a backend is ejected under load, check that the remaining backends can carry the load, or you get a cascade.</p>
+<h3 id="sticky-sessions">Sticky sessions</h3>
+<p>Sticky sessions pin a client to the same backend across requests, usually through a cookie set by the load balancer.</p>
+<p>Stickiness is popular when an app keeps login sessions or shopping carts in instance memory. It has real costs. The load spreads unevenly, a reconnecting client may land on a different backend and lose its state, and a backend failure loses every client pinned to it.</p>
+<p>The better pattern, which MomoSend uses in M6, is to move shared state out of instance memory. Presence lives in Redis. Message data lives in Postgres. Then it does not matter which instance serves a request. Keep sticky sessions as a fallback for legacy behavior, not as the foundation.</p>
+<h3 id="websockets-and-long-lived-connections">WebSockets and long-lived connections</h3>
+<p>A WebSocket starts as an HTTP request, then upgrades to a persistent bidirectional connection. Several things follow for load balancing.</p>
+<ul>
+<li>The upgrade needs a load balancer that forwards <code>Upgrade</code> and <code>Connection</code> headers. Layer 7 proxies handle this.</li>
+<li>Once upgraded, the connection stays on one backend for its whole life. Distribution happens at connect time, not per message. Least connections is a good fit.</li>
+<li>Idle timeouts on the proxy must be longer than the heartbeat interval, or the proxy closes what it thinks is an idle connection.</li>
+<li>When a client reconnects after a backend failure, the load balancer may send it to a different backend. The client must re-register its presence and subscriptions. Nothing in instance memory can be assumed to survive.</li>
+<li>When a backend shuts down for a deploy, the load balancer should stop sending new connections and give the backing connections a drain period. The instance then marks itself not ready, lets clients reconnect elsewhere, and closes.</li>
+</ul>
+<p>In MomoSend, Bob connects to app-2. Alice connects to app-1 and sends a message. The send may land on any app server through the LB. That server writes the message to Postgres, then publishes a small event on Bob's Redis channel. Every app server subscribes to the channels for the devices connected to it. App-2 gets the event and pushes it down Bob's WebSocket. Bob's client acks, and the ack goes through the LB to whichever app server it lands on, which updates Postgres.</p>
+<p>Notice that app-1 never talks to app-2 directly. Redis pub/sub decouples them. The cost is one extra hop through Redis on the realtime path. The benefit is that any server can accept any request.</p>
+<h3 id="the-load-balancer-is-also-a-single-point-of-failure">The load balancer is also a single point of failure</h3>
+<p>One load balancer means one more thing that must be up. Ways to reduce the risk:</p>
+<ul>
+<li>Run two load balancers and advertise one virtual IP that moves between them, using VRRP tools such as keepalived. The backup takes over when the primary dies.</li>
+<li>Use DNS with multiple addresses. Clients pick one, and failover is only as good as DNS caching, which can be slow.</li>
+<li>Put a managed cloud load balancer in front, which handles redundancy for you at a price.</li>
+</ul>
+<p>For the local lab, one HAProxy instance is fine. Know that it is a SPOF and write it in the failure mode table.</p>
+<h2 id="5-state-data-and-consistency">5. State, data, and consistency</h2>
+<h3 id="where-state-lives">Where state lives</h3>
+<p>State is any data that must survive between requests. It can live in client memory, client local storage, an app server's memory, Redis, or Postgres.</p>
+<p>The rule that keeps scaling simple: keep state in the fewest, most appropriate places. Durable facts go in the database. Ephemeral hints go in memory or Redis with a short expiry. Never keep the only copy of something important in one app process's memory.</p>
+<h3 id="databases">Databases</h3>
+<p>A relational database stores rows in tables with a schema, enforces constraints, and supports transactions. Postgres is the default choice for most systems, including MomoSend. It handles concurrent writers, has strong indexing and transaction support, and scales surprisingly far with proper design.</p>
+<p>A key-value store or document database drops some relational features in exchange for a different access pattern or easier horizontal partitioning. Choose one when you can name the access pattern and show why Postgres is not enough. "It is web scale" is not a reason.</p>
+<p>SQLite is a real database, not a toy. It stores everything in one file and has no network server. The catch is write concurrency: it allows one writer at a time. For one local app server and modest traffic, that is fine, and it is a great starting point. Migrating to Postgres later teaches you what a connection pool, concurrent writers, and network failures actually mean.</p>
+<p>Indexes are lookup structures that make reads fast and writes slower. Every index must be maintained when a row changes. Add indexes for real queries, check them with <code>EXPLAIN ANALYZE</code>, and do not add them by reflex.</p>
+<p>A transaction groups several statements so they either all happen or none do. In MomoSend, saving a message and recording its server sequence number must happen in one transaction, or a crash can leave an inconsistent row.</p>
+<h3 id="replication">Replication</h3>
+<p>Replication copies data from a primary database to one or more replicas. The primary accepts writes. Replicas replay the primary's write log and can serve reads, take over if the primary fails, or sit closer to users.</p>
+<p>Replication is usually asynchronous, which means a replica can be a little behind the primary. That is replication lag. A user writes a message, immediately fetches it from a replica, and does not see it. That is a stale read.</p>
+<p>Read-your-own-writes is the rule that a user should always see data they just wrote. For MomoSend, receipts and message state need read-your-own-writes, so those reads stay on the primary. Profile lookups or old history can tolerate a lagging replica.</p>
+<h3 id="partitioning-and-sharding">Partitioning and sharding</h3>
+<p>When one database cannot hold the writes or the bytes, split the data across several databases. Partitioning usually means splitting within one database, for example one table per month. Sharding means splitting across separate databases or servers.</p>
+<p>A shard key determines which shard holds a row. The best shard key comes from the main access pattern. For chat messages, a good choice is typically the conversation id or the pair of user ids. That keeps one conversation on one shard, which keeps ordering and fetches simple and spreads different conversations across shards. Hashing the key spreads data evenly. Sharding by time range is wrong for live chat, because every new message lands on today's shard and that one shard takes all current writes.</p>
+<p>Bad shard keys create hot partitions, where one shard gets most of the traffic. A huge group chat can do this no matter how you hash, because one conversation is one key. Hot partitions are a sign that the access pattern needs a different split, such as sub-sharding a very large conversation.</p>
+<p>Sharding adds work: choosing a key, routing queries, resharding when a shard fills, and cross-shard queries. Do not shard until one database has shown a measured limit. Section 7 has alternatives, such as replicas and caches, that come first.</p>
+<h3 id="consistency">Consistency</h3>
+<p>Strong consistency means every reader sees the latest completed write. Eventual consistency means replicas converge, and readers may briefly see stale data.</p>
+<p>In chat, message delivery and acknowledgements sit on the strongly consistent side: a sender must not be told "delivered" when no mailbox or peer saved the message. Presence and typing are fine with eventual consistency: it is acceptable if a peer appears online for a second or two after closing the laptop. The skill is deciding per data item, not per system.</p>
+<p>CAP theorem says that during a network partition a distributed system must choose between staying available and staying consistent. PACELC extends it: even when there is no partition, you still trade latency against consistency. Most systems stay available and accept temporary inconsistency for low-value data, and choose consistency for money, identity, and delivery guarantees. Say which choice you made and why.</p>
+<h2 id="6-caches-queues-and-events">6. Caches, queues, and events</h2>
+<h3 id="caches">Caches</h3>
+<p>A cache is a small, fast store in front of a slower source of truth. The usual pattern is cache-aside: read from the cache, on a miss read from the database and fill the cache, on a write update the database and invalidate or update the cache entry.</p>
+<p>Every cache entry needs an answer to three questions: when does it expire, what happens when the truth changes, and what happens when it is missing.</p>
+<ul>
+<li>Time to live, or TTL, bounds how stale a cached value can be. A presence entry with a 30 second TTL is fine. A cached message body with a 30 second TTL is a bug.</li>
+<li>Invalidation is hard because the truth may change while several caches hold copies. Prefer caching immutable or rarely changing data, such as device public keys, profiles, or media.</li>
+<li>Cache stampede happens when a hot entry expires and thousands of requests miss at once and all hit the database. Mitigations include locking one refill, serving stale while refreshing, and randomized expiry times.</li>
+<li>Hot keys are single entries requested so often that one cache node becomes a bottleneck. For example, one celebrity profile or one enormous group chat.</li>
+</ul>
+<p>Do not cache writes. A cache in front of the message log adds a second place for messages to get lost. For MomoSend, caches are for read-heavy, tolerant data.</p>
+<h3 id="queues">Queues</h3>
+<p>A message queue sits between a producer that creates work and a consumer that does it later. It decouples the two in time. The producer returns quickly, the queue holds work during spikes, and consumers process at their own pace.</p>
+<p>Queues make failures explicit. If a consumer crashes mid-task, the queue redelivers the task. That is at-least-once processing, so consumers must be idempotent. If a task fails repeatedly, it goes to a dead-letter queue so it does not block the rest. Queue depth is a key metric: it tells you how far behind the system is.</p>
+<p>Use a queue for work that can be delayed: sending email, pruning expired rows, rolling up stats, generating previews. Do not put the core accept-message path behind a queue unless the product can honestly tell the sender "queued" and mean it.</p>
+<h3 id="pubsub-and-durable-logs">Pub/sub and durable logs</h3>
+<p>Publish/subscribe sends an event to everyone currently subscribed to a topic. It is fast and simple. It does not store the event for later. A subscriber that is down at publish time misses it. Redis pub/sub works exactly this way. That is why MomoSend's realtime notification is best effort: the mailbox is the truth, and a missed push is recovered on reconnect.</p>
+<p>A durable log, such as Kafka or Redis Streams, is different. It keeps events in order for a retention period and lets consumers read at their own position. It fits event sourcing, analytics pipelines, and replication between services. It costs disk, operational effort, and a new delivery model to learn. You do not need one until you have a job that needs replay.</p>
+<h3 id="the-outbox-pattern">The outbox pattern</h3>
+<p>The outbox pattern solves a common bug: writing to the database and publishing an event are two separate actions. A crash between them leaves data saved but no event, or an event for data that was rolled back.</p>
+<p>Instead, write the database row and an outbox row in the same transaction. A separate worker reads unsent outbox rows, publishes the event, and marks them sent. If the worker crashes, it publishes again, and consumers deduplicate by event id. The mailbox already gives MomoSend this property for message delivery. It becomes useful when you add asynchronous side effects, such as notifications or analytics.</p>
+<h3 id="backpressure">Backpressure</h3>
+<p>Backpressure is what happens when producers send work faster than consumers can process it. A bounded queue with a clear policy is the healthy response. When full, either slow the producer down or reject work early with a clear error. An unbounded queue simply hides the overload until memory runs out, and retry storms amplify it.</p>
+<p>In a chat server, backpressure shows up when one slow WebSocket client cannot keep up with incoming pushes. The server must cap the per-connection send buffer and disconnect or drop ephemeral signals rather than buffer forever. Durable messages stay in the mailbox. Hints get dropped.</p>
+<h2 id="7-failure-and-operations">7. Failure and operations</h2>
+<p>Distributed systems fail in ordinary ways. Processes crash, disks fill, networks partition, responses arrive after timeouts, clocks drift, deployments break. Design for failure as the normal case.</p>
+<h3 id="timeouts-retries-and-idempotency">Timeouts, retries, and idempotency</h3>
+<p>Every network call needs a timeout. Without one, a stuck dependency holds your threads or connections until they run out.</p>
+<p>Retries help with transient failures and hurt when done badly. Retry with exponential backoff and jitter: wait a short random time, then roughly double it each attempt up to a cap, and add randomness so many clients do not retry in lockstep. Cap the attempts and stop on errors that will never succeed, such as an invalid request.</p>
+<p>Retries mean duplicate deliveries. The receiver makes duplicates harmless with idempotency: message ids and dedupe tables. An "at least once plus dedupe" system gives the effect of exactly-once delivery without the impossibility of true exactly-once over an unreliable network.</p>
+<p>A circuit breaker stops calling a dependency that is failing, returns an error fast, and periodically checks if the dependency recovered. It prevents a struggling service from being buried by retries.</p>
+<h3 id="graceful-degradation">Graceful degradation</h3>
+<p>Decide what keeps working when a dependency is down.</p>
+<ul>
+<li>If Redis is down, realtime push and presence degrade, but new messages still land in Postgres and arrive on reconnect.</li>
+<li>If the direct P2P path fails, messages fall back to the server.</li>
+<li>If the server is down, two peers who already have a direct channel may keep talking, but offline delivery and new connections stop.</li>
+</ul>
+<p>The point is not to keep everything working. It is to know what breaks and to prefer losing hints over losing messages.</p>
+<h3 id="graceful-shutdown">Graceful shutdown</h3>
+<p>When a process receives a shutdown signal, it should stop taking new work, mark itself not ready so the load balancer stops sending traffic, finish in-flight requests, close WebSocket connections with a message telling clients to reconnect, wait out the drain period, and close the database cleanly. An abrupt kill mid-write is how corrupted state and lost acks happen. Test that a normal deploy loses nothing.</p>
+<h3 id="observability">Observability</h3>
+<p>You cannot fix what you cannot see.</p>
+<ul>
+<li>Logs are structured events, ideally JSON, with a correlation id and a message id, so you can follow one message across services. Do not log secrets or plaintext message bodies.</li>
+<li>Metrics are numbers over time: counters that increase, gauges that go up and down, histograms that record latency and size. Track throughput, error rate, latency percentiles, queue depth, connection counts, and saturation of CPU, memory, and disk. A simple dashboard of these tells you more than a thousand log lines.</li>
+<li>Traces follow one request across multiple services and show where time went. Distributed tracing gets useful once you have several app servers, Redis, and Postgres.</li>
+<li>SLIs are the measurements that matter, such as the fraction of messages stored within 200 ms. An SLO is the target for an SLI, such as 99.9 percent over 30 days. The error budget is the amount of badness the SLO allows. When the budget is spent, you prioritize reliability over new features.</li>
+</ul>
+<h3 id="load-testing">Load testing</h3>
+<p>A load test generates realistic traffic and measures what happens. Start below expected peak, ramp up until the system saturates, and record throughput, p50, p95, p99, error rate, and resource use. Always include a realistic mix: open WebSocket connections, sends, fetches, acks. The number you report is never "it handles N users". It is "at N requests per second with this mix, p99 was this, and it began failing at M".</p>
+<p>Then test failures under load. Kill an app instance, restart Redis, drop the database connection. A system that works at peak only when nothing fails is not ready.</p>
+<h3 id="deployment-and-security">Deployment and security</h3>
+<p>Containers package the app with its runtime so the same image runs on your laptop and your server. A reverse proxy or load balancer terminates TLS in front of the app. Deploys should be rolling: start new instances, wait for readiness, drain old ones. For database schema changes, use expand-contract: add the new column or table, deploy code that writes both, migrate data, switch reads, then remove the old part in a later deploy. Each step is safe to run while old and new code coexist.</p>
+<p>Secrets stay out of git: tokens, database passwords, TLS keys. Use environment files that are ignored or a secret store.</p>
+<p>Authentication answers who you are. Authorization answers what you are allowed to do. Encrypting message bodies protects content, but it does not stop an attacker from fetching someone else's mailbox if endpoints are not authorized. Rate limits at the edge and in the app protect against abuse and runaway clients. Size limits protect memory.</p>
+<p>Backups are worthless until you have restored one. Do a restore drill and record how long it took.</p>
+<h2 id="8-worked-capacity-example-for-momosend">8. Worked capacity example for MomoSend</h2>
+<p>These are rough estimates to practice the arithmetic. The assumptions matter more than the exact answers. Suppose each message costs about 1 KB including envelope and receipts, each user sends 40 messages per day at the medium and large sizes, peak traffic is 3x average, and 10 percent of users are online at once at medium and large size. One user message produces about 3 network messages when you count acks and receipts.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Small</th>
+<th>Medium</th>
+<th>Large</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Users</td>
+<td>1,000</td>
+<td>100,000</td>
+<td>10,000,000</td>
+</tr>
+<tr>
+<td>Messages per user per day</td>
+<td>20</td>
+<td>40</td>
+<td>40</td>
+</tr>
+<tr>
+<td>Messages per day</td>
+<td>20,000</td>
+<td>4,000,000</td>
+<td>400,000,000</td>
+</tr>
+<tr>
+<td>Average messages per second</td>
+<td>about 0.23</td>
+<td>about 46</td>
+<td>about 4,630</td>
+</tr>
+<tr>
+<td>Peak messages per second at 3x</td>
+<td>about 0.7</td>
+<td>about 139</td>
+<td>about 13,900</td>
+</tr>
+<tr>
+<td>Concurrent online users at 10 percent</td>
+<td>100</td>
+<td>10,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Storage per day at 1 KB</td>
+<td>20 MB</td>
+<td>4 GB</td>
+<td>400 GB</td>
+</tr>
+<tr>
+<td>Storage per year at 1 KB</td>
+<td>about 7.3 GB</td>
+<td>about 1.46 TB</td>
+<td>about 146 TB</td>
+</tr>
+</tbody>
+</table></div>
+<p>Now read what each row means.</p>
+<p>Small: a single small server with SQLite handles this without effort. The real risks are backups and the fact that one machine is a single point of failure. Nothing here needs a load balancer.</p>
+<p>Medium: about 46 writes per second average and 139 at peak is comfortable for one Postgres primary. The 10,000 open WebSockets fit on one or two app servers if each connection uses tens of kilobytes of memory. Storage of about 1.5 TB per year plus replicas is the first real cost. A load balancer with two app servers and a replicated database starts to make sense, mostly for availability, not raw throughput. A cache is not needed yet. This is where M6 puts you.</p>
+<p>Large: about 1 million concurrent WebSockets. At roughly 20 KB of memory per connection in a runtime like Node.js, that is about 20 GB of connection memory before application objects, so you need many app servers behind load balancers. Peak writes around 14,000 per second, plus acks and receipts multiplying the count by roughly 3, is a multi-node database or a sharded one. 146 TB per year raw, multiplied by replication, tells you storage cost will be a product decision, which is why retention policy matters. One million connections doing heartbeats every 30 seconds is about 33,000 heartbeats per second that must never touch the main database. At this size the first bottleneck is not CPU alone, it is coordination: connection routing, presence, fan-out, and database partitioning.</p>
+<p>You will redo these numbers for real in M0 and update them after M3 and M6 when you know the actual control message count and memory per connection.</p>
+<h2 id="9-terms-in-one-line">9. Terms in one line</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Latency</td>
+<td>Time for one request to complete</td>
+</tr>
+<tr>
+<td>Throughput</td>
+<td>Requests completed per second</td>
+</tr>
+<tr>
+<td>p50, p95, p99</td>
+<td>Latency below which 50, 95, or 99 percent of requests finish</td>
+</tr>
+<tr>
+<td>Bottleneck</td>
+<td>The saturated resource that limits the whole system</td>
+</tr>
+<tr>
+<td>Vertical scaling</td>
+<td>Bigger machine</td>
+</tr>
+<tr>
+<td>Horizontal scaling</td>
+<td>More machines</td>
+</tr>
+<tr>
+<td>Stateless service</td>
+<td>Any instance can serve any request</td>
+</tr>
+<tr>
+<td>Stateful service</td>
+<td>Some state lives on one specific instance</td>
+</tr>
+<tr>
+<td>SPOF</td>
+<td>Single point of failure, one component whose death stops the service</td>
+</tr>
+<tr>
+<td>Availability</td>
+<td>Fraction of time the service works</td>
+</tr>
+<tr>
+<td>Load balancer</td>
+<td>Entry point that spreads traffic across backends</td>
+</tr>
+<tr>
+<td>Layer 4 balancing</td>
+<td>Routing by TCP or UDP connection</td>
+</tr>
+<tr>
+<td>Layer 7 balancing</td>
+<td>Routing by HTTP request, headers, path, upgrade</td>
+</tr>
+<tr>
+<td>Round robin</td>
+<td>Send requests to backends in turn</td>
+</tr>
+<tr>
+<td>Least connections</td>
+<td>Send to the backend with the fewest open connections</td>
+</tr>
+<tr>
+<td>Consistent hashing</td>
+<td>Stable mapping of keys to a changing set of nodes</td>
+</tr>
+<tr>
+<td>Health check</td>
+<td>Probe that decides whether a backend gets traffic</td>
+</tr>
+<tr>
+<td>Readiness</td>
+<td>Can this backend serve now</td>
+</tr>
+<tr>
+<td>Sticky session</td>
+<td>Pinning a client to one backend across requests</td>
+</tr>
+<tr>
+<td>Connection draining</td>
+<td>Letting existing connections finish while taking no new ones</td>
+</tr>
+<tr>
+<td>Primary and replica</td>
+<td>One writer database, copies that replay its writes</td>
+</tr>
+<tr>
+<td>Replication lag</td>
+<td>How far a replica is behind the primary</td>
+</tr>
+<tr>
+<td>Read-your-own-writes</td>
+<td>A user must see data they just wrote</td>
+</tr>
+<tr>
+<td>Sharding</td>
+<td>Splitting data across independent databases by a key</td>
+</tr>
+<tr>
+<td>Hot partition</td>
+<td>A shard that takes disproportionate load</td>
+</tr>
+<tr>
+<td>Strong consistency</td>
+<td>Every read sees the latest write</td>
+</tr>
+<tr>
+<td>Eventual consistency</td>
+<td>Replicas converge over time; reads may be briefly stale</td>
+</tr>
+<tr>
+<td>CAP, PACELC</td>
+<td>Tradeoffs between consistency, availability, and latency under partition and normal operation</td>
+</tr>
+<tr>
+<td>Cache-aside</td>
+<td>Read cache first, fill on miss, invalidate on write</td>
+</tr>
+<tr>
+<td>TTL</td>
+<td>Time to live, when a cached value expires</td>
+</tr>
+<tr>
+<td>Cache stampede</td>
+<td>Many misses hitting the database at once for one expired hot key</td>
+</tr>
+<tr>
+<td>Message queue</td>
+<td>Durable buffer of work for consumers</td>
+</tr>
+<tr>
+<td>Pub/sub</td>
+<td>Send an event to current subscribers, no storage</td>
+</tr>
+<tr>
+<td>Outbox pattern</td>
+<td>Write data and event in one transaction, publish later</td>
+</tr>
+<tr>
+<td>Backpressure</td>
+<td>Slowing or rejecting producers when consumers fall behind</td>
+</tr>
+<tr>
+<td>Idempotency</td>
+<td>Repeating the same request has the same effect as doing it once</td>
+</tr>
+<tr>
+<td>At-least-once delivery</td>
+<td>Messages may arrive more than once, never silently lost</td>
+</tr>
+<tr>
+<td>Exponential backoff with jitter</td>
+<td>Retry waits that grow and randomize to avoid storms</td>
+</tr>
+<tr>
+<td>Circuit breaker</td>
+<td>Stop calling a failing dependency and fail fast</td>
+</tr>
+<tr>
+<td>Graceful degradation</td>
+<td>Keep the important work going when a dependency fails</td>
+</tr>
+<tr>
+<td>SLI, SLO, error budget</td>
+<td>The measurement, the target, and the allowed shortfall</td>
+</tr>
+<tr>
+<td>Distributed tracing</td>
+<td>Following one request across services</td>
+</tr>
+<tr>
+<td>Chaos testing</td>
+<td>Deliberately failing components to learn how the system reacts</td>
+</tr>
+</tbody>
+</table></div>
+
+      </article>
+
+      <footer class="page-footer">
+        <p>Built from <code>docs/system-design-primer.md</code> with <code>scripts/build-reading.mjs</code>.</p>
+        <a href="index.html">← Back to the course</a>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+/* MomoSend reading theme behaviour. Inlined into generated HTML pages. */
+
+(function () {
+  "use strict";
+
+  var doc = document.documentElement;
+
+  /* Theme toggle */
+
+  var themeBtn = document.getElementById("theme-toggle");
+
+  function syncThemeButton() {
+    if (!themeBtn) return;
+    var dark = doc.dataset.theme === "dark";
+    var label = dark ? "Switch to light theme" : "Switch to dark theme";
+    themeBtn.setAttribute("aria-label", label);
+    themeBtn.setAttribute("title", label);
+  }
+
+  syncThemeButton();
+
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var next = doc.dataset.theme === "dark" ? "light" : "dark";
+      doc.dataset.theme = next;
+      try {
+        localStorage.setItem("momosend-theme", next);
+      } catch (e) {
+        /* Storage can be blocked; the toggle still works for this page. */
+      }
+      syncThemeButton();
+    });
+  }
+
+  /* Reading progress and active table of contents entry */
+
+  var progressFill = document.getElementById("reading-progress-fill");
+  var headings = Array.prototype.slice.call(
+    document.querySelectorAll(".prose h2[id], .prose h3[id]")
+  );
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc-link[href^='#']"));
+  var activeId = null;
+  var ticking = false;
+
+  function updateActiveToc() {
+    if (!headings.length) return;
+    var current = headings[0].id;
+    for (var i = 0; i < headings.length; i++) {
+      if (headings[i].getBoundingClientRect().top <= 110) {
+        current = headings[i].id;
+      } else {
+        break;
+      }
+    }
+    if (current === activeId) return;
+    activeId = current;
+    tocLinks.forEach(function (link) {
+      var on = link.getAttribute("href") === "#" + current;
+      link.classList.toggle("is-active", on);
+      if (on) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  }
+
+  function onScroll() {
+    ticking = false;
+    if (progressFill) {
+      var max = doc.scrollHeight - window.innerHeight;
+      var ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      progressFill.style.transform = "scaleX(" + ratio + ")";
+    }
+    updateActiveToc();
+  }
+
+  function requestScrollUpdate() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(onScroll);
+    }
+  }
+
+  window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+  window.addEventListener("resize", requestScrollUpdate, { passive: true });
+
+  /* Task checkboxes with saved progress */
+
+  var TASK_KEY = "momosend-progress-v1";
+  var stored = {};
+  try {
+    stored = JSON.parse(localStorage.getItem(TASK_KEY) || "{}") || {};
+  } catch (e) {
+    stored = {};
+  }
+
+  var boxes = Array.prototype.slice.call(
+    document.querySelectorAll("input[type='checkbox'][data-task]")
+  );
+
+  function saveTasks() {
+    try {
+      localStorage.setItem(TASK_KEY, JSON.stringify(stored));
+    } catch (e) {
+      /* Progress still updates on this page. */
+    }
+  }
+
+  function refreshTasks() {
+    var done = 0;
+    boxes.forEach(function (box) {
+      var on = Boolean(stored[box.dataset.task]);
+      box.checked = on;
+      var li = box.closest("li");
+      if (li) li.classList.toggle("is-done", on);
+      if (on) done++;
+    });
+
+    var total = boxes.length;
+    var trackers = Array.prototype.slice.call(document.querySelectorAll(".tracker"));
+    trackers.forEach(function (tracker) {
+      tracker.hidden = total === 0;
+      tracker.querySelectorAll(".tracker-count").forEach(function (el) {
+        el.textContent = done + " of " + total + " tasks done";
+      });
+      tracker.querySelectorAll(".tracker-bar-fill").forEach(function (el) {
+        el.style.transform = "scaleX(" + (total ? done / total : 0) + ")";
+      });
+      tracker.querySelectorAll(".tracker-bar").forEach(function (el) {
+        el.setAttribute("aria-valuemax", String(total));
+        el.setAttribute("aria-valuenow", String(done));
+      });
+    });
+  }
+
+  boxes.forEach(function (box) {
+    box.addEventListener("change", function () {
+      if (box.checked) {
+        stored[box.dataset.task] = true;
+      } else {
+        delete stored[box.dataset.task];
+      }
+      saveTasks();
+      refreshTasks();
+    });
+  });
+
+  document.querySelectorAll(".tracker-reset").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      stored = {};
+      saveTasks();
+      refreshTasks();
+    });
+  });
+
+  refreshTasks();
+
+  /* Close the mobile contents panel after jumping to a section */
+
+  document.querySelectorAll(".mobile-toc a[href^='#']").forEach(function (link) {
+    link.addEventListener("click", function () {
+      var details = link.closest("details");
+      if (details) details.open = false;
+    });
+  });
+
+  onScroll();
+})();
+
+  </script>
+</body>
+</html>

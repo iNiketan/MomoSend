@@ -1,0 +1,1628 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MomoSend learning and building course</title>
+  <meta name="description" content="A hands-on course that teaches system design by building a peer-to-peer messenger with a self-hosted fallback server, load balancing, and production practices." />
+  <meta name="color-scheme" content="light dark" />
+  <script>(function(){try{var t=localStorage.getItem("momosend-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="light";}})();</script>
+  <style>
+/* MomoSend reading theme. Inlined into generated HTML pages. */
+
+:root {
+  color-scheme: light;
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --surface-2: #f4f1ea;
+  --text: #1d2329;
+  --text-soft: #3c4650;
+  --muted: #66717c;
+  --border: #e4dfd2;
+  --border-strong: #d3ccba;
+  --accent: #0c6b60;
+  --accent-strong: #084f47;
+  --accent-soft: #e2f1ee;
+  --code-bg: #f3f0e8;
+  --code-border: #e2dccd;
+  --topbar-bg: rgba(251, 250, 247, 0.86);
+  --shadow: 0 1px 2px rgba(24, 30, 36, 0.04), 0 10px 28px rgba(24, 30, 36, 0.06);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101416;
+  --surface: #171c1f;
+  --surface-2: #1d2327;
+  --text: #e8e4dc;
+  --text-soft: #c9c4ba;
+  --muted: #96a1aa;
+  --border: #2a3238;
+  --border-strong: #3a444c;
+  --accent: #62cdbb;
+  --accent-strong: #8fe0d2;
+  --accent-soft: #13312c;
+  --code-bg: #1a2125;
+  --code-border: #2a3238;
+  --topbar-bg: rgba(16, 20, 22, 0.86);
+  --shadow: none;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 86px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.68;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--accent-strong);
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.5rem 0.9rem;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.5rem;
+}
+
+/* Reading progress bar */
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.reading-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* Top bar */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem clamp(1rem, 3vw, 2rem);
+  background: var(--topbar-bg);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--text);
+}
+
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .brand-mark {
+  color: #0c1413;
+}
+
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+}
+
+.topnav a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.42rem 0.7rem;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.topnav a:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.topnav a.is-active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin-left: 0.25rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.icon-btn svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.icon-sun {
+  display: none;
+}
+
+.icon-moon {
+  display: block;
+}
+
+:root[data-theme="dark"] .icon-sun {
+  display: block;
+}
+
+:root[data-theme="dark"] .icon-moon {
+  display: none;
+}
+
+/* Layout */
+
+.layout {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 2.2rem clamp(1.25rem, 3vw, 2.5rem) 5rem;
+}
+
+.sidebar {
+  position: sticky;
+  top: 5.2rem;
+  align-self: start;
+  max-height: calc(100vh - 6.2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 0.35rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.sidebar-label {
+  margin: 0 0 0.6rem 0.6rem;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.toc-list,
+.toc-sublist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc-list > li {
+  margin: 0.05rem 0;
+}
+
+.toc-link {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  line-height: 1.35;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.36rem 0.6rem;
+  border-left: 2px solid transparent;
+  border-radius: 0 7px 7px 0;
+}
+
+.toc-link:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.toc-link.is-active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.toc-sublist {
+  margin: 0.1rem 0 0.35rem;
+}
+
+.toc-h3 {
+  padding-left: 1.15rem;
+  font-size: 0.79rem;
+}
+
+/* Progress tracker */
+
+.tracker {
+  margin-top: 1.5rem;
+  padding: 1rem 1.05rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+}
+
+.tracker-title {
+  margin: 0 0 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.tracker-count {
+  margin: 0 0 0.55rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.tracker-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.tracker-bar-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.25s ease;
+}
+
+.tracker-reset {
+  margin-top: 0.7rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.78rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.tracker-reset:hover {
+  color: var(--accent);
+}
+
+/* Article */
+
+.content {
+  min-width: 0;
+}
+
+.prose {
+  max-width: 780px;
+}
+
+.kicker {
+  margin: 0 0 0.8rem;
+  font-family: var(--sans);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.prose h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.05rem, 4.4vw, 2.8rem);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.prose > h1 + p {
+  font-size: 1.14rem;
+  line-height: 1.6;
+  color: var(--text-soft);
+  margin-bottom: 1.2em;
+}
+
+.prose h2,
+.prose h3 {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.prose h2 {
+  margin: 3rem 0 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  font-size: clamp(1.5rem, 2.4vw, 1.8rem);
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 86px;
+}
+
+.prose h3 {
+  margin: 2rem 0 0.75rem;
+  font-family: var(--sans);
+  font-size: 1.08rem;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  scroll-margin-top: 86px;
+}
+
+.prose p {
+  margin: 0 0 1.1em;
+}
+
+.prose strong {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 1.15em;
+  padding-left: 1.35em;
+}
+
+.prose li {
+  margin: 0.32em 0;
+  padding-left: 0.15em;
+}
+
+.prose li > ul,
+.prose li > ol {
+  margin-top: 0.3em;
+  margin-bottom: 0.3em;
+}
+
+.prose li::marker {
+  color: var(--muted);
+}
+
+.prose code {
+  font-family: var(--mono);
+  font-size: 0.84em;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 5px;
+  padding: 0.1em 0.36em;
+  overflow-wrap: anywhere;
+}
+
+.prose pre {
+  margin: 1.4rem 0;
+  padding: 1rem 1.15rem;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 10px;
+  overflow-x: auto;
+  font-size: 0.83rem;
+  line-height: 1.55;
+  tab-size: 2;
+}
+
+.prose pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+
+.prose hr {
+  margin: 2.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.prose blockquote {
+  margin: 1.4rem 0;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--accent);
+  color: var(--text-soft);
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Tables */
+
+.table-wrap {
+  margin: 1.4rem 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.prose th,
+.prose td {
+  padding: 0.62rem 0.85rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.prose th {
+  background: var(--surface-2);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.prose tr:last-child td {
+  border-bottom: 0;
+}
+
+.prose td code {
+  font-size: 0.82em;
+}
+
+/* Task checklists */
+
+.prose ul.task-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 1rem 0 1.4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+}
+
+.prose ul.task-list li.task {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.prose ul.task-list li.task label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  min-width: 0;
+  padding: 0.62rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 0.97em;
+  line-height: 1.55;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.prose ul.task-list li.task label:hover {
+  border-color: var(--accent);
+}
+
+.prose ul.task-list .task-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.prose ul.task-list input[type="checkbox"] {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0.28rem 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.prose ul.task-list li.task.is-done label {
+  background: var(--surface-2);
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.prose ul.task-list li.task.is-done label code {
+  opacity: 0.82;
+}
+
+/* Mobile contents */
+
+.mobile-bar {
+  display: none;
+}
+
+.mobile-toc {
+  font-family: var(--sans);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.5rem 0.9rem;
+  margin-bottom: 1.8rem;
+  box-shadow: var(--shadow);
+}
+
+.mobile-toc summary {
+  cursor: pointer;
+  padding: 0.4rem 0;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.mobile-toc[open] summary {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.5rem;
+}
+
+.mobile-toc .toc-wrap {
+  max-height: 55vh;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.mobile-toc .toc-link {
+  padding: 0.45rem 0.55rem;
+  font-size: 0.88rem;
+}
+
+.mobile-toc .tracker {
+  box-shadow: none;
+  margin: 0.75rem 0 0.25rem;
+}
+
+/* Footer */
+
+.page-footer {
+  max-width: 780px;
+  margin-top: 3.2rem;
+  padding-top: 1.3rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.page-footer p {
+  margin: 0;
+}
+
+.page-footer code {
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+
+.page-footer a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.page-footer a:hover {
+  text-decoration: underline;
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    max-width: 860px;
+    padding-top: 1.4rem;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .mobile-bar {
+    display: block;
+  }
+
+  .prose {
+    max-width: none;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    font-size: 17px;
+  }
+
+  .topbar {
+    padding: 0.6rem 0.85rem;
+  }
+
+  .topnav {
+    gap: 0.05rem;
+    font-size: 0.84rem;
+  }
+
+  .topnav a {
+    padding: 0.4rem 0.5rem;
+  }
+
+  .layout {
+    padding-left: 1.05rem;
+    padding-right: 1.05rem;
+    padding-bottom: 4rem;
+  }
+
+  .prose h2 {
+    margin-top: 2.4rem;
+    padding-top: 1.25rem;
+  }
+
+  .prose pre {
+    font-size: 0.78rem;
+    padding: 0.85rem 0.9rem;
+  }
+
+  .prose ul.task-list li.task label {
+    padding: 0.58rem 0.65rem;
+  }
+}
+
+@media (max-width: 440px) {
+  .brand-text {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .tracker-bar-fill,
+  .prose ul.task-list li.task label {
+    transition: none;
+  }
+}
+
+@media print {
+  .reading-progress,
+  .topbar,
+  .sidebar,
+  .mobile-bar,
+  .tracker,
+  .page-footer {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+    font-size: 11pt;
+  }
+
+  .layout {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+
+  .prose {
+    max-width: none;
+  }
+
+  .prose pre,
+  .table-wrap {
+    break-inside: avoid;
+  }
+
+  .prose h2,
+  .prose h3 {
+    break-after: avoid;
+  }
+
+  a {
+    color: #000000;
+  }
+}
+
+  </style>
+</head>
+<body data-page="course">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="reading-progress" aria-hidden="true"><div class="reading-progress-fill" id="reading-progress-fill"></div></div>
+
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="MomoSend home">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="brand-text">MomoSend</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="index.html" class="is-active" aria-current="page">Course</a>
+      <a href="primer.html">Primer</a>
+      <a href="https://github.com/iNiketan/MomoSend" rel="noopener">GitHub</a>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="On this page">
+      <p class="sidebar-label">On this page</p>
+      <ul class="toc-list"><li><a class="toc-link toc-h2" href="#how-the-course-works">How the course works</a></li><li><a class="toc-link toc-h2" href="#scope-for-v1">Scope for v1</a></li><li><a class="toc-link toc-h2" href="#the-system-in-one-picture">The system in one picture</a></li><li><a class="toc-link toc-h2" href="#the-scale-ladder">The scale ladder</a></li><li><a class="toc-link toc-h2" href="#recommended-stack">Recommended stack</a></li><li><a class="toc-link toc-h2" href="#roadmap-at-a-glance">Roadmap at a glance</a></li><li><a class="toc-link toc-h2" href="#m0-how-systems-are-designed-and-project-setup">M0. How systems are designed, and project setup</a></li><li><a class="toc-link toc-h2" href="#m1-one-server-and-the-mailbox">M1. One server and the mailbox</a></li><li><a class="toc-link toc-h2" href="#m2-direct-p2p-and-the-servers-role">M2. Direct P2P and the server's role</a></li><li><a class="toc-link toc-h2" href="#m3-reliable-messaging">M3. Reliable messaging</a></li><li><a class="toc-link toc-h2" href="#m4-end-to-end-encryption-and-trust">M4. End-to-end encryption and trust</a></li><li><a class="toc-link toc-h2" href="#m5-presence-and-live-signals">M5. Presence and live signals</a></li><li><a class="toc-link toc-h2" href="#m6-load-balancing-and-the-realtime-tier">M6. Load balancing and the realtime tier</a></li><li><a class="toc-link toc-h2" href="#m7-the-data-layer-at-scale">M7. The data layer at scale</a></li><li><a class="toc-link toc-h2" href="#m8-production-readiness">M8. Production readiness</a></li><li><a class="toc-link toc-h2" href="#m9-stretch-frontiers">M9. Stretch frontiers</a></li><li><a class="toc-link toc-h2" href="#where-files-go">Where files go</a></li><li><a class="toc-link toc-h2" href="#first-step">First step</a></li></ul>
+      <div class="tracker">
+        <p class="tracker-title">Your progress</p>
+        <p class="tracker-count">0 of 0 tasks done</p>
+        <div class="tracker-bar" role="progressbar" aria-label="Course tasks completed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="tracker-bar-fill"></span></div>
+        <button class="tracker-reset" type="button">Reset progress</button>
+      </div>
+    </aside>
+
+    <main class="content" id="content">
+      <div class="mobile-bar">
+        <details class="mobile-toc">
+          <summary>Contents &amp; progress</summary>
+          <div class="toc-wrap"><ul class="toc-list"><li><a class="toc-link toc-h2" href="#how-the-course-works">How the course works</a></li><li><a class="toc-link toc-h2" href="#scope-for-v1">Scope for v1</a></li><li><a class="toc-link toc-h2" href="#the-system-in-one-picture">The system in one picture</a></li><li><a class="toc-link toc-h2" href="#the-scale-ladder">The scale ladder</a></li><li><a class="toc-link toc-h2" href="#recommended-stack">Recommended stack</a></li><li><a class="toc-link toc-h2" href="#roadmap-at-a-glance">Roadmap at a glance</a></li><li><a class="toc-link toc-h2" href="#m0-how-systems-are-designed-and-project-setup">M0. How systems are designed, and project setup</a></li><li><a class="toc-link toc-h2" href="#m1-one-server-and-the-mailbox">M1. One server and the mailbox</a></li><li><a class="toc-link toc-h2" href="#m2-direct-p2p-and-the-servers-role">M2. Direct P2P and the server's role</a></li><li><a class="toc-link toc-h2" href="#m3-reliable-messaging">M3. Reliable messaging</a></li><li><a class="toc-link toc-h2" href="#m4-end-to-end-encryption-and-trust">M4. End-to-end encryption and trust</a></li><li><a class="toc-link toc-h2" href="#m5-presence-and-live-signals">M5. Presence and live signals</a></li><li><a class="toc-link toc-h2" href="#m6-load-balancing-and-the-realtime-tier">M6. Load balancing and the realtime tier</a></li><li><a class="toc-link toc-h2" href="#m7-the-data-layer-at-scale">M7. The data layer at scale</a></li><li><a class="toc-link toc-h2" href="#m8-production-readiness">M8. Production readiness</a></li><li><a class="toc-link toc-h2" href="#m9-stretch-frontiers">M9. Stretch frontiers</a></li><li><a class="toc-link toc-h2" href="#where-files-go">Where files go</a></li><li><a class="toc-link toc-h2" href="#first-step">First step</a></li></ul></div>
+          <div class="tracker">
+        <p class="tracker-title">Your progress</p>
+        <p class="tracker-count">0 of 0 tasks done</p>
+        <div class="tracker-bar" role="progressbar" aria-label="Course tasks completed" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span class="tracker-bar-fill"></span></div>
+        <button class="tracker-reset" type="button">Reset progress</button>
+      </div>
+        </details>
+      </div>
+
+      <article class="prose">
+<p class="kicker">MomoSend · Learning course</p>
+<h1 id="momosend-learning-and-building-course">MomoSend learning and building course</h1>
+<p>This course teaches system design by building MomoSend, a 1:1 peer-to-peer messenger with a self-hosted fallback server. You do not need prior system design knowledge. Each concept is introduced in plain language at the moment you need it, then used in code, then stretched in a design exercise.</p>
+<p>Pair this file with <a href="primer.html">System design primer</a>. The primer explains the vocabulary: load balancing, state, queues, caching, consistency, failure, observability. Read sections 1 to 4 before module 0 and return to it as modules point to it.</p>
+<h2 id="how-the-course-works">How the course works</h2>
+<p>Every module has four parts.</p>
+<ol type="1">
+<li>Concept lesson. Before each task I explain what we are doing and why. You write a short note in <code>docs/notes/</code> in your own words.</li>
+<li>Build tasks. Checkboxes in this file. We take them one at a time.</li>
+<li>Design lab. A paper exercise or a small experiment about scale and failure. Some labs ask about 10 million users long before MomoSend has them. That is the point: you practice reasoning about systems bigger than the one on your laptop.</li>
+<li>Teach-back. You explain the module's core idea to me without looking. I quiz you on the weak spots. A module is not done until you can pass this.</li>
+</ol>
+<p>A few rules keep it honest.</p>
+<ul>
+<li>One module at a time. Do not start the next until the current one meets its definition of done.</li>
+<li>Tests belong to the module, not to a later cleanup pass.</li>
+<li>Decisions that are hard to reverse go in <code>docs/adr/</code> as a short note: what we chose, what we rejected, why.</li>
+<li>Numbers come from measurements or stated assumptions. "It will be fast enough" is not a design argument.</li>
+<li>If a task sprawls, cut scope and park the idea in the stretch list.</li>
+</ul>
+<h2 id="scope-for-v1">Scope for v1</h2>
+<p>In scope:</p>
+<ul>
+<li>One-to-one text messages between two devices.</li>
+<li>Each app install is one device with its own identity.</li>
+<li>Direct delivery over a peer-to-peer connection when both devices are online and reachable.</li>
+<li>Store-and-forward through your local server when the recipient is offline or direct fails.</li>
+<li>Delivery and read receipts.</li>
+<li>End-to-end encryption, so the server stores ciphertext it cannot read.</li>
+<li>The scaled version: several app servers behind a load balancer, shared Postgres and Redis, measured under load.</li>
+</ul>
+<p>Out of scope for v1: group chats, attachments, voice and video calls, push notifications, multiple devices per person, app store packaging, federation.</p>
+<h2 id="the-system-in-one-picture">The system in one picture</h2>
+<pre><code>                    direct path: WebRTC data channel
+             +---------------------------------------------+
+             |                                             |
+       Alice&#39;s device                                Bob&#39;s device
+             |                                             |
+             +-------------+                 +-------------+
+                           |  signaling      |
+                           |  relay / mailbox
+                           v                 v
+                 MomoSend server on your local machine</code></pre>
+<p>The server has three jobs, and they arrive in this order during the build:</p>
+<ol type="1">
+<li>Mailbox: accept a message, store it, hand it over when the recipient connects.</li>
+<li>Signaling: help two online devices find each other so they can connect directly.</li>
+<li>Relay: forward a message when the devices cannot connect directly even though both are online.</li>
+</ol>
+<h2 id="the-scale-ladder">The scale ladder</h2>
+<p>MomoSend grows one rung at a time. Each rung adds one system design idea.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rung</th>
+<th>What runs</th>
+<th>New idea</th>
+<th>Module</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>One process, SQLite, one client</td>
+<td>Store-and-forward, idempotency</td>
+<td>M1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Single node with direct P2P, receipts, encryption, presence</td>
+<td>Protocol design, delivery semantics, trust</td>
+<td>M2 to M5</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Several app servers behind a load balancer, Postgres, shared Redis</td>
+<td>Statelessness, load balancing, shared state, pub/sub</td>
+<td>M6</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Replicas, partitions, cache, background queue</td>
+<td>Data scaling, consistency tradeoffs</td>
+<td>M7</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Hardened deployment with metrics, limits, backups, SLOs</td>
+<td>Operations, failure, observability</td>
+<td>M8</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Groups, media, push, multiple regions</td>
+<td>Pick your own frontier</td>
+<td>M9</td>
+</tr>
+</tbody>
+</table></div>
+<p>We build rung 0 and rung 1 first, because a load-balanced system that loses messages is worse than a single server that does not. You still learn load balancing theory early from the primer, then apply it for real in M6.</p>
+<h2 id="recommended-stack">Recommended stack</h2>
+<p>This is the default if you have no strong preference. Confirm or replace it in module 0.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Choice</th>
+<th>First used</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Language</td>
+<td>TypeScript everywhere</td>
+<td>M0</td>
+<td>One language for server, client, shared protocol types</td>
+</tr>
+<tr>
+<td>Server</td>
+<td>Node.js with Fastify</td>
+<td>M0</td>
+<td>Small and easy to inspect</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>SQLite via <code>better-sqlite3</code>, later Postgres</td>
+<td>M1, M6</td>
+<td>Start with one file, feel the limits, then migrate</td>
+</tr>
+<tr>
+<td>Client</td>
+<td>Vite + React web app</td>
+<td>M0</td>
+<td>Two browser profiles act as two devices on day one</td>
+</tr>
+<tr>
+<td>Realtime</td>
+<td>WebSocket</td>
+<td>M1</td>
+<td>Signaling, live delivery, presence</td>
+</tr>
+<tr>
+<td>P2P</td>
+<td>WebRTC data channels</td>
+<td>M2</td>
+<td>Built into every browser</td>
+</tr>
+<tr>
+<td>Crypto</td>
+<td><code>libsodium-wrappers</code></td>
+<td>M4</td>
+<td>Well-reviewed primitives, hard to misuse</td>
+</tr>
+<tr>
+<td>Shared state</td>
+<td>Redis</td>
+<td>M6</td>
+<td>Presence registry and pub/sub between app servers</td>
+</tr>
+<tr>
+<td>Load balancer</td>
+<td>HAProxy or Caddy</td>
+<td>M6</td>
+<td>Both handle HTTP and WebSocket upgrades; HAProxy exposes algorithms directly</td>
+</tr>
+<tr>
+<td>Load testing</td>
+<td>k6 or autocannon</td>
+<td>M6</td>
+<td>Measure p99 and error rate before claiming a scale</td>
+</tr>
+<tr>
+<td>Containers</td>
+<td>Docker Compose</td>
+<td>M6</td>
+<td>Run Postgres, Redis, several app servers, LB on one machine</td>
+</tr>
+<tr>
+<td>Tests</td>
+<td>Vitest</td>
+<td>M0</td>
+<td>Same tooling as the rest of the TypeScript code</td>
+</tr>
+</tbody>
+</table></div>
+<p>Alternatives that also fit: Go with libp2p, Rust with iroh, Flutter with a Rust core. Pick one in M0 if you prefer.</p>
+<h2 id="roadmap-at-a-glance">Roadmap at a glance</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Module</th>
+<th>Working at the end</th>
+<th>System design focus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>How systems are designed, and project setup</td>
+<td>Repo runs, CI is green, capacity estimate written</td>
+<td>Requirements, estimates, tradeoffs</td>
+</tr>
+<tr>
+<td>1</td>
+<td>One server and the mailbox</td>
+<td>Offline recipient gets queued messages</td>
+<td>Request path, database basics, idempotency</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Direct P2P and the server's role</td>
+<td>Online peers talk directly, server as fallback</td>
+<td>Signaling, NAT, STUN, TURN, fallback design</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Reliable messaging</td>
+<td>States, receipts, ordering, no duplicates</td>
+<td>Delivery semantics, acks, retries, ordering</td>
+</tr>
+<tr>
+<td>4</td>
+<td>End-to-end encryption and trust</td>
+<td>Server stores only ciphertext</td>
+<td>Key exchange, trust models, metadata</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Presence and live signals</td>
+<td>Online status, typing, reconnects</td>
+<td>Ephemeral state, liveness, reconnect storms</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Load balancing and the realtime tier</td>
+<td>Several app servers behind an LB, no lost messages when one dies</td>
+<td>Load balancing, statelessness, shared state, pub/sub</td>
+</tr>
+<tr>
+<td>7</td>
+<td>The data layer at scale</td>
+<td>Indexed, replicated, partitioned, cached data with benchmarks</td>
+<td>Replication, sharding, caching, queues</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Production readiness</td>
+<td>Service survives failures, has limits, metrics, SLOs, backups</td>
+<td>Auth, limits, observability, chaos, deployment</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Stretch frontiers</td>
+<td>Pick what interests you</td>
+<td>Groups, media, push, multi-device, geo</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="m0-how-systems-are-designed-and-project-setup">M0. How systems are designed, and project setup</h2>
+<p>Goal: learn the design loop, write down what MomoSend is, estimate its size, and get an empty loop running: server starts, client opens, CI checks every push.</p>
+<p>Primer sections: 1, 2, 3, 8.</p>
+<p>Learn:</p>
+<ul>
+<li>What system design is: turning requirements and constraints into components and tradeoffs. There is rarely one right answer, only answers that fit constraints.</li>
+<li>Functional requirements versus non-functional requirements. Latency, reliability, privacy, and cost are requirements too.</li>
+<li>Back-of-envelope estimation. Users, messages per second, storage per year, concurrent connections. Rough numbers with stated assumptions beat confident guesses.</li>
+<li>The components of a messaging system and which ones MomoSend needs now versus later. Most "web scale" tools are premature until a measurement asks for them.</li>
+<li>Single points of failure and why redundancy is a prerequisite for availability.</li>
+</ul>
+<p>Build:</p>
+<ul class="task-list">
+<li class="task"><label><input type="checkbox" data-task="1c93077c76" /><span class="task-text">Write <code>docs/requirements.md</code>: who sends what to whom, functional requirements, non-functional targets, explicit non-goals.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="558ac59f78" /><span class="task-text">Write <code>docs/architecture.md</code> with the diagram above and the three server roles.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="b10f454032" /><span class="task-text">Write <code>docs/design/000-capacity.md</code> with estimates for 1,000, 100,000, and 10,000,000 users. State every assumption.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="ecb4e7aa8a" /><span class="task-text">Choose the stack. Record the choice and the rejected alternative in <code>docs/adr/0001-stack.md</code>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="0fca388f22" /><span class="task-text">Set up the repo layout: <code>server/</code>, <code>client/</code>, <code>shared/</code>. Add format, lint, typecheck, and CI running them on every push.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="b656e66012" /><span class="task-text">Add a health endpoint and a client page that shows "server reachable" or "server unreachable".</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="65816940cc" /><span class="task-text">Define the message envelope: <code>id</code>, <code>from</code>, <code>to</code>, <code>sent_at</code>, <code>kind</code>, <code>body</code>. Keep routing fields separate from the body.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="6a3f7733e3" /><span class="task-text">Name the first protocol messages: register device, send message, fetch pending, ack message.</span></label></li>
+</ul>
+<p>Design lab:</p>
+<ul>
+<li>Fill the capacity table for the three sizes: average messages per second, peak at 3x, concurrent connections at 5 to 10 percent online, storage per year at 1 KB per message.</li>
+<li>For each size, name what runs out first: CPU, memory, database writes, disk, network, or human attention. Propose the smallest change that buys the next 10x.</li>
+<li>Write one paragraph on which MomoSend requirement you would relax first under pressure, and what that would cost users.</li>
+</ul>
+<p>Done when: a fresh clone installs and runs, CI is green, the envelope is written down, and the capacity doc has numbers with assumptions.</p>
+<p>Can explain: why requirements come before technology, and what a bottleneck is.</p>
+<h2 id="m1-one-server-and-the-mailbox">M1. One server and the mailbox</h2>
+<p>Goal: two clients chat through your local server. If the recipient is offline, the message waits and arrives on reconnect. No P2P yet. This is rung 0.</p>
+<p>Primer sections: 2, 3, 5.</p>
+<p>Learn:</p>
+<ul>
+<li>The life of a request: client, HTTP, server handler, database, response. Where time goes and where failures hide.</li>
+<li>Stateless HTTP versus stateful WebSocket connections. Polling first keeps every moving part visible.</li>
+<li>Database basics: schema, primary key, index, transaction. Why SQLite allows one writer at a time and what that means under load.</li>
+<li>Store-and-forward. Sender outbox, server inbox, recipient ack after local save. Redelivery is expected, duplicates are not.</li>
+<li>Delivery semantics. At-most-once, at-least-once, and why "at-least-once plus dedupe" is the practical choice.</li>
+<li>Idempotency keys. A retried request must not create a second message.</li>
+<li>Cursors versus offsets for fetching pending messages.</li>
+</ul>
+<p>Build:</p>
+<ul class="task-list">
+<li class="task"><label><input type="checkbox" data-task="003e3f9c60" /><span class="task-text">Device identity: on first run the client generates a device id and a secret token, stores them locally, and registers with the server.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="6eb235239c" /><span class="task-text">SQLite schema: <code>devices</code>, <code>messages</code> with id as primary key, sender, recipient, created time, body, delivered time, read time, and a server sequence number for fetch order.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="7a75c38ef4" /><span class="task-text">Send endpoint: the server stores a message once even if the same id arrives twice.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="c5581eb3bd" /><span class="task-text">Fetch endpoint: recipient asks for messages after a cursor and gets pending ones.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="483d425833" /><span class="task-text">Ack endpoint: recipient acks only after saving the message locally.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="176335f122" /><span class="task-text">Local client storage so a reload does not lose delivered messages.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="51b3210ac1" /><span class="task-text">Delivery notice by polling every couple of seconds, or a WebSocket push if you want it early.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="a73619bc2f" /><span class="task-text">Integration test: Alice sends while Bob is offline. Bob connects and receives exactly one copy. Bob reconnects and receives nothing new.</span></label></li>
+</ul>
+<p>Design lab:</p>
+<ul>
+<li>Draw the read path and the write path as arrows, with every place a message is stored at least once.</li>
+<li>Estimate rows per day and database size per year at 100,000 users. Add indexes for the fetch query and measure the query before and after.</li>
+<li>List every single point of failure in this setup and the smallest fix for each. Keep the list; you will reuse it.</li>
+</ul>
+<p>Done when: the offline scenario passes as an automated test and works by hand in two browser profiles.</p>
+<p>Can explain: what happens step by step when Bob is offline at send time, what "at-least-once" means for the receiver, and why the ack comes after local save rather than after display.</p>
+<h2 id="m2-direct-p2p-and-the-servers-role">M2. Direct P2P and the server's role</h2>
+<p>Goal: when both peers are online, messages travel directly between devices. The server sets up the connection. If the direct path fails, messages fall back to the server without user action. This is rung 1.</p>
+<p>Primer sections: 3, 4, 7.</p>
+<p>Learn:</p>
+<ul>
+<li>Peer-to-peer versus client-server. What direct connections save the server, and what they do not.</li>
+<li>Signaling versus data plane. The server helps set up a connection, then messages bypass it.</li>
+<li>SDP and ICE at a high level. Candidates, offer, answer. You do not need to memorize the format.</li>
+<li>NAT, hole punching, STUN and TURN. Direct connections are best effort. Symmetric NAT and strict firewalls block them.</li>
+<li>Fallback design. A direct channel has no memory. If Bob closes his laptop, only the mailbox can hold the message.</li>
+<li>Relay cost. A TURN or app relay pays for bandwidth and CPU for every byte it forwards, so the fraction of relayed traffic is a capacity number you must estimate.</li>
+</ul>
+<p>Build:</p>
+<ul class="task-list">
+<li class="task"><label><input type="checkbox" data-task="c90efc08b1" /><span class="task-text">WebSocket signaling channel on the server: register, look up a peer, forward offer, answer, and ICE candidates.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="81b1ff0045" /><span class="task-text">Establish a WebRTC data channel between two browser profiles. Send the same envelope format over it.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="d9d3d08c96" /><span class="task-text">Client connection manager: open a direct channel if possible, otherwise use the server. Every outgoing message goes through this one decision point.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="95fd7f9431" /><span class="task-text">Fallback triggers: peer not registered, no direct connection within a few seconds, channel closes mid-session, direct channel open but peer stops acking.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="744f1368f3" /><span class="task-text">Persist before send. Save locally first, then attempt direct, then via server.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="3a5f7676d6" /><span class="task-text">Test across two networks, for example laptop and phone hotspot. Use <code>chrome://webrtc-internals</code> to confirm which path was chosen.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="fc0c53dfdd" /><span class="task-text">Optional: run coturn on your local server as a TURN relay and explain when it is needed.</span></label></li>
+</ul>
+<p>Design lab:</p>
+<ul>
+<li>Assume 30 percent of connections need a relay. Estimate relay bandwidth for 10,000 concurrent users exchanging one 1 KB message every 10 seconds, plus receipts. State your assumptions.</li>
+<li>Draw the fallback decision as a flowchart. Mark the timer for "direct connection looks dead".</li>
+<li>List what still works and what stops working for each failure: server down, direct channel down, both down.</li>
+</ul>
+<p>Done when: a direct connection works on the same network, blocking it makes the server path take over with no lost message, and both paths have tests.</p>
+<p>Can explain: a message sent while the direct channel is open but the recipient closes the laptop before reading. Where does it end up, and which path retries it?</p>
+<h2 id="m3-reliable-messaging">M3. Reliable messaging</h2>
+<p>Goal: every message has a visible state, arrives exactly once in effect, and stays in order per conversation.</p>
+<p>Primer sections: 2, 5, 7.</p>
+<p>Learn:</p>
+<ul>
+<li>Acknowledgement layers. Server receipt says nothing about the recipient reading the message.</li>
+<li>Sender sequence numbers beat wall-clock timestamps because clocks drift and devices lie.</li>
+<li>Ordering per conversation, and why global ordering is expensive and unnecessary.</li>
+<li>Timeouts, exponential backoff, and jitter. What a retry storm is and why jitter prevents one.</li>
+<li>What a read receipt actually claims: "a device opened the chat", not "the person read it".</li>
+<li>Control message amplification. Every user message produces several control messages, and estimates must count them.</li>
+</ul>
+<p>Build:</p>
+<ul class="task-list">
+<li class="task"><label><input type="checkbox" data-task="585d47aee7" /><span class="task-text">Sender-side state machine: queued, sent, delivered, read, failed. Show it in the UI as ticks.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="2f9d774a44" /><span class="task-text">Two separate acknowledgements: server ack when stored, recipient ack when saved. Read receipt comes later, when the user opens the chat.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="641dde9f05" /><span class="task-text">Outbox with retries and capped exponential backoff plus jitter. Stop retrying on a terminal error such as a blocked recipient.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="348f38ad6e" /><span class="task-text">Dedupe on receiver and server by message id. Test duplicate delivery.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="8134470f09" /><span class="task-text">Per-conversation sequence number assigned by the sender. Receiver orders by it and holds a short buffer for early arrivals.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="aeaeaf3fed" /><span class="task-text">Test matrix: both offline, lost ack, duplicate send, out-of-order arrival, burst of 50 messages, server restart mid-send.</span></label></li>
+</ul>
+<p>Design lab:</p>
+<ul>
+<li>Count control messages per user message for the direct path and the server path. Update the M0 capacity estimate with the real multiplier.</li>
+<li>Draw the full message state machine, including lost acks and retries. Explain why dedupe must exist on both ends.</li>
+<li>Name the one piece of state that must never be lost on crash for the guarantee to hold, and how you would protect it.</li>
+</ul>
+<p>Done when: the test matrix passes and the UI shows accurate states in the manual walkthrough.</p>
+<p>Can explain: how a message can be sent twice over the wire but appear once, and why a gap in sequence numbers should make the receiver wait instead of guessing.</p>
+<h2 id="m4-end-to-end-encryption-and-trust">M4. End-to-end encryption and trust</h2>
+<p>Goal: plaintext exists only on the two devices. The server and its database see ciphertext.</p>
+<p>Primer sections: 5, 7.</p>
+<p>Learn:</p>
+<ul>
+<li>Symmetric and public-key encryption, and why you need both.</li>
+<li>Key exchange: ECDH gives two devices a shared secret without sending it.</li>
+<li>AEAD: one key gives confidentiality and tamper detection. Nonce reuse breaks it.</li>
+<li>Trust on first use versus verified keys. The server can lie about a public key unless users verify.</li>
+<li>Forward secrecy: why encrypting to a published public key for an offline recipient does not have it yet.</li>
+<li>Metadata. An encrypted messenger still leaks who talks to whom, when, and how much.</li>
+<li>Privacy costs in system design. Server-side features such as search and previews get harder after E2EE.</li>
+</ul>
+<p>Build:</p>
+<ul class="task-list">
+<li class="task"><label><input type="checkbox" data-task="5b2df7938e" /><span class="task-text">Device keypair on registration. Private key never leaves the device. Public key is published through the server.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="9e70982d08" /><span class="task-text">Encrypt the body with an AEAD using a shared key derived from both devices' keys. Use a fresh nonce per message.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="62163e61c8" /><span class="task-text">Keep only routing fields readable: message id, sender, recipient, timestamp. Body becomes ciphertext plus nonce.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="c8c9a1ed83" /><span class="task-text">Offline encryption: the sender encrypts with the recipient's published key, so queued mail is already unreadable to the server.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="30d844fbdf" /><span class="task-text">Safety number: derive a short code from both public keys. Show it on both devices. Demo a man-in-the-middle by swapping a key on the server and watching verification fail.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="e2883d2443" /><span class="task-text">Document what metadata the server still knows.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="ba12d93384" /><span class="task-text">Stretch, only after the above works: prekeys and a double ratchet for forward secrecy.</span></label></li>
+</ul>
+<p>Design lab:</p>
+<ul>
+<li>Fill a table: what the server knows, what a malicious server can do, what a stolen device exposes, what a lost key means.</li>
+<li>The key directory now gets a lookup on every new offline message. Estimate lookups per second at the 10 million user size and decide whether a cache is justified.</li>
+<li>List three product features you give up, or make harder, by keeping E2EE. Would you change any of them?</li>
+</ul>
+<p>Done when: inspecting the database shows no message plaintext, tampering with a ciphertext is rejected, and key verification works.</p>
+<p>Can explain: what the server can and cannot learn after this milestone, and what happens if the server hands Alice a fake public key for Bob.</p>
+<h2 id="m5-presence-and-live-signals">M5. Presence and live signals</h2>
+<p>Goal: the app feels live without weakening the delivery guarantees.</p>
+<p>Primer sections: 2, 4, 7.</p>
+<p>Learn:</p>
+<ul>
+<li>Durable versus ephemeral data. Typing and presence are hints. Messages are facts. Never let a hint change message state.</li>
+<li>Heartbeats, timeouts, and false offline positives.</li>
+<li>Reconnect logic with exponential backoff and jitter, and what happens when a thousand clients reconnect at once.</li>
+<li>Event ordering. A presence event can arrive after the message that made it stale.</li>
+<li>How presence is stored in a real system: usually in memory with a short time to live, not a database row per heartbeat.</li>
+</ul>
+<p>Build:</p>
+<ul class="task-list">
+<li class="task"><label><input type="checkbox" data-task="4c620287d5" /><span class="task-text">Presence over WebSocket: online, offline, last seen. Clients send heartbeats and the server expires stale sessions.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="c405e289e3" /><span class="task-text">Typing indicator sent as an ephemeral message over the direct channel when possible. Never store it in the mailbox.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="1f728e9dd8" /><span class="task-text">Reconnect logic with jitter. The UI shows connecting, online, and offline states honestly.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="1b4eec9ee1" /><span class="task-text">Unread counts, and a browser notification when a message arrives in a background tab.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="548256123c" /><span class="task-text">Test: pull the network, sleep the laptop, open two tabs at once. Presence should recover with no stuck "online" ghosts.</span></label></li>
+</ul>
+<p>Design lab:</p>
+<ul>
+<li>With one million concurrent connections and a heartbeat every 30 seconds, how many heartbeat messages per second is that? Would you write each one to Postgres, to Redis, or keep it in process memory? What does the choice cost when a server dies?</li>
+<li>Design the reconnect behavior for a server that was down for five minutes and comes back to 50,000 waiting clients. How does jitter spread the load?</li>
+</ul>
+<p>Done when: presence and typing work between two browser profiles and recover cleanly after a dropped connection.</p>
+<p>Can explain: why a typing indicator must never be queued in the mailbox, and how the client decides a peer is offline.</p>
+<h2 id="m6-load-balancing-and-the-realtime-tier">M6. Load balancing and the realtime tier</h2>
+<p>Goal: move from one server to several app servers behind a load balancer, share state through Redis and Postgres, and keep messages reliable when an instance is killed under load. This is rung 2 and the heart of the course.</p>
+<p>Primer sections: 3, 4, 5, 6, 7.</p>
+<p>Learn:</p>
+<ul>
+<li>Horizontal versus vertical scaling. Why horizontal scaling needs shared state or stateless services.</li>
+<li>Load balancer basics: single entry point, distribute traffic, health checks, failover, TLS termination.</li>
+<li>Layer 4 versus layer 7 load balancing, and which fits HTTP, WebSocket, and raw TCP.</li>
+<li>Algorithms: round robin, weighted round robin, least connections, IP hash, consistent hashing, random two choices. Each is a bet about request cost and duration.</li>
+<li>Health checks: active, passive, readiness versus liveness. Ejecting a bad server without causing a stampede.</li>
+<li>Sticky sessions. When they are needed, why shared state is better, and how a reconnect breaks stickiness.</li>
+<li>Load balancing WebSockets: upgrades, idle timeouts longer than the heartbeat, least connections, connection draining on deploy.</li>
+<li>Shared realtime state: the mailbox in Postgres stays the source of truth, Redis holds presence and routes notifications between instances, and realtime push becomes a best-effort optimization.</li>
+<li>The fan-out problem: Alice is on app-1, Bob is on app-2. Walk the notification path across instances.</li>
+<li>The load balancer is itself a single point of failure. Name the options and their limits.</li>
+<li>Load testing: throughput, p50, p95, p99, error rate, saturation. Why averages hide the pain.</li>
+<li>Graceful shutdown and rolling restarts for long-lived connections.</li>
+</ul>
+<p>Build:</p>
+<ul class="task-list">
+<li class="task"><label><input type="checkbox" data-task="d8b93e1dfe" /><span class="task-text">Move SQLite to Postgres with a migration. Keep the schema and tests passing. Run everything with Docker Compose.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="c27e36da5f" /><span class="task-text">Replace in-memory coordination with shared state: a presence registry in Redis with expiry, and a pub/sub channel per device for realtime notifications.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="87f212a56d" /><span class="task-text">Run two or three app instances. Put HAProxy or Caddy in front for HTTP and WebSocket upgrades. Configure health checks and least-connections balancing.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="deed8cb9d0" /><span class="task-text">Fan-out path: an HTTP send handled by app-1 writes to Postgres, publishes to the recipient's Redis channel, and whichever app holds Bob's socket pushes it. Bob's ack still updates Postgres. A missed push must be caught by the reconnect fetch.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="eb38e1e076" /><span class="task-text">Graceful shutdown: mark not ready, stop accepting, drain connections, finish in-flight writes, close the database. Give the LB a drain period.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="cde1accf7d" /><span class="task-text">Write a k6 or autocannon load test: HTTP send and fetch plus many WebSocket clients. Record p50, p95, p99, error rate, CPU, memory. Find the saturation point and write it down.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="9eefbc773c" /><span class="task-text">Experiment A: run the same mixed short-request and long-lived-connection load against round robin and least connections. Compare per-server load.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="2b2a3cbf61" /><span class="task-text">Experiment B: kill one app instance mid-load. Verify no message is lost and clients reconnect through the LB. Measure the reconnect time.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="28caba03c1" /><span class="task-text">Experiment C: kill the instance that held a WebSocket while a message is in flight. Explain which layer saved the message and how the client recovered.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="2f6823c38d" /><span class="task-text">Experiment D: simulate two users landing on different instances and confirm realtime delivery through Redis pub/sub.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="ff0c7c9145" /><span class="task-text">Experiment E: restart all clients at once and watch the thundering herd. Add jitter and show the difference.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="18b0044f30" /><span class="task-text">Update <code>docs/architecture.md</code> with the scaled diagram and write ADRs for Postgres, Redis, and the load balancer choice.</span></label></li>
+</ul>
+<p>Design lab:</p>
+<ul>
+<li>Design this tier on paper for 10,000 concurrent connections and 1,000 messages per second, then for 1 million connections. Choose: LB count, app pool size, connection limits per instance, Postgres sizing, Redis usage, memory per connection. Defend each number.</li>
+<li>Draw the failure sequence for three cases: one app instance dies, Redis restarts, Postgres primary goes read-only. For each: what do users see, what is lost, what is delayed, how is it detected?</li>
+<li>Decide how many realtime pushes you would allow per message. What does a duplicate push cost versus a missed push? Tie the answer back to M3 idempotency.</li>
+</ul>
+<p>Done when: the load test reports p99 and error rate, killing an instance mid-load loses zero messages, two users on different instances exchange realtime messages, and the scaled diagram and ADRs are written.</p>
+<p>Can explain: why the mailbox stays the source of truth while Redis pub/sub is only a notifier, which load balancing algorithm you chose for WebSockets and why, and what happens to connected clients when one app server dies.</p>
+<h2 id="m7-the-data-layer-at-scale">M7. The data layer at scale</h2>
+<p>Goal: understand how storage grows past one database, and add each tool only when a benchmark or an access pattern justifies it. This is rung 3.</p>
+<p>Primer sections: 5, 6, 8.</p>
+<p>Learn:</p>
+<ul>
+<li>Postgres at scale: indexes, query plans, connection pooling, transactions. Why a connection pool is mandatory once many app servers exist.</li>
+<li>Replication: primary takes writes, replicas serve reads. Replication lag causes stale reads, and read-your-own-writes is the requirement that usually catches it.</li>
+<li>Partitioning and sharding: range, hash, directory. Choosing a key from the access pattern. Hot partitions and rebalancing.</li>
+<li>Consistent hashing revisited: stable placement of keys across a changing set of nodes, used for caches and shards as well as load balancers.</li>
+<li>Caching: cache-aside, TTL, invalidation, hot keys, cache stampede. What not to cache, starting with the message write path.</li>
+<li>Queues and async work: queue versus pub/sub versus a durable log. The outbox pattern. Idempotent consumers. Retries and dead-letter queues.</li>
+<li>Backpressure: bounded buffers, rejecting work early, and why unbounded retries make outages worse.</li>
+<li>Consistency choices: strong versus eventual, CAP and PACELC in plain terms. Which MomoSend data needs which.</li>
+</ul>
+<p>Build and labs:</p>
+<ul class="task-list">
+<li class="task"><label><input type="checkbox" data-task="7a4d9a0e97" /><span class="task-text">Seed one million messages. Run <code>EXPLAIN ANALYZE</code> on the fetch query, add a missing index, measure again. Record the before and after in <code>docs/notes/</code>.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="d03b588d37" /><span class="task-text">Add a Postgres read replica in Docker Compose. Route a read endpoint to it. Simulate or create lag and decide which reads can tolerate it. Reads of your own pending receipts cannot.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="284caca6e5" /><span class="task-text">Partition the <code>messages</code> table, by time range or by conversation hash. Compare query time and maintenance cost against the unpartitioned table.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="784722613c" /><span class="task-text">Cache device public keys or device profiles in Redis with a TTL. Measure hit rate. Decide how a changed key invalidates the cache. Never cache the message log itself.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="2ff1883f49" /><span class="task-text">Move cleanup work, such as expired mailbox pruning and receipt rollups, into a background worker fed by a queue. Make the consumer idempotent and show what happens when it runs twice.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="1c13a4c6c1" /><span class="task-text">Write <code>docs/design/001-data-at-scale.md</code>: if MomoSend had 10 million users, pick the shard key, explain replica usage, cache usage, queue usage, and state which data stays strongly consistent. Name one thing you deliberately left unscaled and why.</span></label></li>
+</ul>
+<p>Done when: benchmarks are recorded before and after, and the design doc explains every choice along with its cost.</p>
+<p>Can explain: why you shard messages by conversation rather than by time, what replication lag can break for a user, and why a cache in front of writes would hurt.</p>
+<h2 id="m8-production-readiness">M8. Production readiness</h2>
+<p>Goal: run the service reliably, securely, and know when it is broken. This is rung 4.</p>
+<p>Primer sections: 7, 8.</p>
+<p>Learn:</p>
+<ul>
+<li>Authentication versus authorization. Encryption hides content; auth decides who may act.</li>
+<li>TLS termination, reverse proxies, and secrets that stay out of git.</li>
+<li>Rate limiting and size limits at the edge and in the app. Why a personal server still needs them.</li>
+<li>Retention policy, mailbox caps, and time to live. A mailbox that never forgets is a privacy leak and a growth problem.</li>
+<li>Graceful degradation. Decide in advance what keeps working when a dependency is down. For example, direct P2P may still work while the server is down, but offline delivery cannot.</li>
+<li>Observability: structured logs with a message id you can trace, metrics with counters, gauges, and histograms, percentiles, distributed tracing, and correlation ids across services.</li>
+<li>SLIs, SLOs, and error budgets. Defining "good" as a number before users complain.</li>
+<li>Deployment: containers, rolling restarts, expand-contract database migrations, rollback plan, tested backups.</li>
+<li>Threat modeling. What a compromised server sees, what a stolen device exposes, what an attacker on the LAN can do.</li>
+<li>Chaos testing under load. Fail the database, Redis, an app server, and the load balancer one at a time, then write down what happened.</li>
+</ul>
+<p>Build:</p>
+<ul class="task-list">
+<li class="task"><label><input type="checkbox" data-task="cb1e5a37eb" /><span class="task-text">Device authentication: only the sender can send as that device, only the recipient can fetch or ack its own messages. Add tests for unauthorized access.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="13cdcdd81f" /><span class="task-text">Limits: max message size, per-device rate limit at the edge and in the app, mailbox cap, and a TTL for undelivered messages.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="9f68c53daa" /><span class="task-text">Run the stack as a systemd service or Docker containers with restart policies. Put a reverse proxy with TLS, or Tailscale, in front so devices outside your LAN can reach it. Explain the tradeoff.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="a5fea474af" /><span class="task-text">Structured logs, a <code>/health</code> endpoint, and metrics for connected devices, websocket count per instance, queued messages, delivery latency, and error rate. A small dashboard you can read at a glance.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="af04ed1638" /><span class="task-text">Backups: automated Postgres dump and a restore drill you have actually completed.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="6d50372a59" /><span class="task-text">Expand-contract migration: ship one schema change without downtime and write down the order of steps.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="e389285b51" /><span class="task-text">Define two SLOs with numbers, for example p95 store latency under 200 ms and delivery within 5 seconds when the recipient is online. Measure them under load.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="511f5deb70" /><span class="task-text">Chaos pass under load: kill one app server, restart Redis, pause the database, and send oversized and replayed requests. For each, record user impact, detection, and recovery.</span></label></li>
+<li class="task"><label><input type="checkbox" data-task="8843c6fef7" /><span class="task-text">Fill the failure mode table and write the threat model note in <code>docs/design/002-failure-modes.md</code>.</span></label></li>
+</ul>
+<p>Done when: killing Redis does not lose messages, killing an app server does not lose messages, unauthorized requests are rejected, the restore drill succeeds, the dashboard shows traffic and errors, and both SLOs are measured.</p>
+<p>Can explain: what users experience when Redis dies versus when Postgres dies, why an SLO is a range of acceptable behavior and not a promise of perfection, and what your retention policy deletes and when.</p>
+<h2 id="m9-stretch-frontiers">M9. Stretch frontiers</h2>
+<p>Pick these only after M8. Each one becomes its own module with its own lessons, build tasks, and design lab.</p>
+<ul>
+<li>Group chats. Fan-out strategies, sender keys, membership changes, ordering across many senders.</li>
+<li>Encrypted attachments. Blob storage, chunking, keys in the message, content addressing.</li>
+<li>Push notifications. Requires leaking metadata to a push service. Worth studying the tradeoff.</li>
+<li>Multiple devices per person. Per-device keys, sender copies, history sync for a new device.</li>
+<li>Real mobile clients. Wrap the web client or build native, then handle background limits honestly.</li>
+<li>TURN at scale. Estimate real relay fraction and bandwidth cost for your user base.</li>
+<li>Federation. Two MomoSend servers talking to each other. Hard and fun.</li>
+<li>Geo distribution. Multiple regions, data residency, latency versus consistency.</li>
+<li>Kubernetes. Only after you have felt the pain of manual deploys.</li>
+</ul>
+<h2 id="where-files-go">Where files go</h2>
+<pre><code>docs/requirements.md          what v1 does and does not do
+docs/architecture.md          diagram, components, data flow
+docs/adr/                     short decision records
+docs/notes/                   one note per module, written by you
+docs/design/000-capacity.md   capacity estimates from M0
+docs/design/001-data-at-scale.md   data scaling design from M7
+docs/design/002-failure-modes.md   failure table and threat model from M8
+docs/system-design-primer.md  vocabulary and load balancing reference
+server/                       local server
+client/                       web client
+shared/                       envelope types and protocol definitions</code></pre>
+<h2 id="first-step">First step</h2>
+<p>Start with M0. Read primer sections 1 to 4, then write the requirements and capacity estimate before touching the stack choice. The first tasks are writing, not coding, and they decide how smooth M1 through M6 go.</p>
+
+      </article>
+
+      <footer class="page-footer">
+        <p>Built from <code>PLAN.md</code> with <code>scripts/build-reading.mjs</code>.</p>
+        <a href="primer.html">Next: System design primer →</a>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+/* MomoSend reading theme behaviour. Inlined into generated HTML pages. */
+
+(function () {
+  "use strict";
+
+  var doc = document.documentElement;
+
+  /* Theme toggle */
+
+  var themeBtn = document.getElementById("theme-toggle");
+
+  function syncThemeButton() {
+    if (!themeBtn) return;
+    var dark = doc.dataset.theme === "dark";
+    var label = dark ? "Switch to light theme" : "Switch to dark theme";
+    themeBtn.setAttribute("aria-label", label);
+    themeBtn.setAttribute("title", label);
+  }
+
+  syncThemeButton();
+
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var next = doc.dataset.theme === "dark" ? "light" : "dark";
+      doc.dataset.theme = next;
+      try {
+        localStorage.setItem("momosend-theme", next);
+      } catch (e) {
+        /* Storage can be blocked; the toggle still works for this page. */
+      }
+      syncThemeButton();
+    });
+  }
+
+  /* Reading progress and active table of contents entry */
+
+  var progressFill = document.getElementById("reading-progress-fill");
+  var headings = Array.prototype.slice.call(
+    document.querySelectorAll(".prose h2[id], .prose h3[id]")
+  );
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc-link[href^='#']"));
+  var activeId = null;
+  var ticking = false;
+
+  function updateActiveToc() {
+    if (!headings.length) return;
+    var current = headings[0].id;
+    for (var i = 0; i < headings.length; i++) {
+      if (headings[i].getBoundingClientRect().top <= 110) {
+        current = headings[i].id;
+      } else {
+        break;
+      }
+    }
+    if (current === activeId) return;
+    activeId = current;
+    tocLinks.forEach(function (link) {
+      var on = link.getAttribute("href") === "#" + current;
+      link.classList.toggle("is-active", on);
+      if (on) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  }
+
+  function onScroll() {
+    ticking = false;
+    if (progressFill) {
+      var max = doc.scrollHeight - window.innerHeight;
+      var ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      progressFill.style.transform = "scaleX(" + ratio + ")";
+    }
+    updateActiveToc();
+  }
+
+  function requestScrollUpdate() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(onScroll);
+    }
+  }
+
+  window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+  window.addEventListener("resize", requestScrollUpdate, { passive: true });
+
+  /* Task checkboxes with saved progress */
+
+  var TASK_KEY = "momosend-progress-v1";
+  var stored = {};
+  try {
+    stored = JSON.parse(localStorage.getItem(TASK_KEY) || "{}") || {};
+  } catch (e) {
+    stored = {};
+  }
+
+  var boxes = Array.prototype.slice.call(
+    document.querySelectorAll("input[type='checkbox'][data-task]")
+  );
+
+  function saveTasks() {
+    try {
+      localStorage.setItem(TASK_KEY, JSON.stringify(stored));
+    } catch (e) {
+      /* Progress still updates on this page. */
+    }
+  }
+
+  function refreshTasks() {
+    var done = 0;
+    boxes.forEach(function (box) {
+      var on = Boolean(stored[box.dataset.task]);
+      box.checked = on;
+      var li = box.closest("li");
+      if (li) li.classList.toggle("is-done", on);
+      if (on) done++;
+    });
+
+    var total = boxes.length;
+    var trackers = Array.prototype.slice.call(document.querySelectorAll(".tracker"));
+    trackers.forEach(function (tracker) {
+      tracker.hidden = total === 0;
+      tracker.querySelectorAll(".tracker-count").forEach(function (el) {
+        el.textContent = done + " of " + total + " tasks done";
+      });
+      tracker.querySelectorAll(".tracker-bar-fill").forEach(function (el) {
+        el.style.transform = "scaleX(" + (total ? done / total : 0) + ")";
+      });
+      tracker.querySelectorAll(".tracker-bar").forEach(function (el) {
+        el.setAttribute("aria-valuemax", String(total));
+        el.setAttribute("aria-valuenow", String(done));
+      });
+    });
+  }
+
+  boxes.forEach(function (box) {
+    box.addEventListener("change", function () {
+      if (box.checked) {
+        stored[box.dataset.task] = true;
+      } else {
+        delete stored[box.dataset.task];
+      }
+      saveTasks();
+      refreshTasks();
+    });
+  });
+
+  document.querySelectorAll(".tracker-reset").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      stored = {};
+      saveTasks();
+      refreshTasks();
+    });
+  });
+
+  refreshTasks();
+
+  /* Close the mobile contents panel after jumping to a section */
+
+  document.querySelectorAll(".mobile-toc a[href^='#']").forEach(function (link) {
+    link.addEventListener("click", function () {
+      var details = link.closest("details");
+      if (details) details.open = false;
+    });
+  });
+
+  onScroll();
+})();
+
+  </script>
+</body>
+</html>
