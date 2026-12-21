@@ -6,6 +6,12 @@ A WhatsApp-style messaging app built as a learning project, with real system des
 
 Planning. Nothing implemented yet.
 
+See [PLAN.md](PLAN.md) for the learning and building plan.
+
+## Shape
+
+A 1:1 P2P messenger. Devices talk directly when they can, and a self-hosted local server holds messages while a peer is offline or unreachable.
+
 ## Goal
 
 Explore what makes chat genuinely hard to build well: delivery and read receipts, presence, offline sync, multi-device fan-out, and message ordering.
