@@ -1,6 +1,6 @@
 # MomoSend
 
-A WhatsApp-style messaging app built as a learning project, with real system design under the hood — not just a CRUD demo.
+A WhatsApp-style messaging app built as a learning project, with real system design behind it.
 
 ## Status
 
