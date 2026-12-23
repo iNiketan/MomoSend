@@ -1382,7 +1382,7 @@ input:focus-visible {
 
 <p class="callout-label">Key idea</p>
 
-<p><strong>The mailbox comes first because a direct connection has no memory.</strong> When Bob closes his laptop, only the mailbox can hold Alice's message.</p>
+<p><strong>The mailbox comes first because a direct connection has no memory.</strong> When Bob's phone sleeps, only the mailbox can hold Alice's message.</p>
 </div>
 
 <h2 id="4-the-envelope-and-the-first-protocol-messages">4. The envelope and the first protocol messages</h2>
@@ -1457,7 +1457,7 @@ input:focus-visible {
 
 <h2 id="5-adrs-and-what-done-looks-like">5. ADRs and what "done" looks like</h2>
 <p>Record choices that are expensive to reverse in <code>docs/adr/</code> using four parts: Context, Decision, Alternatives, Consequences. Write ADRs for the stack, SQLite then Postgres, Redis pub/sub, and the balancing algorithm. Skip them for file names and style rules.</p>
-<div class="card-grid"><div class="card"><h4 class="card-title">Repo skeleton</h4><p class="card-text"><code>server/</code>, <code>client/</code>, <code>shared/</code>, <code>docs/</code>, <code>scripts/</code></p></div><div class="card"><h4 class="card-title">Shared types</h4><p class="card-text">The envelope type lives once in <code>shared/</code> and both sides import it</p></div><div class="card"><h4 class="card-title">Health loop</h4><p class="card-text">Server <code>/health</code> returns <code>{&quot;status&quot;:&quot;ok&quot;}</code>; client shows reachable or unreachable</p></div><div class="card"><h4 class="card-title">CI</h4><p class="card-text">Format, lint, typecheck, tests on every push; keep it under a minute</p></div></div>
+<div class="card-grid"><div class="card"><h4 class="card-title">Platform</h4><p class="card-text">Android app only, React Native + Expo development build in TypeScript (proposed default, confirm in M0). No iOS or web client</p></div><div class="card"><h4 class="card-title">Repo skeleton</h4><p class="card-text"><code>server/</code>, <code>client/</code>, <code>shared/</code>, <code>docs/</code>, <code>scripts/</code></p></div><div class="card"><h4 class="card-title">Shared types</h4><p class="card-text">The envelope type lives once in <code>shared/</code> and both sides import it</p></div><div class="card"><h4 class="card-title">Health loop</h4><p class="card-text">Server <code>/health</code> returns <code>{&quot;status&quot;:&quot;ok&quot;}</code>; Android app shows reachable or unreachable with a configurable server URL</p></div><div class="card"><h4 class="card-title">CI</h4><p class="card-text">Format, lint, typecheck, tests on every push; keep it under a minute</p></div></div>
 
 <div class="callout lab" role="note">
 

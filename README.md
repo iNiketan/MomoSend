@@ -18,7 +18,7 @@ The Markdown files ([PLAN.md](PLAN.md), [docs/system-design-primer.md](docs/syst
 
 ## Shape
 
-A 1:1 P2P messenger. Devices talk directly when they can, and a self-hosted local server holds messages while a peer is offline or unreachable.
+A 1:1 P2P messenger as an Android-only mobile app. Phones talk directly when they can, and a self-hosted local server holds messages while a peer is offline or unreachable. iOS and web clients are out of scope.
 
 ## Goal
 

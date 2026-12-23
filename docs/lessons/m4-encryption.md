@@ -12,7 +12,7 @@ The server could read every message so far. M4 changes that: bodies are encrypte
 
 ::: cards
 Protected | Message content on the server, in its database, in backups, and on the network
-Not protected | A compromised phone or browser tab; malware or XSS sees plaintext and keys
+Not protected | A compromised or rooted phone; malware sees plaintext and keys
 Still visible | Who talks to whom, when, how often, message size, IP addresses
 :::
 
@@ -44,6 +44,7 @@ Associated data | Authenticated but not encrypted; changing the recipient or id 
 Tamper detection | AEAD fails to open modified ciphertext instead of returning garbage
 Offline delivery | Alice encrypts to Bob's published key; the mailbox stores ciphertext
 Nonce rule | Random 24-byte nonce per message; reusing one with a key breaks the cipher
+Key storage | Private key in Android Keystore-backed storage; never in logs or unencrypted backups
 :::
 
 ::: warn

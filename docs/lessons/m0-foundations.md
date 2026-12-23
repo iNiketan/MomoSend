@@ -67,7 +67,7 @@ MomoSend has two paths: direct between devices when possible, and through your s
 :::
 
 ::: key
-**The mailbox comes first because a direct connection has no memory.** When Bob closes his laptop, only the mailbox can hold Alice's message.
+**The mailbox comes first because a direct connection has no memory.** When Bob's phone sleeps, only the mailbox can hold Alice's message.
 :::
 
 ## 4. The envelope and the first protocol messages
@@ -106,9 +106,10 @@ A protocol is an agreed set of messages with agreed fields. Split every message 
 Record choices that are expensive to reverse in `docs/adr/` using four parts: Context, Decision, Alternatives, Consequences. Write ADRs for the stack, SQLite then Postgres, Redis pub/sub, and the balancing algorithm. Skip them for file names and style rules.
 
 ::: cards
+Platform | Android app only, React Native + Expo development build in TypeScript (proposed default, confirm in M0). No iOS or web client
 Repo skeleton | `server/`, `client/`, `shared/`, `docs/`, `scripts/`
 Shared types | The envelope type lives once in `shared/` and both sides import it
-Health loop | Server `/health` returns `{"status":"ok"}`; client shows reachable or unreachable
+Health loop | Server `/health` returns `{"status":"ok"}`; Android app shows reachable or unreachable with a configurable server URL
 CI | Format, lint, typecheck, tests on every push; keep it under a minute
 :::
 

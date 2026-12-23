@@ -1241,7 +1241,7 @@ input:focus-visible {
       <article class="prose">
 <p class="kicker">MomoSend · Lesson M2</p>
 <h1 id="m2-lesson-direct-p2p-and-the-servers-role">M2 lesson: Direct P2P and the server's role</h1>
-<p>M2 adds a second route: when both peers are online, their browsers open a direct WebRTC data channel and messages skip your server. The server does not disappear. It becomes the introduction service and the safety net.</p>
+<p>M2 adds a second route: when both peers are online, their Android apps open a direct WebRTC data channel (<code>react-native-webrtc</code>) and messages skip your server. The server does not disappear. It becomes the introduction service and the safety net.</p>
 <figure class="diagram" style="--dg-min:720px"><div class="diagram-scroll"><svg role="img" aria-label="Two home networks behind NAT routers, with STUN for address discovery and TURN for relay when direct fails" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 342">
   <defs>
     <marker id="dg-m2-nat-1-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -1466,7 +1466,7 @@ input:focus-visible {
 <p><strong>Persist first, and reuse the same id on both routes.</strong> A late direct copy plus a server copy is harmless: Bob dedupes by id and re-acks every copy. That is why M1 and M3 come before this feature.</p>
 </div>
 
-<div class="card-grid"><div class="card"><h4 class="card-title">Direct is open, then Bob closes the laptop</h4><p class="card-text">No ack; timeout triggers the server fallback</p></div><div class="card"><h4 class="card-title">Server goes down while a direct channel is open</h4><p class="card-text">Direct messages keep flowing; new connections and offline delivery stop</p></div><div class="card"><h4 class="card-title">Keep channels open</h4><p class="card-text">Close idle channels after a timeout so devices can sleep</p></div></div>
+<div class="card-grid"><div class="card"><h4 class="card-title">Direct is open, then Bob puts the phone to sleep</h4><p class="card-text">No ack; timeout triggers the server fallback</p></div><div class="card"><h4 class="card-title">Server goes down while a direct channel is open</h4><p class="card-text">Direct messages keep flowing; new connections and offline delivery stop</p></div><div class="card"><h4 class="card-title">Keep channels open</h4><p class="card-text">Close idle channels after a timeout so devices can sleep</p></div></div>
 
 <h2 id="4-what-p2p-saves-and-what-it-costs">4. What P2P saves and what it costs</h2>
 <div class="card-grid"><div class="card"><h4 class="card-title">Saves</h4><p class="card-text">Server bandwidth and storage for messages between online peers; sometimes lower latency</p></div><div class="card"><h4 class="card-title">Costs</h4><p class="card-text">NAT failures, connection setup time, two transports, two ack paths, mobile devices that suspend mid-handshake</p></div><div class="card"><h4 class="card-title">Still relayed</h4><p class="card-text">With strict NAT or firewalls, some share of connections ends up through TURN; P2P reduces server load, not eliminates it</p></div></div>
@@ -1475,7 +1475,7 @@ input:focus-visible {
 
 <p class="callout-label">Try it</p>
 
-<p><strong>Look at the path.</strong> Open <code>chrome://webrtc-internals</code> while connected and find the selected candidate pair. Its candidate types tell you whether traffic goes direct or relayed. Then run coturn and force a relay to see the difference.</p>
+<p><strong>Look at the path.</strong> Log the selected candidate pair types from <code>RTCPeerConnection.getStats()</code> when the Android data channel opens. They tell you whether traffic goes direct or relayed. Then run coturn and force a relay to compare.</p>
 </div>
 
 <div class="callout lab" role="note">

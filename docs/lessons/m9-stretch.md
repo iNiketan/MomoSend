@@ -2,7 +2,7 @@
 
 After M8 you have a real 1:1 messenger: direct P2P, durable mailbox, receipts, E2EE, presence, a load-balanced realtime tier, and production habits. M9 is a map of what could come next. Pick one frontier and turn it into its own module.
 
-![Map of frontiers around MomoSend after M8: more people, more bytes, more places, more platforms](figures/m9-frontiers-map.svg)
+![Map of frontiers around MomoSend after M8: more people, more bytes, more places, more reach](figures/m9-frontiers-map.svg)
 
 ::: key
 **Keep the M0 to M8 promises alive.** A new feature that quietly breaks idempotency, ordering, or E2EE has broken the most valuable thing you built.
@@ -13,7 +13,7 @@ After M8 you have a real 1:1 messenger: direct P2P, durable mailbox, receipts, E
 ::: flow
 1. Requirements | What user problem, and which existing guarantees must stay true
 2. Design lab | Estimate or failure exercise at a larger scale than your laptop
-3. Smallest build | Thinnest slice that shows the core mechanism, even between two tabs
+3. Smallest build | Thinnest slice that shows the core mechanism, even between two test devices
 4. Teach-back | Two or three questions you can answer without notes
 :::
 
@@ -22,9 +22,9 @@ After M8 you have a real 1:1 messenger: direct P2P, durable mailbox, receipts, E
 ::: cards
 Group chats | Fan-out grows with members; membership changes need order; many senders need ordering and group keys
 Encrypted attachments | Large files leave the JSON envelope; encrypt file with a key, store ciphertext in blobs, put key only inside the E2EE message
-Push notifications | The push provider is a third party; generic wake-up protects content, rich previews do not
+Push notifications | FCM is a third party; generic wake-up protects content, rich previews leak metadata
 Multiple devices | Account identity above devices; per-device keys; sender copies; history sync; device revocation
-Real mobile clients | Background limits and sleep; secure keychain; PWA, WebView wrapper, or native
+Voice and video calls | Opus/VP8 over WebRTC; camera and mic permissions, audio routing, and far heavier TURN load
 TURN at scale | Relay bandwidth costs real money; short-lived credentials; UDP, TCP, and TLS on 443
 Federation | Server-to-server trust, remote key lookup, offline forwarding between servers, cross-domain abuse
 Geo distribution | Home region per user, residency law, partitions, conflict resolution with CRDTs or worse
@@ -57,13 +57,13 @@ Server limits | Cannot make thumbnails, transcode, or scan content; thumbnails a
 Orphan cleanup | Blobs whose message never arrives need a TTL or garbage collection
 :::
 
-## Push, TURN, mobile, federation, geo
+## Push, calls, TURN, federation, geo
 
 ::: cards
 Push wake-up choices | Generic wake-up: best privacy, client fetches and decrypts. Sender name: leaks metadata. Full preview: conflicts with E2EE. Providers are untrusted infrastructure
 TURN credential safety | Issue short-lived HMAC credentials from the app server so strangers cannot use your relay as an open proxy
 TURN math | Every relayed byte crosses twice; voice and video multiply bytes per second by orders of magnitude over text
-Mobile reality | OS suspends apps and closes sockets; delivery may wait for a push or the user opening the app
+Android background reality | Doze and background limits suspend sockets; delivery may wait for an FCM push or the user opening the app
 Federation | User ids like `alice@server`; TLS and DNS between servers; retries and bounce notices; E2EE still only ciphertext
 Two regions | Users connect nearby, mailboxes have a home region; residency law can conflict with global backups; partitions get worse
 :::

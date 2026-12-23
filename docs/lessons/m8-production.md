@@ -31,7 +31,7 @@ Secrets | Database passwords, TLS keys, token secrets live outside git; env var 
 | Asset | Adversary | Mitigation | Residual risk |
 | --- | --- | --- | --- |
 | Message content | Server operator, DB thief, network eavesdropper | E2EE from M4, TLS in transit | Compromised endpoint; metadata visible |
-| Device private key | Malware, XSS | Never log keys; careful browser storage | Scripts on same origin can read web storage |
+| Device private key | Malware, rooted phone | Never log keys; Android Keystore-backed storage | Malware on the phone can read keys while the app runs |
 | Auth token | Network thief, stolen token | TLS, hashed storage, revocation, rate limits | Unlocked stolen device |
 | Availability | Scraper, buggy client, DDoS | Edge + app rate limits, body and socket caps | Single LB; home power and network |
 | Metadata | Server observer | Minimize logs, document retention | Hard to hide from your own server |
@@ -98,6 +98,7 @@ Expand-contract | Add new column, write both, backfill, switch reads, drop old c
 Backups | Scheduled `pg_dump` or WAL archiving, stored off the database disk
 Restore drill | Restore to scratch DB → start an app against it → fetch a known pending message → record duration
 What backups miss | E2EE private keys live on devices; a DB restore does not recover a lost device key
+Android test builds | Build a debug or preview APK, share the file or install link, and point it at the server URL; no Play Store release in v1
 :::
 
 ## 6. Chaos game day

@@ -13,6 +13,7 @@ Durable facts | Messages, delivery acks, read receipts → outbox, retries, Post
 Ephemeral hints | Presence, typing, "recording" → direct or WebSocket only, expire, never stored
 Rule of thumb | If losing it only makes the UI briefly wrong, it is a hint
 Never | Queue a typing indicator for minutes, or fail a message because presence timed out
+Android background | The OS suspends backgrounded apps and closes sockets; presence expires honestly, and reopening or an FCM wake-up reconnects and fetches
 :::
 
 ## 2. Presence lifecycle
@@ -45,7 +46,7 @@ Reconnect | Do not replay old typing events
 
 ::: flow
 1. Detect the drop | Socket close, missed pong, failed fetch, ICE failed
-2. Back off with jitter | 1s, 2s, 4s, 8s up to ~30s with randomness; retry now on browser `online`
+2. Back off with jitter | 1s, 2s, 4s, 8s up to ~30s with randomness; retry now when Android connectivity returns
 3. Re-register | New socket means a new session: register presence and subscribe again
 4. Recover in order | Fetch pending from the saved cursor → save → ack → resume the outbox
 5. Reset backoff | Only after a successful connection
@@ -89,6 +90,6 @@ Honest UI | Show connecting, online, offline, queued; a stuck spinner with no st
 2. Socket opens and registers. Heartbeats refresh last-seen. A sweep removes entries past the timeout, catching half-open sockets. Close removes immediately and records last seen. Reconnect means registering again.
 3. 1M connections at 30s intervals is ~33k heartbeats/s, competing with real writes and disk. Presence belongs in memory or a TTL key-value store.
 4. Forward or send direct, never store in the mailbox, never retry, throttle sends, expire on the receiver, do not replay after reconnect.
-5. On drop, retry with growing randomized delays, reset on success, try immediately when the browser reports online. Jitter spreads many clients over time so a recovering server is not hit by all of them at once.
+5. On drop, retry with growing randomized delays, reset on success, try immediately when Android connectivity returns. Jitter spreads many clients over time so a recovering server is not hit by all of them at once.
 6. From the local inbox above the conversation's read cursor. The cursor advances when the chat is visible, which also sends the read receipt. Recompute if the badge disagrees.
 :::

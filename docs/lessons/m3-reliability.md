@@ -68,7 +68,7 @@ Two senders have no protocol order between their streams. Each stream stays orde
 With `base = 1s`, `cap = 60s`, `jitter = 1s`: waits are 1 to 2s, 2 to 3s, 4 to 5s, 8 to 9s, then up to about 60s. Backoff protects a recovering server; jitter stops every client retrying at the same instant.
 
 ::: cards
-Read receipt rule | Send only when the chat is open and the tab is visible, not from a notification preview
+Read receipt rule | Send only when the chat is open in the foreground, not from a notification preview
 Batch receipts | One receipt covering many ids or a sequence beats fourteen messages
 Privacy | Read receipts are optional in many products; if off, never fake read state
 Idempotent | Keep the first timestamp; a read receipt also implies delivered

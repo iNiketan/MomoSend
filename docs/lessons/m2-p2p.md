@@ -1,6 +1,6 @@
 # M2 lesson: Direct P2P and the server's role
 
-M2 adds a second route: when both peers are online, their browsers open a direct WebRTC data channel and messages skip your server. The server does not disappear. It becomes the introduction service and the safety net.
+M2 adds a second route: when both peers are online, their Android apps open a direct WebRTC data channel (`react-native-webrtc`) and messages skip your server. The server does not disappear. It becomes the introduction service and the safety net.
 
 ![Two home networks behind NAT routers, with STUN for address discovery and TURN for relay when direct fails](figures/m2-nat.svg)
 
@@ -56,7 +56,7 @@ Put every transport decision in one place: the client connection manager. Chat c
 :::
 
 ::: cards
-Direct is open, then Bob closes the laptop | No ack; timeout triggers the server fallback
+Direct is open, then Bob puts the phone to sleep | No ack; timeout triggers the server fallback
 Server goes down while a direct channel is open | Direct messages keep flowing; new connections and offline delivery stop
 Keep channels open | Close idle channels after a timeout so devices can sleep
 :::
@@ -70,7 +70,7 @@ Still relayed | With strict NAT or firewalls, some share of connections ends up 
 :::
 
 ::: try
-**Look at the path.** Open `chrome://webrtc-internals` while connected and find the selected candidate pair. Its candidate types tell you whether traffic goes direct or relayed. Then run coturn and force a relay to see the difference.
+**Look at the path.** Log the selected candidate pair types from `RTCPeerConnection.getStats()` when the Android data channel opens. They tell you whether traffic goes direct or relayed. Then run coturn and force a relay to compare.
 :::
 
 ::: lab

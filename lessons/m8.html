@@ -1279,9 +1279,9 @@ input:focus-visible {
 </tr>
 <tr>
 <td>Device private key</td>
-<td>Malware, XSS</td>
-<td>Never log keys; careful browser storage</td>
-<td>Scripts on same origin can read web storage</td>
+<td>Malware, rooted phone</td>
+<td>Never log keys; Android Keystore-backed storage</td>
+<td>Malware on the phone can read keys while the app runs</td>
 </tr>
 <tr>
 <td>Auth token</td>
@@ -1454,7 +1454,7 @@ input:focus-visible {
 
   <text x="430" y="242" text-anchor="middle" class="dg-small">Old and new app instances run side by side during the rollout. Every step is compatible and has a rollback.</text>
 </svg></div><figcaption>Expand-contract: add content, backfill rows, switch reads while writing both, then drop body in a later deploy</figcaption></figure>
-<div class="card-grid"><div class="card"><h4 class="card-title">Containers</h4><p class="card-text">One image for every app instance; Docker Compose runs Postgres, Redis, apps, HAProxy; only the LB exposes a port</p></div><div class="card"><h4 class="card-title">Reverse proxy</h4><p class="card-text">Caddy for automatic TLS, or Tailscale-only access; document which protects the wire</p></div><div class="card"><h4 class="card-title">Rolling deploy</h4><p class="card-text">Replace instances one at a time; old and new code coexist</p></div><div class="card"><h4 class="card-title">Expand-contract</h4><p class="card-text">Add new column, write both, backfill, switch reads, drop old column in a later deploy</p></div><div class="card"><h4 class="card-title">Backups</h4><p class="card-text">Scheduled <code>pg_dump</code> or WAL archiving, stored off the database disk</p></div><div class="card"><h4 class="card-title">Restore drill</h4><p class="card-text">Restore to scratch DB → start an app against it → fetch a known pending message → record duration</p></div><div class="card"><h4 class="card-title">What backups miss</h4><p class="card-text">E2EE private keys live on devices; a DB restore does not recover a lost device key</p></div></div>
+<div class="card-grid"><div class="card"><h4 class="card-title">Containers</h4><p class="card-text">One image for every app instance; Docker Compose runs Postgres, Redis, apps, HAProxy; only the LB exposes a port</p></div><div class="card"><h4 class="card-title">Reverse proxy</h4><p class="card-text">Caddy for automatic TLS, or Tailscale-only access; document which protects the wire</p></div><div class="card"><h4 class="card-title">Rolling deploy</h4><p class="card-text">Replace instances one at a time; old and new code coexist</p></div><div class="card"><h4 class="card-title">Expand-contract</h4><p class="card-text">Add new column, write both, backfill, switch reads, drop old column in a later deploy</p></div><div class="card"><h4 class="card-title">Backups</h4><p class="card-text">Scheduled <code>pg_dump</code> or WAL archiving, stored off the database disk</p></div><div class="card"><h4 class="card-title">Restore drill</h4><p class="card-text">Restore to scratch DB → start an app against it → fetch a known pending message → record duration</p></div><div class="card"><h4 class="card-title">What backups miss</h4><p class="card-text">E2EE private keys live on devices; a DB restore does not recover a lost device key</p></div><div class="card"><h4 class="card-title">Android test builds</h4><p class="card-text">Build a debug or preview APK, share the file or install link, and point it at the server URL; no Play Store release in v1</p></div></div>
 
 <h2 id="6-chaos-game-day">6. Chaos game day</h2>
 <p>Run the k6 workload from M6 and break one thing at a time. Watch metrics, logs, and the UI.</p>

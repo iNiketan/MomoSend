@@ -26,8 +26,8 @@
   <text x="42" y="304" class="dg-small">Geo distribution · latency, law</text>
 
   <rect x="580" y="232" width="256" height="100" rx="14" class="dg-box"/>
-  <text x="598" y="260" class="dg-title">More platforms</text>
-  <text x="598" y="284" class="dg-small">Push notifications · mobile clients</text>
+  <text x="598" y="260" class="dg-title">More reach</text>
+  <text x="598" y="284" class="dg-small">Push via FCM · voice and video calls</text>
   <text x="598" y="304" class="dg-small">Kubernetes, when it is earned</text>
 
   <line x1="316" y1="138" x2="288" y2="92" class="dg-line-dashed" marker-end="url(#arrow)"/>

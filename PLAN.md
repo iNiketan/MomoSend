@@ -1,6 +1,6 @@
 # MomoSend learning and building course
 
-This course teaches system design by building MomoSend, a 1:1 peer-to-peer messenger with a self-hosted fallback server. You do not need prior system design knowledge. Each concept is introduced in plain language at the moment you need it, then used in code, then stretched in a design exercise.
+This course teaches system design by building MomoSend, a 1:1 peer-to-peer Android messenger with a self-hosted fallback server. You do not need prior system design knowledge. Each concept is introduced in plain language at the moment you need it, then used in code, then stretched in a design exercise.
 
 Pair this file with [docs/system-design-primer.md](docs/system-design-primer.md). The primer explains the vocabulary: load balancing, state, queues, caching, consistency, failure, observability. Read sections 1 to 4 before module 0 and return to it as modules point to it. Every module also has a full lesson with explanations, worked examples, and check-yourself questions; see [Lessons](#lessons).
 
@@ -25,7 +25,8 @@ A few rules keep it honest.
 
 In scope:
 
-- One-to-one text messages between two devices.
+- One-to-one text messages between two Android devices.
+- Android-only client, sideloaded for testing. No iOS app and no web client.
 - Each app install is one device with its own identity.
 - Direct delivery over a peer-to-peer connection when both devices are online and reachable.
 - Store-and-forward through your local server when the recipient is offline or direct fails.
@@ -33,7 +34,7 @@ In scope:
 - End-to-end encryption, so the server stores ciphertext it cannot read.
 - The scaled version: several app servers behind a load balancer, shared Postgres and Redis, measured under load.
 
-Out of scope for v1: group chats, attachments, voice and video calls, push notifications, multiple devices per person, app store packaging, federation.
+Out of scope for v1: group chats, attachments, voice and video calls, push notifications, multiple devices per person, iOS, a web client, app store release, federation.
 
 ## The system in one picture
 
@@ -80,17 +81,20 @@ This is the default if you have no strong preference. Confirm or replace it in m
 | Language | TypeScript everywhere | M0 | One language for server, client, shared protocol types |
 | Server | Node.js with Fastify | M0 | Small and easy to inspect |
 | Database | SQLite via `better-sqlite3`, later Postgres | M1, M6 | Start with one file, feel the limits, then migrate |
-| Client | Vite + React web app | M0 | Two browser profiles act as two devices on day one |
+| Client | Android app: React Native + Expo development build | M0 | Android only. One TypeScript codebase; native build needed for WebRTC. Confirm in M0 |
+| Local storage | SQLite via `expo-sqlite`; secrets in Android Keystore via `expo-secure-store` | M1, M4 | Inbox and outbox on device; tokens and private keys outside plain storage |
 | Realtime | WebSocket | M1 | Signaling, live delivery, presence |
-| P2P | WebRTC data channels | M2 | Built into every browser |
-| Crypto | `libsodium-wrappers` | M4 | Well-reviewed primitives, hard to misuse |
+| P2P | WebRTC data channels via `react-native-webrtc` | M2 | Native WebRTC inside the Android development build |
+| Crypto | `libsodium-wrappers` or a React Native libsodium binding | M4 | Well-reviewed primitives, hard to misuse |
+| Android push | FCM via Expo Notifications, generic wake-up only | M9, optional earlier | Wakes a backgrounded phone without exposing message content |
+| Dev setup | Android Studio + SDK + adb, one emulator and two Android phones | M0 | Build, install, and test on real Android hardware |
 | Shared state | Redis | M6 | Presence registry and pub/sub between app servers |
 | Load balancer | HAProxy or Caddy | M6 | Both handle HTTP and WebSocket upgrades; HAProxy exposes algorithms directly |
 | Load testing | k6 or autocannon | M6 | Measure p99 and error rate before claiming a scale |
 | Containers | Docker Compose | M6 | Run Postgres, Redis, several app servers, LB on one machine |
-| Tests | Vitest | M0 | Same tooling as the rest of the TypeScript code |
+| Tests | Vitest for server and shared packages; Jest Expo for the app | M0 | Server, protocol, and client tests in the same TypeScript toolchain |
 
-Alternatives that also fit: Go with libp2p, Rust with iroh, Flutter with a Rust core. Pick one in M0 if you prefer.
+Alternatives that also fit: native Kotlin with Android WebRTC, or Flutter with `flutter_webrtc`. iOS is not planned. Pick the client framework in M0 if you prefer.
 
 ## Roadmap at a glance
 
@@ -144,12 +148,14 @@ Learn:
 
 Build:
 
-- [ ] Write `docs/requirements.md`: who sends what to whom, functional requirements, non-functional targets, explicit non-goals.
+- [ ] Write `docs/requirements.md`: who sends what to whom, functional requirements, non-functional targets, explicit non-goals. Keep the client Android-only.
 - [ ] Write `docs/architecture.md` with the diagram above and the three server roles.
 - [ ] Write `docs/design/000-capacity.md` with estimates for 1,000, 100,000, and 10,000,000 users. State every assumption.
-- [ ] Choose the stack. Record the choice and the rejected alternative in `docs/adr/0001-stack.md`.
-- [ ] Set up the repo layout: `server/`, `client/`, `shared/`. Add format, lint, typecheck, and CI running them on every push.
-- [ ] Add a health endpoint and a client page that shows "server reachable" or "server unreachable".
+- [ ] Choose the stack. Record the choice and the rejected alternative in `docs/adr/0002-stack.md`.
+- [ ] Set up the repo layout: `server/`, `client/`, `shared/`. `client/` is the Android app. Add format, lint, typecheck, and CI running them on every push.
+- [ ] Set up Android tooling: Android Studio, SDK, JDK, adb, an emulator, and at least one physical Android phone.
+- [ ] Add a health endpoint and an Android client screen that shows "server reachable" or "server unreachable". Make the server URL configurable per build.
+- [ ] Use the minimal test identity: a username plus an auto-generated device token. No password, no recovery, no phone number.
 - [ ] Define the message envelope: `id`, `from`, `to`, `sent_at`, `kind`, `body`. Keep routing fields separate from the body.
 - [ ] Name the first protocol messages: register device, send message, fetch pending, ack message.
 
@@ -159,7 +165,7 @@ Design lab:
 - For each size, name what runs out first: CPU, memory, database writes, disk, network, or human attention. Propose the smallest change that buys the next 10x.
 - Write one paragraph on which MomoSend requirement you would relax first under pressure, and what that would cost users.
 
-Done when: a fresh clone installs and runs, CI is green, the envelope is written down, and the capacity doc has numbers with assumptions.
+Done when: a fresh clone installs and runs, CI is green, the Android app reaches the health endpoint, the envelope is written down, and the capacity doc has numbers with assumptions.
 
 Can explain: why requirements come before technology, and what a bottleneck is.
 
@@ -190,7 +196,7 @@ Build:
 - [ ] Send endpoint: the server stores a message once even if the same id arrives twice.
 - [ ] Fetch endpoint: recipient asks for messages after a cursor and gets pending ones.
 - [ ] Ack endpoint: recipient acks only after saving the message locally.
-- [ ] Local client storage so a reload does not lose delivered messages.
+- [ ] Local client storage so an app restart does not lose delivered messages.
 - [ ] Delivery notice by polling every couple of seconds, or a WebSocket push if you want it early.
 - [ ] Integration test: Alice sends while Bob is offline. Bob connects and receives exactly one copy. Bob reconnects and receives nothing new.
 
@@ -200,7 +206,7 @@ Design lab:
 - Estimate rows per day and database size per year at 100,000 users. Add indexes for the fetch query and measure the query before and after.
 - List every single point of failure in this setup and the smallest fix for each. Keep the list; you will reuse it.
 
-Done when: the offline scenario passes as an automated test and works by hand in two browser profiles.
+Done when: the offline scenario passes as an automated test and works by hand between two Android clients (emulator plus phone, or two phones).
 
 Can explain: what happens step by step when Bob is offline at send time, what "at-least-once" means for the receiver, and why the ack comes after local save rather than after display.
 
@@ -220,17 +226,17 @@ Learn:
 - Signaling versus data plane. The server helps set up a connection, then messages bypass it.
 - SDP and ICE at a high level. Candidates, offer, answer. You do not need to memorize the format.
 - NAT, hole punching, STUN and TURN. Direct connections are best effort. Symmetric NAT and strict firewalls block them.
-- Fallback design. A direct channel has no memory. If Bob closes his laptop, only the mailbox can hold the message.
+- Fallback design. A direct channel has no memory. If Bob's phone sleeps or loses connectivity, only the mailbox can hold the message.
 - Relay cost. A TURN or app relay pays for bandwidth and CPU for every byte it forwards, so the fraction of relayed traffic is a capacity number you must estimate.
 
 Build:
 
 - [ ] WebSocket signaling channel on the server: register, look up a peer, forward offer, answer, and ICE candidates.
-- [ ] Establish a WebRTC data channel between two browser profiles. Send the same envelope format over it.
+- [ ] Establish a WebRTC data channel between two Android devices using `react-native-webrtc` in a development build. Send the same envelope format over it.
 - [ ] Client connection manager: open a direct channel if possible, otherwise use the server. Every outgoing message goes through this one decision point.
 - [ ] Fallback triggers: peer not registered, no direct connection within a few seconds, channel closes mid-session, direct channel open but peer stops acking.
 - [ ] Persist before send. Save locally first, then attempt direct, then via server.
-- [ ] Test across two networks, for example laptop and phone hotspot. Use `chrome://webrtc-internals` to confirm which path was chosen.
+- [ ] Test across two networks, for example Wi-Fi and phone hotspot. Log the selected candidate pair types from `RTCPeerConnection.getStats()` to confirm which path was chosen.
 - [ ] Optional: run coturn on your local server as a TURN relay and explain when it is needed.
 
 Design lab:
@@ -239,9 +245,9 @@ Design lab:
 - Draw the fallback decision as a flowchart. Mark the timer for "direct connection looks dead".
 - List what still works and what stops working for each failure: server down, direct channel down, both down.
 
-Done when: a direct connection works on the same network, blocking it makes the server path take over with no lost message, and both paths have tests.
+Done when: a direct connection works on the same Wi-Fi or LAN, blocking it makes the server path take over with no lost message, and both paths have tests.
 
-Can explain: a message sent while the direct channel is open but the recipient closes the laptop before reading. Where does it end up, and which path retries it?
+Can explain: a message sent while the direct channel is open but the recipient puts the phone to sleep before reading. Where does it end up, and which path retries it?
 
 ---
 
@@ -336,6 +342,7 @@ Learn:
 - Durable versus ephemeral data. Typing and presence are hints. Messages are facts. Never let a hint change message state.
 - Heartbeats, timeouts, and false offline positives.
 - Reconnect logic with exponential backoff and jitter, and what happens when a thousand clients reconnect at once.
+- Android background limits. Doze and background execution suspend sockets; presence expires, and reopening the app or an FCM wake-up reconnects and fetches.
 - Event ordering. A presence event can arrive after the message that made it stale.
 - How presence is stored in a real system: usually in memory with a short time to live, not a database row per heartbeat.
 
@@ -344,15 +351,15 @@ Build:
 - [ ] Presence over WebSocket: online, offline, last seen. Clients send heartbeats and the server expires stale sessions.
 - [ ] Typing indicator sent as an ephemeral message over the direct channel when possible. Never store it in the mailbox.
 - [ ] Reconnect logic with jitter. The UI shows connecting, online, and offline states honestly.
-- [ ] Unread counts, and a browser notification when a message arrives in a background tab.
-- [ ] Test: pull the network, sleep the laptop, open two tabs at once. Presence should recover with no stuck "online" ghosts.
+- [ ] Unread counts, and an Android notification when a message arrives while the app is not in the foreground.
+- [ ] Test: toggle airplane mode, switch Wi-Fi to mobile data, and background then reopen the app. Presence should recover with no stuck "online" ghosts.
 
 Design lab:
 
 - With one million concurrent connections and a heartbeat every 30 seconds, how many heartbeat messages per second is that? Would you write each one to Postgres, to Redis, or keep it in process memory? What does the choice cost when a server dies?
 - Design the reconnect behavior for a server that was down for five minutes and comes back to 50,000 waiting clients. How does jitter spread the load?
 
-Done when: presence and typing work between two browser profiles and recover cleanly after a dropped connection.
+Done when: presence and typing work between two Android devices and recover cleanly after a dropped connection or a background/foreground cycle.
 
 Can explain: why a typing indicator must never be queued in the mailbox, and how the client decides a peer is offline.
 
@@ -474,8 +481,9 @@ Build:
 - [ ] Define two SLOs with numbers, for example p95 store latency under 200 ms and delivery within 5 seconds when the recipient is online. Measure them under load.
 - [ ] Chaos pass under load: kill one app server, restart Redis, pause the database, and send oversized and replayed requests. For each, record user impact, detection, and recovery.
 - [ ] Fill the failure mode table and write the threat model note in `docs/design/002-failure-modes.md`.
+- [ ] Build an installable Android APK for testers (debug or preview build) and document how to install it and point it at the server URL.
 
-Done when: killing Redis does not lose messages, killing an app server does not lose messages, unauthorized requests are rejected, the restore drill succeeds, the dashboard shows traffic and errors, and both SLOs are measured.
+Done when: killing Redis does not lose messages, killing an app server does not lose messages, unauthorized requests are rejected, the restore drill succeeds, the dashboard shows traffic and errors, both SLOs are measured, and the Android test APK installs and talks to the deployed server.
 
 Can explain: what users experience when Redis dies versus when Postgres dies, why an SLO is a range of acceptable behavior and not a promise of perfection, and what your retention policy deletes and when.
 
@@ -487,9 +495,9 @@ Pick these only after M8. Each one becomes its own module with its own lessons, 
 
 - Group chats. Fan-out strategies, sender keys, membership changes, ordering across many senders.
 - Encrypted attachments. Blob storage, chunking, keys in the message, content addressing.
-- Push notifications. Requires leaking metadata to a push service. Worth studying the tradeoff.
+- Push notifications over FCM. A generic wake-up preserves E2EE; rich previews leak metadata to the push provider.
 - Multiple devices per person. Per-device keys, sender copies, history sync for a new device.
-- Real mobile clients. Wrap the web client or build native, then handle background limits honestly.
+- Voice and video calls. Camera and microphone permissions, audio routing, and much heavier TURN bandwidth.
 - TURN at scale. Estimate real relay fraction and bandwidth cost for your user base.
 - Federation. Two MomoSend servers talking to each other. Hard and fun.
 - Geo distribution. Multiple regions, data residency, latency versus consistency.
@@ -500,7 +508,7 @@ Pick these only after M8. Each one becomes its own module with its own lessons, 
 ```
 docs/requirements.md          what v1 does and does not do
 docs/architecture.md          diagram, components, data flow
-docs/adr/                     short decision records
+docs/adr/                     short decision records (0001 Android-only, 0002 stack in M0)
 docs/notes/                   one note per module, written by you
 docs/design/000-capacity.md   capacity estimates from M0
 docs/design/001-data-at-scale.md   data scaling design from M7
@@ -508,7 +516,7 @@ docs/design/002-failure-modes.md   failure table and threat model from M8
 docs/system-design-primer.md  vocabulary and load balancing reference
 docs/lessons/                 one full lesson per module, M0 to M9
 server/                       local server
-client/                       web client
+client/                       Android app (React Native + Expo)
 shared/                       envelope types and protocol definitions
 ```
 
